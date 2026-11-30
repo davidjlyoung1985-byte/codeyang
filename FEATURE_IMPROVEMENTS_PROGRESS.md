@@ -40,9 +40,42 @@ CodeYang 启动时会自动加载并注入到 system prompt。
 
 ---
 
+## ✅ 已完成：多行输入支持 (Priority 2)
+
+### 实现
+在 `src/ui/CliUI.ts` 中实现反斜杠续行功能，支持跨行输入长提示词。
+
+### 特性
+- 🔄 **反斜杠续行**：行尾 `\` 表示继续输入下一行
+- 📝 **可视化提示**：多行模式显示 `.. ` 提示符
+- 🧹 **自动清理**：关闭或中断时清除未完成的输入
+- 🔙 **向后兼容**：不使用 `\` 就是原有单行模式
+- 🧪 **完整测试**：6 个测试用例全部通过
+
+### 文件变更
+- **修改**: `src/ui/CliUI.ts` - 新增多行输入逻辑
+- **新增**: `src/ui/CliUI.multiline.test.ts` - 测试文件（6 tests passing）
+- **新增**: `docs/MULTILINE_INPUT.md` - 使用文档
+
+### 使用示例
+```bash
+-> Create a function that \
+.. validates email addresses and \
+.. returns true if valid, \
+.. false otherwise
+```
+
+### 收益
+- ✅ **长提示词**：分行编写复杂需求
+- ✅ **更好可读性**：结构化输入
+- ✅ **粘贴友好**：多行内容不会被截断
+- ✅ **零学习成本**：Unix shell 风格，直觉易用
+
+---
+
 ## 🔜 待实现改进
 
-### 2. 多行输入支持 (Priority 2)
+### 3. Edit/Write Diff 预览 (Priority 3)
 
 **目标**: 支持多行输入，提升复杂指令的输入体验
 

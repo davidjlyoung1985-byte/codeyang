@@ -271,6 +271,10 @@ export class CliUI {
   private toolBuffer: ToolEntry[] = [];
   /** 当前是否在 buffer 模式（有工具调用正在执行） */
   private toolBuffering = false;
+  /** 多行输入 buffer：累积以 \ 结尾的行 */
+  private multilineBuffer: string[] = [];
+  /** 是否正在多行输入模式 */
+  private inMultilineMode = false;
 
   constructor() {
     this.rl = readline.createInterface({
@@ -282,9 +286,36 @@ export class CliUI {
     });
 
     this.rl.on('line', (line) => {
+      // Check for backslash continuation
+      if (line.endsWith('\\')) {
+        // Strip the trailing backslash and add to buffer
+        this.multilineBuffer.push(line.slice(0, -1));
+        this.inMultilineMode = true;
+        // Show continuation prompt
+        process.stdout.write(c.dim('.. '));
+        return;
+      }
+
+      // If in multiline mode, complete the input
+      if (this.inMultilineMode) {
+        this.multilineBuffer.push(line);
+        const fullInput = this.multilineBuffer.join('\n').trim();
+        this.multilineBuffer = [];
+        this.inMultilineMode = false;
+
+        if (fullInput && this.onInput) {
+          this.onInput(fullInput);
+        }
+        return;
+      }
+
+      // Single line input - only process if not empty
       const trimmed = line.trim();
       if (trimmed && this.onInput) {
         this.onInput(trimmed);
+      } else if (!trimmed && this.onInput) {
+        // Empty line in single-line mode - ignore
+        return;
       }
     });
 
@@ -293,6 +324,9 @@ export class CliUI {
     // to shut down gracefully.
     this.rl.on('close', () => {
       this.closed = true;
+      // Clear any pending multiline input
+      this.multilineBuffer = [];
+      this.inMultilineMode = false;
       this.onClose?.();
     });
 
