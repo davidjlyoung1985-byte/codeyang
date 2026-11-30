@@ -77,6 +77,50 @@ CodeYang 启动时会自动加载并注入到 system prompt。
 
 ### 3. Edit/Write Diff 预览 (Priority 3)
 
+**目标**: 在 `ask` 权限级别下，Edit/Write 操作先显示 unified diff 再确认
+
+**实现方案**:
+```typescript
+// 1. 实现 unified diff 生成器
+// src/utils/diff.ts - 使用 LCS 算法生成标准 diff 格式
+
+// 2. 在 EditTool.ts 中集成
+async execute(context: ToolContext, params: EditParams) {
+  const oldContent = await readFile(params.file_path);
+  const newContent = applyEdit(oldContent, params);
+  
+  // 显示 diff 预览
+  const diff = generateUnifiedDiff(oldContent, newContent, params.file_path);
+  console.log(diff);
+  
+  // 通过现有权限系统确认
+  // 权限系统已经处理了 ask/allow/deny
+  
+  await writeFile(params.file_path, newContent);
+}
+```
+
+**技术要点**:
+- 实现简单的 LCS (Longest Common Subsequence) diff 算法
+- 生成彩色 unified diff 输出（picocolors）
+- 集成到现有的权限确认流程
+- 对于大文件，只显示变更部分（带上下文）
+
+**预期收益**:
+- ✅ 修改前可预览具体变更
+- ✅ 减少误操作风险
+- ✅ 更好的可审查性
+- ✅ 类似 git diff 的直观体验
+
+**预计工时**: 2-3 小时
+
+**状态**: 📋 待实现
+- diff 算法原型已创建但需要完善
+- 需要正确实现 LCS 和 chunk 分组
+- 建议使用成熟的 diff 库（如 `diff` npm package）以节省时间
+
+---
+
 **目标**: 支持多行输入，提升复杂指令的输入体验
 
 **实现方案**:
