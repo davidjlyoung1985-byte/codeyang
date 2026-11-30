@@ -121,6 +121,66 @@ async execute(context: ToolContext, params: EditParams) {
 
 ---
 
+## ✅ 已完成：Edit/Write Diff 预览 (Priority 3)
+
+### 实现
+使用成熟的 `diff` npm 包生成 unified diff，在 Edit 和 Write 操作前自动显示彩色 diff 预览。
+
+### 特性
+- 🎨 **彩色 diff**：红色删除、绿色添加、灰色上下文
+- 📊 **标准格式**：使用 unified diff 格式，类似 `git diff`
+- 🔧 **可配置**：通过 `CODEYANG_DIFF_PREVIEW` 环境变量控制
+- 🎯 **智能显示**：只在修改已存在文件时显示
+- 🧪 **完整测试**：6 个测试用例全部通过
+
+### 文件变更
+- **新增**: `src/utils/diffPreview.ts` - Diff 生成和显示
+- **新增**: `src/utils/diffPreview.test.ts` - 测试文件（6 tests passing）
+- **修改**: `src/tools/EditTool.ts` - 集成 diff 预览
+- **修改**: `src/tools/WriteTool.ts` - 集成 diff 预览
+- **修改**: `src/config/env.ts` - 添加 CODEYANG_DIFF_PREVIEW 环境变量
+- **新增**: `docs/DIFF_PREVIEW.md` - 使用文档
+- **依赖**: 新增 `diff` 和 `@types/diff` 包
+
+### 使用示例
+```bash
+# Edit 操作自动显示 diff
+📝 Preview of changes:
+--- src/example.ts
++++ src/example.ts
+@@ -10,7 +10,7 @@
+ function greet(name: string) {
+-  return "Hello";
++  return `Hello, ${name}`;
+ }
+```
+
+### 配置
+```bash
+# 禁用 diff 预览（默认启用）
+CODEYANG_DIFF_PREVIEW=false
+```
+
+### 收益
+- ✅ **预览变更**：修改前看到具体改动
+- ✅ **减少误操作**：发现问题可以及时停止
+- ✅ **更好审查性**：类似 git diff 的直观体验
+- ✅ **团队友好**：标准 diff 格式易于理解
+
+---
+
+## 📊 总体进度
+
+| 改进项 | 优先级 | 状态 | 预计收益 | 实际工时 |
+|--------|--------|------|----------|----------|
+| 项目级指令加载 | P1 | ✅ 完成 | 高 | 0.5天 |
+| 多行输入支持 | P2 | ✅ 完成 | 中 | 0.5天 |
+| Edit/Write Diff | P3 | ✅ 完成 | 中 | 0.5天 |
+
+**总计**: 3/3 完成，1.5 天
+
+---
+
 **目标**: 支持多行输入，提升复杂指令的输入体验
 
 **实现方案**:

@@ -73,6 +73,7 @@
         "better-sqlite3": "^13.2.0",
         "csv-parse": "^7.0.2",
         "csv-stringify": "^6.7.0",
+        "diff": "^9.0.0",
         "dotenv": "^17.4.2",
         "execa": "^9.3.0",
         "fast-xml-parser": "^5.8.0",
@@ -96,6 +97,7 @@
     "devDependencies": {
         "@types/babel__traverse": "^7.28.0",
         "@types/better-sqlite3": "^9.6.0",
+        "@types/diff": "^7.0.2",
         "@types/node": "^25.9.1",
         "@types/react": "^18.3.18",
         "@types/react-dom": "^18.3.5",

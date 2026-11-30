@@ -2,9 +2,13 @@ import { readFile, writeFile, stat } from 'node:fs/promises';
 import { resolveSafePath } from './shared.js';
 import { fileNotFound, toolError } from './errors.js';
 import { captureFile } from '../utils/snapshot.js';
+import { showDiffPreview } from '../utils/diffPreview.js';
 
 // 基于文件路径的异步互斥锁，防止同一文件并发编辑导致竞态条件
 const editLocks = new Map<string, Promise<void>>();
+
+// Check if diff preview is enabled
+const DIFF_PREVIEW_ENABLED = process.env.CODEYANG_DIFF_PREVIEW !== 'false';
 
 async function withFileLock<T>(filePath: string, fn: () => Promise<T>): Promise<T> {
   // 等待已有锁释放
@@ -60,6 +64,12 @@ export async function executeEdit(
       }
       const beforeCount = countMatches(content, oldString);
       const updated = content.replaceAll(oldString, newString);
+
+      // Show diff preview before writing (enabled by default)
+      if (DIFF_PREVIEW_ENABLED) {
+        showDiffPreview(filePath, content, updated);
+      }
+
       await writeFile(resolved, updated, 'utf-8');
 
       // Verify the write was applied correctly
@@ -94,6 +104,12 @@ export async function executeEdit(
     }
 
     const updated = content.slice(0, idx) + newString + content.slice(idx + oldString.length);
+
+    // Show diff preview before writing (enabled by default)
+    if (DIFF_PREVIEW_ENABLED) {
+      showDiffPreview(filePath, content, updated);
+    }
+
     await writeFile(resolved, updated, 'utf-8');
 
     // Verify write took effect
