@@ -6,7 +6,7 @@
  */
 
 import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, parse } from 'node:path';
 import { codeyangPath } from '../utils/paths.js';
 
 /** Load user profile from ~/.codeyang/profile.md (personalize agent behavior). */
@@ -20,6 +20,36 @@ function loadUserProfile(): string {
   } catch {
     // Silently ignore — profile is optional
   }
+  return '';
+}
+
+/** Load project-level instructions from AGENTS.md/CODEYANG.md/CLAUDE.md in cwd or parent dirs. */
+function loadProjectInstructions(): string {
+  const candidateNames = ['AGENTS.md', 'CODEYANG.md', 'CLAUDE.md'];
+  let currentDir = process.cwd();
+
+  // Walk up from cwd to root
+  while (true) {
+    for (const name of candidateNames) {
+      const candidatePath = join(currentDir, name);
+      try {
+        if (existsSync(candidatePath)) {
+          const content = readFileSync(candidatePath, 'utf-8').trim();
+          if (content) {
+            return `\n\n## Project Instructions\n\nLoaded from: ${candidatePath}\n\n${content}`;
+          }
+        }
+      } catch {
+        // Silently ignore read errors
+      }
+    }
+
+    // Move to parent directory
+    const parent = parse(currentDir).dir;
+    if (parent === currentDir) break; // Reached root
+    currentDir = parent;
+  }
+
   return '';
 }
 
@@ -45,12 +75,14 @@ export function loadKnowledgeBase(): string {
   }
 }
 
-/** Build the complete system prompt with profile and knowledge injection. */
+/** Build the complete system prompt with profile, project instructions, and knowledge injection. */
 export function buildBaseSystemPrompt(): string {
   let prompt = BASE_SYSTEM_PROMPT;
   const profile = loadUserProfile();
+  const projectInstructions = loadProjectInstructions();
   const knowledge = loadKnowledgeBase();
   if (profile) prompt += profile;
+  if (projectInstructions) prompt += projectInstructions;
   if (knowledge) prompt += knowledge;
   return prompt;
 }

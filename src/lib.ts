@@ -15,6 +15,7 @@ export { Agent } from './agent/Agent.js';
 export type { AgentCallbacks } from './agent/Agent.js';
 export { createLLMClient } from './agent/LLMClient.js';
 export type { LLMClient } from './agent/LLMClient.js';
+export { buildBaseSystemPrompt } from './agent/system-prompt.js';
 
 // ── Tools ──────────────────────────────────────────────────────────────
 export { tools, getTool, toolSchemas } from './tools/registry.js';
