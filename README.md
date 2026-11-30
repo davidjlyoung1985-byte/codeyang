@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)
-[![Tests](https://img.shields.io/badge/tests-3005%20passing-brightgreen.svg)](https://github.com/davidjlyoung1985-byte/codeyang)
+[![Tests](https://img.shields.io/badge/tests-3001%20passing-brightgreen.svg)](https://github.com/davidjlyoung1985-byte/codeyang)
 [![Coverage](https://img.shields.io/badge/coverage-see%20STATUS-blue.svg)](./docs/STATUS.md)
 
 一个面向命令行的 AI 编码 Agent，内置 80+ 个工具、多层权限控制与沙箱隔离。
@@ -14,7 +14,7 @@
 ## ⭐ 项目特点
 
 - 🔒 **多层安全防护**：SSRF 检测（含 IPv6）、危险命令拦截、路径保护、删除保护、审计日志
-- ✅ **测试基线**：3,005 个用例通过，`tsc --noEmit` 0 错误，`eslint` 0 错误（11 警告在测试文件）
+- ✅ **测试基线**：3,001 个用例通过（7 跳过，0 失败），`tsc --noEmit` 0 错误，`eslint` 0 错误 0 警告
 - 🏗️ **模块化架构**���30 个模块，TypeScript strict 全开
 - 🖥️ **CLI 优先**：单进程交互式使用，无需部署服务
 
@@ -118,7 +118,7 @@ CODEYANG_PERMIT_FORCE=ask   # git push --force 需要确认
 - [部署指南](./docs/DEPLOYMENT.md) - 生产环境部署
 - [常见问题](./docs/FAQ.md) - FAQ
 
-历史审计与改进报告见 [`docs/archive/`](./docs/archive/)，其中的评分声明已过时。
+历史审计与改进报告已归档压缩（见 [`docs/ARCHIVE_NOTICE.md`](./docs/ARCHIVE_NOTICE.md)），其中的评分声明已过时。
 
 ---
 
@@ -153,11 +153,13 @@ CODEYANG_PERMIT_FORCE=ask   # git push --force 需要确认
 ## 📊 项目规模
 
 ```
-源文件（非测试）:  221 个 .ts
-源码行数:          43,147 行
-测试文件:          146 个
-测试用例:          2,796 通过 / 7 跳过 / 0 失败
-语句覆盖率:        78.1%
+源文件（非测试）:  231 个 .ts
+源码行数:          38,452 行
+测试文件:          153 个
+测试用例:          3,001 通过 / 7 跳过 / 0 失败
+语句覆盖率:        77.8%
+分支覆盖率:        79.5%
+函数覆盖率:        85.6%
 模块目录:          30 个
 内置工具:          82 个
 ```
