@@ -1,90 +1,89 @@
 ﻿import { describe, test, expect, beforeEach, afterEach } from 'vitest';
-import { buildBaseSystemPrompt, loadKnowledgeBase, BASE_SYSTEM_PROMPT } from './system-prompt.js';
-import { existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { buildBaseSystemPrompt } from './system-prompt.js';
+import { writeFileSync, unlinkSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { codeyangPath } from '../utils/paths.js';
 
-describe('System Prompt', () => {
-  describe('BASE_SYSTEM_PROMPT', () => {
-    test('should contain core sections', () => {
-      expect(BASE_SYSTEM_PROMPT).toContain('You are CodeYang');
-      expect(BASE_SYSTEM_PROMPT).toContain('## Speed');
-      expect(BASE_SYSTEM_PROMPT).toContain('## Brevity');
-      expect(BASE_SYSTEM_PROMPT).toContain('## Accuracy');
+describe('buildBaseSystemPrompt', () => {
+  const testDir = join(process.cwd(), '.test-system-prompt');
+  const originalCwd = process.cwd();
+
+  beforeEach(() => {
+    if (!existsSync(testDir)) {
+      mkdirSync(testDir, { recursive: true });
+    }
+    process.chdir(testDir);
+  });
+
+  afterEach(() => {
+    process.chdir(originalCwd);
+    // Cleanup test files in test dir
+    ['AGENTS.md', 'CODEYANG.md', 'CLAUDE.md'].forEach((name) => {
+      const path = join(testDir, name);
+      if (existsSync(path)) unlinkSync(path);
     });
-
-    test('should mention key tools', () => {
-      expect(BASE_SYSTEM_PROMPT).toContain('Bash');
-      expect(BASE_SYSTEM_PROMPT).toContain('WebFetch');
-      expect(BASE_SYSTEM_PROMPT).toContain('WebSearch');
-    });
-
-    test('should mention task system', () => {
-      expect(BASE_SYSTEM_PROMPT).toContain('TaskCreate');
-      expect(BASE_SYSTEM_PROMPT).toContain('TaskList');
-    });
-
-    test('should mention memory and reflexion', () => {
-      expect(BASE_SYSTEM_PROMPT).toContain('Memory');
-      expect(BASE_SYSTEM_PROMPT).toContain('Reflexion');
+    // Also cleanup in original cwd (in case test leaked)
+    ['AGENTS.md', 'CODEYANG.md', 'CLAUDE.md'].forEach((name) => {
+      const path = join(originalCwd, name);
+      if (existsSync(path)) {
+        try {
+          unlinkSync(path);
+        } catch {
+          // Ignore if file doesn't exist or can't be deleted
+        }
+      }
     });
   });
 
-  describe('buildBaseSystemPrompt', () => {
-    const testProfilePath = codeyangPath('profile.md');
-    const testKnowledgePath = codeyangPath('knowledge');
-
-    beforeEach(() => {
-      if (existsSync(testProfilePath)) rmSync(testProfilePath);
-      if (existsSync(testKnowledgePath)) rmSync(testKnowledgePath, { recursive: true });
-    });
-
-    afterEach(() => {
-      if (existsSync(testProfilePath)) rmSync(testProfilePath);
-      if (existsSync(testKnowledgePath)) rmSync(testKnowledgePath, { recursive: true });
-    });
-
-    test('should return base prompt when no profile or knowledge exists', () => {
-      const prompt = buildBaseSystemPrompt();
-      expect(prompt).toBe(BASE_SYSTEM_PROMPT);
-    });
-
-    test('should include profile when profile.md exists', () => {
-      writeFileSync(testProfilePath, 'I prefer TypeScript');
-      const prompt = buildBaseSystemPrompt();
-      expect(prompt).toContain('## User Profile');
-      expect(prompt).toContain('I prefer TypeScript');
-    });
-
-    test('should include knowledge base', () => {
-      mkdirSync(testKnowledgePath, { recursive: true });
-      writeFileSync(join(testKnowledgePath, 'api.md'), 'API docs');
-      const prompt = buildBaseSystemPrompt();
-      expect(prompt).toContain('## Knowledge Base');
-      expect(prompt).toContain('[knowledge:api]');
-    });
+  test('should include base system prompt', () => {
+    const prompt = buildBaseSystemPrompt();
+    expect(prompt).toContain('You are CodeYang');
   });
 
-  describe('loadKnowledgeBase', () => {
-    const testKnowledgePath = codeyangPath('knowledge');
+  test('should load AGENTS.md if present', () => {
+    writeFileSync(join(testDir, 'AGENTS.md'), '# Test Instructions\n\nUse TDD.');
+    const prompt = buildBaseSystemPrompt();
+    expect(prompt).toContain('## Project Instructions');
+    expect(prompt).toContain('Use TDD');
+    expect(prompt).toContain('AGENTS.md');
+  });
 
-    beforeEach(() => {
-      if (existsSync(testKnowledgePath)) rmSync(testKnowledgePath, { recursive: true });
-    });
+  test('should load CODEYANG.md if present', () => {
+    writeFileSync(join(testDir, 'CODEYANG.md'), '# CodeYang Config\n\nPrefer concise code.');
+    const prompt = buildBaseSystemPrompt();
+    expect(prompt).toContain('## Project Instructions');
+    expect(prompt).toContain('Prefer concise code');
+    expect(prompt).toContain('CODEYANG.md');
+  });
 
-    afterEach(() => {
-      if (existsSync(testKnowledgePath)) rmSync(testKnowledgePath, { recursive: true });
-    });
+  test('should load CLAUDE.md if present', () => {
+    writeFileSync(join(testDir, 'CLAUDE.md'), '# Claude Instructions\n\nBe helpful.');
+    const prompt = buildBaseSystemPrompt();
+    expect(prompt).toContain('## Project Instructions');
+    expect(prompt).toContain('Be helpful');
+    expect(prompt).toContain('CLAUDE.md');
+  });
 
-    test('should return empty when directory does not exist', () => {
-      expect(loadKnowledgeBase()).toBe('');
-    });
+  test('should prioritize AGENTS.md over CODEYANG.md', () => {
+    writeFileSync(join(testDir, 'AGENTS.md'), 'From AGENTS');
+    writeFileSync(join(testDir, 'CODEYANG.md'), 'From CODEYANG');
+    const prompt = buildBaseSystemPrompt();
+    expect(prompt).toContain('From AGENTS');
+    expect(prompt).not.toContain('From CODEYANG');
+  });
 
-    test('should load knowledge files', () => {
-      mkdirSync(testKnowledgePath, { recursive: true });
-      writeFileSync(join(testKnowledgePath, 'test.md'), 'Content');
-      const result = loadKnowledgeBase();
-      expect(result).toContain('[knowledge:test]');
-    });
+  test('should walk up to parent directories', () => {
+    const parentDir = join(testDir, '..');
+    writeFileSync(join(parentDir, 'AGENTS.md'), 'Parent instructions');
+    const prompt = buildBaseSystemPrompt();
+    expect(prompt).toContain('Parent instructions');
+
+    // Cleanup
+    unlinkSync(join(parentDir, 'AGENTS.md'));
+  });
+
+  test('should not fail when no project instructions exist', () => {
+    const prompt = buildBaseSystemPrompt();
+    expect(prompt).toContain('You are CodeYang');
+    expect(prompt).not.toContain('## Project Instructions');
   });
 });

@@ -2,7 +2,7 @@
 
 本文件是项目的**唯一**状态来源。所有数字均为可复现的实测值，不包含主观评分。
 
-> 历史审计与改进报告已移至 [`docs/archive/`](./archive/)。其中的分数声明已过时，不再维护，也不代表当前状态。
+> 历史审计与改进报告已归档压缩（见 [`ARCHIVE_NOTICE.md`](./ARCHIVE_NOTICE.md)）。其中的分数声明已过时，不再维护，也不代表当前状态。
 
 ---
 
@@ -25,20 +25,20 @@ npx vitest run --coverage   # 覆盖率
 | 版本 | 2.0.1 | `package.json` |
 | 源文件（非测试） | 231 个 `.ts` | `src/` 递归统计 |
 | 源码行数（非测试） | 38,459 行 | `src/` 递归统计 |
-| 测试文件 | 146+ 个 | vitest 汇总 |
-| 测试用例 | 3,005 通过 / 7 跳过 / 0 失败 | `npm test` |
+| 测试文件 | 153 个 | vitest 汇总 |
+| 测试用例 | 3,001 通过 / 7 跳过¹ / 0 失败 | `npm test` |
 | 测试耗时 | ~100 秒（`maxWorkers: 2`） | `npm test` |
-| 语句覆盖率 | 见注释 | `vitest --coverage` |
-| 分支覆盖率 | 见注释 | `vitest --coverage` |
-| 函数覆盖率 | 见注释 | `vitest --coverage` |
+| 语句覆盖率 | 77.8% | `vitest --coverage` |
+| 分支覆盖率 | 79.5% | `vitest --coverage` |
+| 函数覆盖率 | 85.6% | `vitest --coverage` |
 | `tsc --noEmit` | 0 错误（strict 全开） | CI `lint` job |
-| `eslint src/` | 0 错误 11 警告（全在测试文件） | CI `lint` job |
+| `eslint src/` | 0 错误 0 警告 | CI `lint` job |
 | 模块目录 | 30 个 | `src/` 一级目录 |
 | 内置工具 | 80+ 个 definition | `src/tools/definitions/` |
 
-> **覆盖率说明：** 覆盖率数据需通过 `npx vitest run --coverage` 获取（约 5 分钟）。上次测量约为 statements 76%, branches 79%, functions 86%。运行命令以获取实时数据。
+> **覆盖率说明：** 上表数字由 `npx vitest run --coverage`（约 2 分钟）实测得出。`sandbox/sandbox-runner.ts` 在 fork 子进程中执行，v8 覆盖率不采集这部分，因此真实覆盖略高于报告值。
 
-CI 在 3 OS × 3 Node 版本的矩阵上运行，测试失败即阻断合并（无重试绕过）。
+> **¹ 测试跳过说明：** 7 个跳过均为平台条件性跳过（`describe.skipIf`）：macOS 和 Windows 特定的网络隔离测试只在对应平台运行。CI 在 3 OS × 3 Node 版本的矩阵上运行，每个平台都会执行其对应的测试。测试失败即阻断合并（无重试绕过）。
 
 ---
 
@@ -87,7 +87,6 @@ import { Agent, tools, isPrivateIP, envNames } from 'codeyang';
 | 1 | 未发布到 npm | 用户需自行 clone + build |
 | 2 | 部分入口仍缺测试 | `bridge/server.ts` 约 4%；`sandbox/sandbox-runner.ts` 由 fork 子进程执行，v8 覆盖率不采集（已有 10 个真实 fork 测试） |
 | 3 | 前端未完成 | `web/client` 仅 `App.tsx` 骨架；WPS 加载项与 VS Code 扩展为实验性 |
-| 4 | 文档历史包袱 | `docs/archive/` 保留过程记录，不作为当前依据 |
 
 ---
 

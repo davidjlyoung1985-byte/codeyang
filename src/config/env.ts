@@ -124,6 +124,7 @@ export const ENV_SPECS: readonly EnvSpec[] = [
   B('CODEYANG_AUTO_VERIFY', 'agent', 'Run lint/tsc after Write/Edit', true),
   B('CODEYANG_AUTO_FIX', 'agent', 'Auto-fix lint errors found by verification', true),
   B('CODEYANG_WATCH', 'agent', 'Watch files and re-run verification', true),
+  B('CODEYANG_DIFF_PREVIEW', 'agent', 'Show diff preview before Edit/Write operations', true),
   I('CODEYANG_MAX_RETRIES', 'agent', 'Retry budget for failed operations', 3),
   I('CODEYANG_MAX_TURNS', 'agent', 'Maximum agent turns per task', 50),
   I('CODEYANG_STREAM_TIMEOUT', 'agent', 'LLM streaming timeout (ms)', 300000),

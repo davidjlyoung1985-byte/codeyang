@@ -1,12 +1,17 @@
-import { writeFile, mkdir, rename } from 'node:fs/promises';
+import { writeFile, mkdir, rename, readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { resolveSafePath } from './shared.js';
 import { toolError } from './errors.js';
 import { checkRateLimit } from '../utils/rateLimiter.js';
 import { captureFile } from '../utils/snapshot.js';
+import { existsSync } from 'node:fs';
+import { showDiffPreview } from '../utils/diffPreview.js';
 
 const MAX_WRITE_SIZE = 100 * 1024 * 1024; // 100 MB limit for writes
+
+// Check if diff preview is enabled (default: true)
+const DIFF_PREVIEW_ENABLED = process.env.CODEYANG_DIFF_PREVIEW !== 'false';
 
 // Protected files that should never be overwritten to prevent accidental corruption or credential leakage
 const PROTECTED_FILES = [
@@ -106,6 +111,16 @@ export async function executeWrite(filePath: string, content: string): Promise<s
     // A failed snapshot must not block the write, but it must be visible:
     // subsequent /undo for this change will not be available.
     console.warn(`⚠️  Could not snapshot ${filePath} for undo: ${err instanceof Error ? err.message : String(err)}`);
+  }
+
+  // Show diff preview for existing files
+  if (DIFF_PREVIEW_ENABLED && existsSync(resolved)) {
+    try {
+      const oldContent = await readFile(resolved, 'utf-8');
+      showDiffPreview(filePath, oldContent, content);
+    } catch {
+      // If we can't read the old file, just proceed without preview
+    }
   }
 
   // Atomic write: write to a temporary file first, then rename to target path.

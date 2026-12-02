@@ -36,6 +36,7 @@ import { WatcherSystem, VerificationPipeline } from './closed-loop/index.js';
 import { Gateway } from './gateway/index.js';
 import { Tracer } from './tracing/index.js';
 import { RecoveryManager, RecoveryIntegration } from './recovery/index.js';
+import { parseImageInput } from './utils/imageInput.js';
 
 async function promptForApiKey(): Promise<string> {
   return new Promise((resolve) => {
@@ -239,12 +240,7 @@ Keys entered interactively can be saved to ~/.codeyang/config.json`);
   const gateway = Gateway.getInstance();
   const tracer = Tracer.getInstance();
   // Gateway: 将当前 API key 加入认证白名单
-  {
-    const authProvider = gateway.getAuthProvider() as { addKey?: (key: string) => void };
-    if (typeof authProvider.addKey === 'function') {
-      authProvider.addKey(config.apiKey);
-    }
-  }
+  gateway.registerApiKey(config.apiKey);
   // Tracer: 根据环境变量控制
   if (process.env['CODEYANG_TRACING'] === '0') {
     tracer.setEnabled(false);
@@ -431,11 +427,19 @@ Keys entered interactively can be saved to ~/.codeyang/config.json`);
     try {
       ui.showUserMessage(line);
       ui.showAgentStart();
+
+      // Parse input for images (@image:path syntax)
+      const parsed = await parseImageInput(line);
+
       // Show progress bar during thinking
       ui.startSpinner('thinking');
 
       try {
-        await agent.run(line);
+        // For now, convert to text message with image indicator
+        // TODO: Full multimodal support requires extending Agent.run()
+        const textMessage = parsed.text + (parsed.images.length > 0 ? ` [附带 ${parsed.images.length} 张图片]` : '');
+
+        await agent.run(textMessage);
         // Inject project name into session title for grouping
         const messages = agent.exportMessages();
         const projectName = path.basename(process.cwd());
@@ -475,6 +479,7 @@ Keys entered interactively can be saved to ~/.codeyang/config.json`);
       return;
     }
 
+    // Process input (including image attachments)
     await handleInput(line);
   });
 

@@ -22,12 +22,10 @@ This major release represents a significant milestone in codeyang's maturity, br
 - **Benefits**: Better separation of concerns, easier testing, improved reusability
 
 #### Comprehensive Documentation
-- **IMPROVEMENTS_2026_11_24.md** - P0 detailed improvements and security analysis
-- **P1_IMPROVEMENTS_PROGRESS.md** - P1 progress tracking and roadmap
-- **IMPROVEMENT_SUMMARY.md** - Comprehensive quality improvement summary
-- **PUSH_GUIDE.md** - GitHub deployment guide
-- **FINAL_SUMMARY.txt** - Executive summary
-- **RELEASE_NOTES_v2.0.0.md** - Detailed v2.0.0 release notes
+- **docs/releases/RELEASE_NOTES_v2.0.0.md** - Detailed v2.0.0 release notes
+- Process notes and improvement tracking were later moved out of the repository root
+  into `docs/internal/`; see [docs/internal/README.md](./internal/README.md) for the index.
+  Their metrics are historical snapshots, not current values.
 
 ### Fixed
 
