@@ -1,5 +1,10 @@
 # Gateway 改进建议
 
+> **状态：已实施。** 方案 1（Handler Registry）已落地于 `src/gateway/index.ts`：
+> `register()` / `unregister()` / `registeredOperations()`，`finalHandler` 现在按
+> `req.operation` 派发；未注册的操作返回 `Unknown operation`，而不是无条件 `success: true`。
+> `agent.run` 已在 `Agent` 构造时注册。本文件保留作为问题原始描述的历史记录，不再是待办。
+
 ## 当前状况
 
 Gateway 实现了完整的中间件架构（Auth → RateLimit → Audit），但 `finalHandler` 是一个空壳：

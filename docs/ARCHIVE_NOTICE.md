@@ -21,6 +21,16 @@
 - **[architecture.md](./architecture.md)** - 架构设计
 - **[SECURITY.md](./SECURITY.md)** - 安全指南
 
+## 未压缩的过程记录
+
+另有一些较新的过程记录没有进入 `archive.tar.gz`，而是留在 [`internal/`](./internal/)：
+
+- **[internal/](./internal/)** - 阶段总结、改进提案、自评报告。索引见 [`internal/README.md`](./internal/README.md)
+- **[releases/](./releases/)** - 各版本发布说明
+
+**同样不要引用其中的数字与评分。** 尤其是 `internal/PROJECT_EVALUATION.md` 的 86/100 自评分，
+经复核覆盖率虚高约 4 个百分点，且未评估仓库卫生状况，结论已作废。
+
 ## 如何查看归档
 
 ```bash
