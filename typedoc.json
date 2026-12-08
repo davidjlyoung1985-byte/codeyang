@@ -1,0 +1,26 @@
+{
+  "entryPoints": ["src/lib.ts"],
+  "entryPointStrategy": "expand",
+  "out": "docs/api",
+  "plugin": ["typedoc-plugin-markdown"],
+  "readme": "none",
+  "excludePrivate": true,
+  "excludeProtected": false,
+  "excludeInternal": true,
+  "githubPages": false,
+  "disableSources": false,
+  "includeVersion": true,
+  "categorizeByGroup": true,
+  "categoryOrder": [
+    "Agent",
+    "Tools",
+    "Security",
+    "Utils",
+    "*"
+  ],
+  "sort": ["source-order"],
+  "navigationLinks": {
+    "GitHub": "https://github.com/davidjlyoung1985-byte/codeyang",
+    "Documentation": "https://github.com/davidjlyoung1985-byte/codeyang/tree/master/docs"
+  }
+}

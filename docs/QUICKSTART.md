@@ -1,291 +1,406 @@
-# 5 分钟快速开始
+# 🚀 CodeYang 快速开始指南
 
-CodeYang 快速上手指南，让你在 5 分钟内开始使用。
-
----
-
-## 📋 前置要求
-
-- Node.js 18+
-- npm 或 yarn
-- Anthropic 或 OpenAI API Key
+5 分钟快速上手 CodeYang - AI 编码助手
 
 ---
 
-## ⚡ 快速安装
+## 📦 安装
 
-### 1. 克隆项目
+### 方式 1: 通过 npm 安装（推荐）
+
+```bash
+npm install -g codeyang
+```
+
+### 方式 2: 从源码安装
 
 ```bash
 git clone https://github.com/davidjlyoung1985-byte/codeyang.git
 cd codeyang
-```
-
-### 2. 安装依赖
-
-```bash
 npm install
-```
-
-### 3. 配置环境
-
-创建 `.env` 文件：
-
-```bash
-cp .env.example .env
-```
-
-编辑 `.env` 添加你的 API Key：
-
-```bash
-# 必需：至少配置一个
-ANTHROPIC_API_KEY=sk-ant-xxx...
-# 或
-OPENAI_API_KEY=sk-xxx...
-
-# 可选：安全设置
-CODEYANG_PERMIT_RM=ask
-CODEYANG_PERMIT_SUDO=deny
-```
-
-### 4. 验证安装
-
-```bash
-npm test
+npm run build
+npm link
 ```
 
 ---
 
-## 🎯 第一个示例
+## ⚙️ 配置
 
-### 创建 Hello World
+### 1. 设置 API 密钥
 
-创建 `example.ts`：
+CodeYang 支持多个 LLM 提供商，选择其一配置：
 
-```typescript
-import { createAgent } from './src/agent';
-import { logger } from './src/utils/logger';
+```bash
+# Anthropic (推荐)
+export ANTHROPIC_API_KEY=sk-ant-...
 
-async function main() {
-  // 1. 创建 Agent
-  const agent = await createAgent({
-    model: 'claude-3-5-sonnet',
-    tools: ['bash', 'file'],
-  });
+# OpenAI
+export OPENAI_API_KEY=sk-...
 
-  // 2. 执行任务
-  const result = await agent.execute(
-    '创建一个 hello.txt 文件，内容是 Hello, CodeYang!'
-  );
+# DeepSeek
+export DEEPSEEK_API_KEY=sk-...
+```
 
-  // 3. 查看结果
-  logger.info('Result:', result);
-}
+### 2. 运行设置向导
 
-main();
+```bash
+codeyang-setup
+```
+
+向导将帮助你：
+- 选择 LLM 提供商
+- 配置 API 密钥
+- 设置权限模式
+- 选择工作目录
+
+---
+
+## 🎯 基本使用
+
+### CLI 模式（交互式）
+
+```bash
+# 启动 CodeYang
+codeyang
+
+# 现在你可以输入任务
+> 创建一个 Express API 服务器
+
+> 分析 src/ 目录下的代码质量
+
+> 修复所有 TypeScript 错误
+```
+
+### 编程模式
+
+创建 `example.js`:
+
+```javascript
+import { Agent } from 'codeyang';
+
+const agent = new Agent({
+  provider: 'anthropic',
+  model: 'claude-opus-5',
+});
+
+// 执行任务
+const result = await agent.run('创建一个 React 组件');
+console.log(result);
 ```
 
 运行：
 
 ```bash
-npm run dev example.ts
+node example.js
 ```
 
 ---
 
-## 📚 常见用例
+## 🛠️ 常用命令
 
-### 用例 1：文件操作
+### CLI 命令
 
-```typescript
-import { readFile, writeFile } from './src/tools/FileSystemTool';
+```bash
+# 运行命令
+codeyang
 
-// 读取文件
-const content = await readFile('package.json');
+# 运行 Web 界面
+codeyang-web
 
-// 写入文件
-await writeFile('output.txt', 'Hello World');
+# 运行设置向导
+codeyang-setup
+
+# 显示帮助
+codeyang --help
+
+# 显示版本
+codeyang --version
 ```
 
-### 用例 2：执行命令
+### 交互式命令
 
-```typescript
-import { executeBash } from './src/tools/BashTool';
+在 CodeYang CLI 中：
 
-// 安全执行命令（带权限检查）
-const result = await executeBash('npm install express');
-console.log(result.stdout);
-```
+```bash
+# 文件操作
+/read src/index.ts           # 读取文件
+/edit src/index.ts           # 编辑文件
 
-### 用例 3：网络请求
+# Git 操作
+/git status                  # Git 状态
+/git commit                  # 提交更改
 
-```typescript
-import { fetch } from './src/tools/NetworkTool';
+# 代码质量
+/review src/                 # 代码审查
+/fix                         # 修复 lint 错误
 
-// 带 SSRF 防护的网络请求
-const response = await fetch('https://api.github.com/users/octocat');
-console.log(await response.json());
-```
+# 会话管理
+/save                        # 保存会话
+/load                        # 加载会话
+/clear                       # 清除会话
 
-### 用例 4：Git 操作
-
-```typescript
-import { gitCommit, gitPush } from './src/tools/GitTool';
-
-// Git 提交
-await gitCommit('feat: add new feature');
-
-// Git 推送（需要确认）
-await gitPush('origin', 'main');
+# 系统命令
+/help                        # 显示帮助
+/exit                        # 退出
 ```
 
 ---
 
-## 🔒 安全配置
+## 📝 示例任务
 
-### 权限级别
+### 1. 创建新项目
 
-CodeYang 使用三级权限系统：
+```
+创建一个 TypeScript + Express 项目，包含：
+- 用户认证 API
+- JWT token 验证
+- PostgreSQL 数据库连接
+- 完整的测试用例
+```
 
-| 级别 | 说明 | 示例 |
-|------|------|------|
-| `allow` | 直接执行 | `ls`, `cat` |
-| `ask` | 需要确认 | `rm -rf`, `git push --force` |
-| `deny` | 拒绝执行 | `sudo`, `mkfs` |
+### 2. 代码审查
 
-### 配置权限规则
+```
+审查 src/api/ 目录，检查：
+- 类型安全问题
+- 安全漏洞
+- 性能问题
+- 代码规范
+```
 
-编辑 `~/.codeyang/permissions.json`：
+### 3. Bug 修复
+
+```
+修复以下错误：
+1. 运行 npm test 看到的测试失败
+2. TypeScript 编译错误
+3. ESLint 警告
+```
+
+### 4. 重构代码
+
+```
+重构 src/legacy/ 目录：
+- 转换为 TypeScript
+- 使用 async/await 替代回调
+- 添加类型注解
+- 添加单元测试
+```
+
+---
+
+## 🔒 权限模式
+
+CodeYang 提供三种权限模式：
+
+### Auto（自动模式）
+
+自动批准所有操作，适合开发环境。
+
+```bash
+codeyang --permission auto
+```
+
+### Prompt（提示模式）- 推荐
+
+每次操作前询问确认。
+
+```bash
+codeyang --permission prompt  # 默认
+```
+
+### Reject（拒绝模式）
+
+拒绝所有需要权限的操作，只读模式。
+
+```bash
+codeyang --permission reject
+```
+
+---
+
+## 🎨 Web 界面
+
+CodeYang 提供 Web 界面：
+
+```bash
+# 启动 Web 服务器
+codeyang-web
+
+# 访问 http://localhost:3000
+```
+
+功能：
+- 实时聊天界面
+- 代码高亮显示
+- 文件浏览器
+- 执行历史
+
+---
+
+## 🔧 配置文件
+
+创建 `.codeyangrc.json`:
 
 ```json
 {
-  "version": 2,
-  "rules": [
-    {
-      "pattern": "rm -rf*",
-      "level": "ask",
-      "category": "bash",
-      "reason": "Dangerous recursive delete"
-    },
-    {
-      "pattern": "sudo*",
-      "level": "deny",
-      "category": "bash",
-      "reason": "Elevated privileges not allowed"
-    }
-  ]
+  "provider": "anthropic",
+  "model": "claude-opus-5",
+  "permissionMode": "prompt",
+  "workingDir": ".",
+  "sessionFile": ".codeyang/session.json",
+  "tools": {
+    "enabled": ["Read", "Write", "Bash", "Git"],
+    "disabled": ["Delete"]
+  }
 }
-```
-
-### 环境变量覆盖
-
-```bash
-# 允许 rm -rf（不推荐）
-CODEYANG_PERMIT_RM=allow npm run dev
-
-# 拒绝所有 sudo
-CODEYANG_PERMIT_SUDO=deny npm run dev
-
-# 需要确认 git push --force
-CODEYANG_PERMIT_FORCE=ask npm run dev
 ```
 
 ---
 
-## 🧪 运行测试
+## 🎓 进阶功能
 
-```bash
-# 运行所有测试
-npm test
+### 1. 自定义工具
 
-# 运行特定测试
-npm test -- src/security/
+```javascript
+import { Agent } from 'codeyang';
 
-# 生成覆盖率报告
-npm run coverage
+const agent = new Agent();
 
-# 监听模式
-npm test -- --watch
+// 添加自定义工具
+agent.addTool({
+  name: 'custom_deploy',
+  description: '部署应用到服务器',
+  input_schema: {
+    type: 'object',
+    properties: {
+      environment: { type: 'string' }
+    }
+  },
+  handler: async ({ environment }) => {
+    // 部署逻辑
+    return `Deployed to ${environment}`;
+  }
+});
+```
+
+### 2. 会话持久化
+
+```javascript
+const agent = new Agent({
+  sessionFile: '.codeyang/my-session.json'
+});
+
+// 加载上次会话
+await agent.loadSession();
+
+// 继续工作...
+await agent.run('继续上次的任务');
+
+// 保存会话
+await agent.saveSession();
+```
+
+### 3. 流式输出
+
+```javascript
+await agent.runStreaming('长时间任务', (chunk) => {
+  process.stdout.write(chunk);
+});
 ```
 
 ---
 
 ## 🐛 故障排除
 
-### 问题 1：API Key 未配置
+### API 密钥未设置
 
-**错误**：
 ```
-Error: ANTHROPIC_API_KEY is not set
+Error: No API key found
 ```
 
-**解决**：
+**解决方案**：
 ```bash
-# 在 .env 文件中添加
-ANTHROPIC_API_KEY=sk-ant-xxx...
+export ANTHROPIC_API_KEY=sk-ant-...
+# 或运行 codeyang-setup
 ```
 
-### 问题 2：权限被拒绝
+### 权限被拒绝
 
-**错误**：
 ```
-[PERMISSION] Command 'rm -rf /' requires confirmation
-```
-
-**解决**：
-- 这是安全特性，按提示确认
-- 或修改 `~/.codeyang/permissions.json`
-
-### 问题 3：SSRF 防护触发
-
-**错误**：
-```
-SSRF: Private IP address detected
+Error: Permission denied
 ```
 
-**解决**：
-- 这是安全特性，防止访问内网
-- 检查 URL 是否正确
-- 如需访问本地，使用 `CODEYANG_ALLOW_PRIVATE=true`
+**解决方案**：
+```bash
+codeyang --permission auto
+# 或在提示时选择允许
+```
+
+### 网络连接错误
+
+```
+Error: Failed to connect to API
+```
+
+**解决方案**：
+- 检查网络连接
+- 检查代理设置
+- 验证 API 密钥
 
 ---
 
-## 📖 下一步
+## 📚 下一步
 
-- [API 参考](./api-reference.md) - 完整 API 参考
-- [安全指南](./SECURITY.md) - 深入了解安全特性
-- [架构设计](./ARCHITECTURE.md) - 理解系统架构
-- [贡献指南](./CONTRIBUTING.md) - 参与开发
-
----
-
-## 💡 示例项目
-
-查看 `examples/` 目录：
-
-```bash
-examples/
-├── basic/           # 基础示例
-├── file-ops/        # 文件操作
-├── git-workflow/    # Git 工作流
-└── web-scraping/    # 网页抓取
-```
-
-运行示例：
-
-```bash
-npm run example:basic
-npm run example:file-ops
-```
+- 📖 [完整 API 文档](./API_REFERENCE.md)
+- 🏗️ [架构设计](./architecture.md)
+- 🔒 [安全指南](./SECURITY.md)
+- 💡 [最佳实践](./BEST_PRACTICES.md)
 
 ---
 
 ## 🤝 获取帮助
 
-- 📘 [文档](../README.md)
-- 🐛 [报告问题](https://github.com/davidjlyoung1985-byte/codeyang/issues)
-- 💬 [讨论区](https://github.com/davidjlyoung1985-byte/codeyang/discussions)
+- **GitHub Issues**: https://github.com/davidjlyoung1985-byte/codeyang/issues
+- **文档**: https://github.com/davidjlyoung1985-byte/codeyang/tree/master/docs
+- **示例**: https://github.com/davidjlyoung1985-byte/codeyang/tree/master/examples
 
 ---
 
-**恭喜！你已经完成 CodeYang 快速开始！** 🎉
+## ✨ 提示技巧
+
+### 1. 明确任务目标
+
+❌ 不好：
+```
+改进代码
+```
+
+✅ 好：
+```
+重构 src/api/users.ts，使用 TypeScript 类型注解，
+添加输入验证，提取重复逻辑到工具函数
+```
+
+### 2. 提供上下文
+
+```
+我在开发一个 Express API，使用 PostgreSQL 数据库。
+请创建一个用户注册端点，包含：
+- 邮箱验证
+- 密码哈希（bcrypt）
+- 返回 JWT token
+```
+
+### 3. 分步执行
+
+```
+步骤 1: 分析现有代码结构
+步骤 2: 创建新的模块
+步骤 3: 添加测试
+步骤 4: 更新文档
+```
+
+---
+
+**开始使用 CodeYang，让 AI 成为你的编码伙伴！** 🚀
