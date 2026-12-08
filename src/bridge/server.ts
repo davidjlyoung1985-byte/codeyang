@@ -578,12 +578,18 @@ export async function startBridgeServer(config?: Partial<BridgeConfig>): Promise
 
   return new Promise((resolve) => {
     server.listen(port, state.config.host, () => {
+      // `port: 0` asks the kernel for an ephemeral port, so echoing back the
+      // requested value would hand callers (and the integration test) a URL of
+      // :0 that cannot be connected to. Report what was actually bound.
+      const bound = server.address();
+      const actualPort = typeof bound === 'object' && bound !== null ? bound.port : port;
+
       console.log('');
       console.log('  ╔══════════════════════════════════════════╗');
       console.log('  ║      CodeYang ↔ Claude Code Bridge       ║');
       console.log('  ╠══════════════════════════════════════════╣');
-      console.log(`  ║ Server:  http://${state.config.host}:${port}      ║`);
-      console.log(`  ║ WS:      ws://${state.config.host}:${port}        ║`);
+      console.log(`  ║ Server:  http://${state.config.host}:${actualPort}      ║`);
+      console.log(`  ║ WS:      ws://${state.config.host}:${actualPort}        ║`);
       console.log(`  ║ Token:   ${state.authToken.slice(0, 16)}...        ║`);
       console.log(`  ║ Shared:  ${SHARED_DIR}  ║`);
       console.log('  ╚══════════════════════════════════════════╝');
@@ -591,7 +597,7 @@ export async function startBridgeServer(config?: Partial<BridgeConfig>): Promise
 
       resolve({
         server,
-        port,
+        port: actualPort,
         token: state.authToken,
         stop: async () => {
           wss.close();

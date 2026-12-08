@@ -101,11 +101,24 @@ export interface AuthProvider {
   authenticate(req: Request): Promise<AuthResult>;
 }
 
+/**
+ * 可增删 Key 的认证器能力。
+ *
+ * 单独抽成接口，是为了让 Gateway 能在不 `instanceof` 硬绑具体实现的前提下
+ * 判断当前认证器是否支持运行时注册 Key。
+ */
+export interface MutableApiKeyStore {
+  addKey(key: string): void;
+  removeKey(key: string): void;
+  setKeys(keys: string[]): void;
+}
+
 /** 基于 API Key 的默认认证器 */
-export class ApiKeyAuthProvider implements AuthProvider {
+export class ApiKeyAuthProvider implements AuthProvider, MutableApiKeyStore {
   constructor(private validApiKeys: Set<string> = new Set()) {}
 
   addKey(key: string) {
+    if (!key) return;
     this.validApiKeys.add(key);
   }
 
@@ -267,6 +280,48 @@ export class Gateway {
   }
 
   // ========== 配置 ==========
+
+  /**
+   * 注册一个可被认证的 API Key。
+   *
+   * CLI 入口与 `Agent` 构造时都会调用本方法，把当前配置的 Key 告知 Gateway，
+   * 否则 `agent.run()` 的 `agent.run` 请求会在认证中间件被拒绝
+   * （"Missing API key"）。空 Key 直接忽略：未配置 Key 时不应静默放行，
+   * 也不应把空串塞进白名单。
+   *
+   * 若当前认证器不是 `ApiKeyAuthProvider`（例如自定义 AuthProvider），
+   * 本方法无法替它决定"什么算合法 Key"，因此会显式警告而不是静默无效。
+   */
+  registerApiKey(key: string): void {
+    if (!key) return;
+    const store = this.authProvider as Partial<MutableApiKeyStore>;
+    if (typeof store.addKey === 'function') {
+      store.addKey(key);
+      return;
+    }
+    console.warn(
+      '[Gateway] registerApiKey() ignored: the active AuthProvider does not implement addKey(). ' +
+        'Register keys inside your custom provider instead.',
+    );
+  }
+
+  /** 注销一个 API Key（Key 轮换时使用） */
+  unregisterApiKey(key: string): void {
+    const store = this.authProvider as Partial<MutableApiKeyStore>;
+    if (typeof store.removeKey === 'function') {
+      store.removeKey(key);
+    }
+  }
+
+  /** 整体替换可认证的 Key 集合 */
+  setApiKeys(keys: string[]): void {
+    const store = this.authProvider as Partial<MutableApiKeyStore>;
+    if (typeof store.setKeys === 'function') {
+      store.setKeys(keys);
+      return;
+    }
+    console.warn('[Gateway] setApiKeys() ignored: the active AuthProvider does not implement setKeys().');
+  }
 
   setAuthProvider(provider: AuthProvider) {
     this.authProvider = provider;

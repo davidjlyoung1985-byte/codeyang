@@ -97,7 +97,10 @@ export async function parseImageInput(input: string): Promise<ParsedInput> {
 
       console.log(c.green(`✓ Loaded image: ${imagePath} (${sizeMB.toFixed(2)}MB)`));
     } catch (error) {
-      console.warn(c.yellow(`⚠️  Failed to load image: ${imagePath} - ${error.message}`));
+      // `catch` bindings are `unknown` under `useUnknownInCatchVariables`;
+      // reading `.message` straight off them is the assumption strict mode blocks.
+      const reason = error instanceof Error ? error.message : String(error);
+      console.warn(c.yellow(`⚠️  Failed to load image: ${imagePath} - ${reason}`));
       text = text.replace(fullMatch, `[Failed to load: ${imagePath}]`);
     }
   }

@@ -4,7 +4,6 @@
  */
 import { execa } from 'execa';
 import { checkPermission } from '../permission/index.js';
-import type { ToolExecutionResult } from '../types.js';
 import { requestConfirmation } from '../permission/confirmation.js';
 import { extractCommandSubjects } from './commandSubjects.js';
 import { config } from '../agent/config.js';
@@ -21,7 +20,15 @@ const DANGEROUS_PATTERNS: RegExp[] = [
   /\bgit\s+push\s+-f\b/i,
 ];
 
-export async function executePowerShell(command: string, cwd?: string, timeoutSecs = 30): Promise<ToolExecutionResult> {
+/**
+ * Execute a PowerShell command.
+ *
+ * Returns a plain string, matching the `ToolDefinition.execute` contract shared
+ * by every tool here (see the note in BashTool.executeBash). Failures split the
+ * same way: policy violations throw, non-zero exits are appended as
+ * `exit code: N`.
+ */
+export async function executePowerShell(command: string, cwd?: string, timeoutSecs = 30): Promise<string> {
   // Use config.cwd as default working directory
   const workingDir = cwd || config.cwd;
 
@@ -87,7 +94,7 @@ export async function executePowerShell(command: string, cwd?: string, timeoutSe
 
   if (result.exitCode === 0) {
     const output = stdout || '(no output)';
-    return { output: stderr ? `${output}\n\n(stderr):\n${stderr}` : output, isError: false };
+    return stderr ? `${output}\n\n(stderr):\n${stderr}` : output;
   }
 
   const parts: string[] = [];
@@ -95,6 +102,7 @@ export async function executePowerShell(command: string, cwd?: string, timeoutSe
   if (stderr) parts.push(`stderr:\n${stderr}`);
   parts.push(`exit code: ${result.exitCode}`);
 
-  // Non-zero exit means the command failed — report it so the model sees is_error.
-  return { output: parts.join('\n\n'), isError: true };
+  // Non-zero exit means the command failed. It is reported in-band (`exit code:
+  // N`) rather than thrown, so the model still sees the output it needs to act on.
+  return parts.join('\n\n');
 }

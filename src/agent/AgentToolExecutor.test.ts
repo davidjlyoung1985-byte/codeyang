@@ -95,20 +95,18 @@ describe('AgentToolExecutor', () => {
 
   describe('Cache Management', () => {
     it('invalidates every cache entry when no path is given', () => {
-      (executor as never as { toolCache: Map<string, unknown> }).toolCache.set('Read:{"filePath":"a.ts"}', {
-        result: 'content',
-        timestamp: Date.now(),
-      });
+      const cache = (executor as never as { toolCache: { set: (k: string, v: unknown) => void } }).toolCache;
+      cache.set('Read:{"filePath":"a.ts"}', 'content');
 
       executor.invalidateCache();
 
-      expect((executor as never as { toolCache: Map<string, unknown> }).toolCache.size).toBe(0);
+      expect(executor['toolCache'].size()).toBe(0);
     });
 
     it('invalidates only entries referencing the given path', () => {
-      const cache = (executor as never as { toolCache: Map<string, unknown> }).toolCache;
-      cache.set('Read:{"filePath":"test.ts"}', { result: 'a', timestamp: Date.now() });
-      cache.set('Read:{"filePath":"other.ts"}', { result: 'b', timestamp: Date.now() });
+      const cache = executor['toolCache'];
+      cache.set('Read:{"filePath":"test.ts"}', 'a');
+      cache.set('Read:{"filePath":"other.ts"}', 'b');
 
       executor.invalidateCache('test.ts');
 
@@ -117,8 +115,8 @@ describe('AgentToolExecutor', () => {
     });
 
     it('falls back to substring matching when the key is not JSON', () => {
-      const cache = (executor as never as { toolCache: Map<string, unknown> }).toolCache;
-      cache.set('Read:invalid-json-test.ts', { result: 'content', timestamp: Date.now() });
+      const cache = executor['toolCache'];
+      cache.set('Read:invalid-json-test.ts', 'content');
 
       // Must not throw on unparseable keys.
       executor.invalidateCache('test.ts');
@@ -126,24 +124,26 @@ describe('AgentToolExecutor', () => {
       expect(cache.has('Read:invalid-json-test.ts')).toBe(false);
     });
 
-    it('evicts down to the cleanup threshold once the cache is oversized', () => {
-      const cache = (executor as never as { toolCache: Map<string, unknown> }).toolCache;
+    it('evicts least-recently-used entries once the cache is oversized', () => {
+      const cache = executor['toolCache'];
       for (let i = 0; i < 250; i++) {
-        cache.set(`key${i}`, { result: `r${i}`, timestamp: Date.now() + i });
+        cache.set(`key${i}`, `r${i}`);
       }
 
-      (executor as never as { evictStaleCacheEntries: () => void }).evictStaleCacheEntries();
-
-      expect(cache.size).toBe(150);
+      // IntelligentCache enforces maxSize on write, so it can never report more
+      // than MAX_CACHE_SIZE entries regardless of how many sets happened.
+      expect(cache.size()).toBeLessThanOrEqual(200);
+      // The newest keys survive; the oldest were evicted.
+      expect(cache.has('key249')).toBe(true);
+      expect(cache.has('key0')).toBe(false);
     });
 
     it('does not evict while the cache is under the limit', () => {
-      const cache = (executor as never as { toolCache: Map<string, unknown> }).toolCache;
-      cache.set('key1', { result: 'v', timestamp: Date.now() });
+      const cache = executor['toolCache'];
+      cache.set('key1', 'v');
 
-      (executor as never as { evictStaleCacheEntries: () => void }).evictStaleCacheEntries();
-
-      expect(cache.size).toBe(1);
+      expect(cache.size()).toBe(1);
+      expect(cache.get('key1')).toBe('v');
     });
   });
 
@@ -169,16 +169,16 @@ describe('AgentToolExecutor', () => {
     it('resetStats clears stats, cache and pending reads together', () => {
       executor.recordToolCall('Read', 100, false);
       const priv = executor as never as {
-        toolCache: Map<string, unknown>;
+        toolCache: { set: (k: string, v: unknown) => void };
         pendingReads: Map<string, unknown>;
       };
-      priv.toolCache.set('k', { result: 'v', timestamp: Date.now() });
+      priv.toolCache.set('k', 'v');
       priv.pendingReads.set('k', Promise.resolve('v'));
 
       executor.resetStats();
 
       expect(executor.getToolStats().size).toBe(0);
-      expect(priv.toolCache.size).toBe(0);
+      expect(executor['toolCache'].size()).toBe(0);
       expect(priv.pendingReads.size).toBe(0);
     });
   });

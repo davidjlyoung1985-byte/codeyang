@@ -9,6 +9,8 @@ import { recordToolOutcome } from '../tools/rl-weighter.js';
 import { cacheKey } from './AgentUtils.js';
 import { Tracer } from '../tracing/index.js';
 import { ReflexionEngine } from '../experimental/reflexion/ReflexionEngine.js';
+import { IntelligentCache } from '../performance/IntelligentCache.js';
+import { ConcurrencyLimiter } from '../performance/ConcurrencyLimiter.js';
 import { logger } from '../utils/logger.js';
 import { checkPermission } from '../permission/index.js';
 import { requestConfirmation } from '../permission/confirmation.js';
@@ -83,7 +85,17 @@ async function checkToolPermission(toolName: string, input: Record<string, unkno
 
 const CACHE_TTL_MS = 30_000;
 const MAX_CACHE_SIZE = 200;
-const CACHE_CLEANUP_THRESHOLD = 150;
+
+/**
+ * Parallel tool executions allowed at once within a single batch.
+ *
+ * Models routinely emit 10–20 tool calls in one turn. Unbounded `Promise.all`
+ * turned that into 20 simultaneous process spawns (Bash/PowerShell) plus
+ * 20 file reads, which on Windows starves the threadpool and makes wall-clock
+ * timeouts look like tool failures. The limit is a ceiling, not a target: a
+ * batch smaller than this still runs fully parallel.
+ */
+const MAX_CONCURRENT_TOOLS = Number(process.env['CODEYANG_MAX_CONCURRENT_TOOLS'] || '8');
 
 /** A content block representing a tool use request. */
 export type AssistantToolUseBlock = {
@@ -110,8 +122,23 @@ export interface ToolExecution {
 }
 
 export class AgentToolExecutor {
-  // Tool result cache: LRU eviction
-  private toolCache = new Map<string, { result: string; timestamp: number }>();
+  /**
+   * Tool result cache for Read/Glob.
+   *
+   * Uses the shared `IntelligentCache` (LRU + per-entry TTL + hit statistics)
+   * instead of the previous hand-rolled `Map` + sort-on-insert eviction, which
+   * paid O(n log n) on every cache write and had no way to report hit rate.
+   */
+  private toolCache = new IntelligentCache<string>({
+    maxSize: MAX_CACHE_SIZE,
+    defaultTTL: CACHE_TTL_MS,
+  });
+
+  /** Caps simultaneous tool executions per batch (see MAX_CONCURRENT_TOOLS). */
+  private toolLimiter = new ConcurrencyLimiter({
+    maxConcurrency: MAX_CONCURRENT_TOOLS,
+    queueSize: 0, // never reject work the model asked for; just slow it down
+  });
 
   // Pending reads: deduplicate concurrent Read/Glob calls for the same key
   private pendingReads = new Map<string, Promise<string>>();
@@ -132,37 +159,10 @@ export class AgentToolExecutor {
       this.toolCache.clear();
       return;
     }
-    for (const [key] of this.toolCache) {
-      try {
-        const colonIdx = key.indexOf(':');
-        if (colonIdx === -1) continue;
-        const argsJson = key.slice(colonIdx + 1);
-        const args = JSON.parse(argsJson) as Record<string, unknown>;
-        const cachedPath = (args.filePath || args.pattern || '') as string;
-        if (cachedPath === filePath) {
-          this.toolCache.delete(key);
-        }
-      } catch {
-        if (key.includes(filePath)) {
-          this.toolCache.delete(key);
-        }
-      }
-    }
-  }
-
-  /** Evict oldest cache entries when the cache grows too large (LRU). */
-  private evictStaleCacheEntries(): void {
-    if (this.toolCache.size <= MAX_CACHE_SIZE) return;
-
-    const entries = [...this.toolCache.entries()]
-      .map(([key, val]) => ({ key, timestamp: val.timestamp }))
-      .sort((a, b) => a.timestamp - b.timestamp);
-
-    const toDelete = this.toolCache.size - CACHE_CLEANUP_THRESHOLD;
-    for (let i = 0; i < toDelete && i < entries.length; i++) {
-      this.toolCache.delete(entries[i].key);
-      this.pendingReads.delete(entries[i].key);
-    }
+    // Cache keys are `ToolName:{json args}`, so a path match is a substring
+    // match. Escaping is required because Windows paths contain `\` and `.`.
+    const escaped = filePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    this.toolCache.invalidatePattern(new RegExp(escaped));
   }
 
   /** Record a tool call for usage statistics, RL weighting, and `/metrics`. */
@@ -273,13 +273,13 @@ export class AgentToolExecutor {
 
           cbs.onToolStart?.(tc.name, tc.input);
 
-          // Check cache for Read/Glob
+          // Check cache for Read/Glob (TTL is handled inside the cache)
           const cacheable = tc.name === 'Read' || tc.name === 'Glob';
           const ck = cacheable ? cacheKey(tc.name, tc.input) : undefined;
           if (ck) {
             const cached = this.toolCache.get(ck);
-            if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
-              toolResults[i] = { tool: tc.name, input: tc.input, output: cached.result, isError: false };
+            if (cached !== null) {
+              toolResults[i] = { tool: tc.name, input: tc.input, output: cached, isError: false };
               // Served from cache: a real call, but ~0ms of work.
               this.recordToolCall(tc.name, 0, false);
               return;
@@ -309,14 +309,15 @@ export class AgentToolExecutor {
             try {
               const executePromise = tool.execute(tc.input);
               if (ck) this.pendingReads.set(ck, executePromise);
-              const output = await executePromise;
+              // Bound the number of tool executions in flight. The limiter queues
+              // rather than rejects, so nothing the model asked for is dropped.
+              const output = await this.toolLimiter.execute(() => executePromise);
               this.recordToolCall(tc.name, Date.now() - t0, false);
               toolResults[i] = { tool: tc.name, input: tc.input, output, isError: false };
               cbs.onToolResult?.(tc.name, output, false);
               if (ck) {
-                this.toolCache.set(ck, { result: output, timestamp: Date.now() });
+                this.toolCache.set(ck, output);
                 this.pendingReads.delete(ck);
-                this.evictStaleCacheEntries();
               }
               if (tc.name === 'Write' || tc.name === 'Edit') {
                 const writtenPath = String((tc.input as Record<string, unknown>)['filePath'] ?? '');

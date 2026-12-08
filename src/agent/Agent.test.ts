@@ -115,6 +115,7 @@ vi.mock('../gateway/index.js', () => {
   const mockGateway = {
     createRequest: vi.fn((opts: Record<string, unknown>) => ({ ...opts, source: 'internal' })),
     handle: vi.fn().mockResolvedValue({ success: true, data: null }),
+    registerApiKey: vi.fn(),
     getAuditLogger: vi.fn(() => ({
       log: vi.fn(),
       getEntries: vi.fn(() => []),

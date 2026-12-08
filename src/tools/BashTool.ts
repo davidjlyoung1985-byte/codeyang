@@ -207,6 +207,18 @@ function truncateOutput(output: string, label: string): string {
 /**
  * Execute a shell command with permission checks.
  *
+ * Returns a plain string — that is the `ToolDefinition.execute` contract every
+ * tool in this project shares (`Promise<string>`), and both the tool registry
+ * and the agent's message formatter put this value straight into
+ * `tool_result.content`. A structured `{ output, isError }` object here would
+ * type-check nowhere and, worse, leak an object into the LLM payload.
+ *
+ * How failures are reported without a boolean:
+ *   - Blocked commands throw (`[SAFETY]` / `[PERMISSION ...]`), which the
+ *     executor turns into `is_error: true` for the model.
+ *   - Non-zero exits are *not* thrown; the exit code is appended to the text
+ *     (`exit code: N`) exactly where tests and the model look for it.
+ *
  * @param timeoutSecs - Command timeout in seconds (default 60, was 30)
  *                      Increase via env: CODEYANG_BASH_TIMEOUT=120
  */
@@ -214,7 +226,7 @@ export async function executeBash(
   command: string,
   cwd?: string,
   timeoutSecs = parseInt(process.env.CODEYANG_BASH_TIMEOUT || '60', 10),
-): Promise<ToolExecutionResult> {
+): Promise<string> {
   // Use config.cwd as default if no cwd is provided
   const workingDir = cwd || config.cwd;
   // Rate limit check first
@@ -300,10 +312,10 @@ export async function executeBash(
       cwd: workingDir,
       result: 'routed_to_sandbox',
     });
-    return executeInSandbox(command, workingDir, timeoutSecs);
+    return (await executeInSandbox(command, workingDir, timeoutSecs)).output;
   }
 
-  return executeDirect(command, workingDir, timeoutSecs);
+  return (await executeDirect(command, workingDir, timeoutSecs)).output;
 }
 
 /**

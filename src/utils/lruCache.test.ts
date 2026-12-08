@@ -1,196 +1,84 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { LRUCache, generateCacheKey } from './lruCache.js';
+/**
+ * Tests for LRU Cache
+ */
+import { describe, it, expect } from 'vitest';
+import { LRUCache } from './LRUCache.js';
 
 describe('LRUCache', () => {
-  let cache: LRUCache<string>;
+  it('should store and retrieve values', () => {
+    const cache = new LRUCache<string, number>(3);
 
-  beforeEach(() => {
-    cache = new LRUCache<string>(3, 1000); // 3 items, 1s TTL
+    cache.set('a', 1);
+    cache.set('b', 2);
+
+    expect(cache.get('a')).toBe(1);
+    expect(cache.get('b')).toBe(2);
   });
 
-  describe('basic operations', () => {
-    it('should store and retrieve values', () => {
-      cache.set('key1', 'value1');
-      expect(cache.get('key1')).toBe('value1');
-    });
+  it('should evict least recently used item when full', () => {
+    const cache = new LRUCache<string, number>(2);
 
-    it('should return null for missing keys', () => {
-      expect(cache.get('nonexistent')).toBeNull();
-    });
+    cache.set('a', 1);
+    cache.set('b', 2);
+    cache.set('c', 3); // Should evict 'a'
 
-    it('should update existing keys', () => {
-      cache.set('key1', 'value1');
-      cache.set('key1', 'value2');
-      expect(cache.get('key1')).toBe('value2');
-      expect(cache.size()).toBe(1);
-    });
-
-    it('should delete keys', () => {
-      cache.set('key1', 'value1');
-      expect(cache.delete('key1')).toBe(true);
-      expect(cache.get('key1')).toBeNull();
-      expect(cache.delete('key1')).toBe(false);
-    });
-
-    it('should clear all entries', () => {
-      cache.set('key1', 'value1');
-      cache.set('key2', 'value2');
-      cache.clear();
-      expect(cache.size()).toBe(0);
-      expect(cache.get('key1')).toBeNull();
-    });
-
-    it('should check key existence', () => {
-      cache.set('key1', 'value1');
-      expect(cache.has('key1')).toBe(true);
-      expect(cache.has('key2')).toBe(false);
-    });
+    expect(cache.get('a')).toBeUndefined();
+    expect(cache.get('b')).toBe(2);
+    expect(cache.get('c')).toBe(3);
   });
 
-  describe('LRU eviction', () => {
-    it('should evict least recently used item when at capacity', () => {
-      cache.set('key1', 'value1');
-      cache.set('key2', 'value2');
-      cache.set('key3', 'value3');
-      cache.set('key4', 'value4'); // key1 should be evicted
+  it('should update LRU order on get', () => {
+    const cache = new LRUCache<string, number>(2);
 
-      expect(cache.get('key1')).toBeNull();
-      expect(cache.get('key2')).toBe('value2');
-      expect(cache.get('key3')).toBe('value3');
-      expect(cache.get('key4')).toBe('value4');
-    });
+    cache.set('a', 1);
+    cache.set('b', 2);
+    cache.get('a'); // Access 'a', making it most recent
+    cache.set('c', 3); // Should evict 'b', not 'a'
 
-    it('should update access order on get', () => {
-      cache.set('key1', 'value1');
-      cache.set('key2', 'value2');
-      cache.set('key3', 'value3');
-
-      // Access key1 to move it to end
-      cache.get('key1');
-
-      // key2 should be evicted (least recent)
-      cache.set('key4', 'value4');
-
-      expect(cache.get('key1')).toBe('value1');
-      expect(cache.get('key2')).toBeNull();
-      expect(cache.get('key3')).toBe('value3');
-      expect(cache.get('key4')).toBe('value4');
-    });
-
-    it('should update access order on set', () => {
-      cache.set('key1', 'value1');
-      cache.set('key2', 'value2');
-      cache.set('key3', 'value3');
-
-      // Update key1 to move it to end
-      cache.set('key1', 'value1-updated');
-
-      // key2 should be evicted
-      cache.set('key4', 'value4');
-
-      expect(cache.get('key1')).toBe('value1-updated');
-      expect(cache.get('key2')).toBeNull();
-    });
+    expect(cache.get('a')).toBe(1);
+    expect(cache.get('b')).toBeUndefined();
+    expect(cache.get('c')).toBe(3);
   });
 
-  describe('TTL expiration', () => {
-    it('should expire entries after TTL', () => {
-      vi.useFakeTimers();
-      cache.set('key1', 'value1');
+  it('should handle updates to existing keys', () => {
+    const cache = new LRUCache<string, number>(2);
 
-      // Advance time by 1.5 seconds (TTL is 1s)
-      vi.advanceTimersByTime(1500);
+    cache.set('a', 1);
+    cache.set('a', 10); // Update value
 
-      expect(cache.get('key1')).toBeNull();
-      vi.useRealTimers();
-    });
-
-    it('should not expire entries before TTL', () => {
-      vi.useFakeTimers();
-      cache.set('key1', 'value1');
-
-      // Advance time by 0.5 seconds
-      vi.advanceTimersByTime(500);
-
-      expect(cache.get('key1')).toBe('value1');
-      vi.useRealTimers();
-    });
-
-    it('should prune expired entries', () => {
-      vi.useFakeTimers();
-      cache.set('key1', 'value1');
-      cache.set('key2', 'value2');
-
-      vi.advanceTimersByTime(1500);
-
-      const pruned = cache.prune();
-      expect(pruned).toBe(2);
-      expect(cache.size()).toBe(0);
-      vi.useRealTimers();
-    });
-
-    it('should prune only expired entries', () => {
-      vi.useFakeTimers();
-      cache.set('key1', 'value1');
-
-      vi.advanceTimersByTime(500);
-      cache.set('key2', 'value2'); // Fresh entry
-
-      vi.advanceTimersByTime(600); // key1 expired, key2 still fresh
-
-      const pruned = cache.prune();
-      expect(pruned).toBe(1);
-      expect(cache.size()).toBe(1);
-      expect(cache.get('key2')).toBe('value2');
-      vi.useRealTimers();
-    });
+    expect(cache.get('a')).toBe(10);
+    expect(cache.size).toBe(1);
   });
 
-  describe('statistics', () => {
-    it('should track cache stats', () => {
-      cache.set('key1', 'value1');
-      cache.get('key1'); // Hit
-      cache.get('key1'); // Hit
-      cache.get('key2'); // Miss
+  it('should support has operation', () => {
+    const cache = new LRUCache<string, number>(2);
 
-      const stats = cache.stats();
-      expect(stats.size).toBe(1);
-      expect(stats.maxSize).toBe(3);
-      expect(stats.totalAccesses).toBe(2);
-    });
+    cache.set('a', 1);
 
-    it('should calculate hit rate', () => {
-      cache.set('key1', 'value1');
-      cache.get('key1'); // access count = 1
-
-      const stats = cache.stats();
-      expect(stats.hitRate).toBeGreaterThan(0);
-    });
-  });
-});
-
-describe('generateCacheKey', () => {
-  it('should generate consistent keys for same inputs', () => {
-    const key1 = generateCacheKey('Read', { path: '/foo', limit: 100 });
-    const key2 = generateCacheKey('Read', { path: '/foo', limit: 100 });
-    expect(key1).toBe(key2);
+    expect(cache.has('a')).toBe(true);
+    expect(cache.has('b')).toBe(false);
   });
 
-  it('should generate different keys for different inputs', () => {
-    const key1 = generateCacheKey('Read', { path: '/foo' });
-    const key2 = generateCacheKey('Read', { path: '/bar' });
-    expect(key1).not.toBe(key2);
+  it('should support delete operation', () => {
+    const cache = new LRUCache<string, number>(2);
+
+    cache.set('a', 1);
+    cache.set('b', 2);
+
+    expect(cache.delete('a')).toBe(true);
+    expect(cache.get('a')).toBeUndefined();
+    expect(cache.size).toBe(1);
   });
 
-  it('should handle argument order independence', () => {
-    const key1 = generateCacheKey('Tool', { a: 1, b: 2 });
-    const key2 = generateCacheKey('Tool', { b: 2, a: 1 });
-    expect(key1).toBe(key2);
-  });
+  it('should support clear operation', () => {
+    const cache = new LRUCache<string, number>(2);
 
-  it('should include tool name in key', () => {
-    const key1 = generateCacheKey('Read', { path: '/foo' });
-    const key2 = generateCacheKey('Write', { path: '/foo' });
-    expect(key1).not.toBe(key2);
+    cache.set('a', 1);
+    cache.set('b', 2);
+
+    cache.clear();
+
+    expect(cache.size).toBe(0);
+    expect(cache.get('a')).toBeUndefined();
   });
 });

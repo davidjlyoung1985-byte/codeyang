@@ -33,4 +33,21 @@ export interface ToolDefinition {
   execute: (args: Record<string, unknown>) => Promise<string>;
 }
 
+/**
+ * Result of a low-level tool execution (shell commands today).
+ *
+ * Deliberately narrower than {@link ToolResult}: shell tools produce only text
+ * plus a success flag, and the flag is what the model needs in order to react
+ * to a non-zero exit code. `exitCode` is optional because sandboxed runs may
+ * not expose it separately (it is already folded into `output`).
+ */
+export interface ToolExecutionResult {
+  /** Combined stdout/stderr, already truncated for the model's context window. */
+  output: string;
+  /** True when the command failed (non-zero exit, timeout, spawn error). */
+  isError: boolean;
+  /** Raw process exit code, when the platform layer knows it. */
+  exitCode?: number;
+}
+
 export type ToolChoice = 'auto' | 'any' | 'none';
