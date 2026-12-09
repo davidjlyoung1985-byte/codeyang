@@ -17,6 +17,7 @@ import { requestConfirmation } from '../permission/confirmation.js';
 import { categoryOf, gitSubject, permissionSubject } from '../permission/tool-categories.js';
 import { recordToolExecution } from '../metrics/index.js';
 import { ErrorCode, wrapError } from '../errors/index.js';
+import { envInt } from '../config/envReader.js';
 
 /**
  * Classify a tool failure and produce the message handed back to the LLM.
@@ -95,7 +96,7 @@ const MAX_CACHE_SIZE = 200;
  * timeouts look like tool failures. The limit is a ceiling, not a target: a
  * batch smaller than this still runs fully parallel.
  */
-const MAX_CONCURRENT_TOOLS = Number(process.env['CODEYANG_MAX_CONCURRENT_TOOLS'] || '8');
+const MAX_CONCURRENT_TOOLS = envInt('CODEYANG_MAX_CONCURRENT_TOOLS');
 
 /** A content block representing a tool use request. */
 export type AssistantToolUseBlock = {

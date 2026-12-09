@@ -436,14 +436,14 @@ CODEYANG_MODEL=claude-opus-4    # Default model
 
 # Security
 CODEYANG_DENY_COMMANDS=rm,sudo  # Additional denied commands
-CODEYANG_SANDBOX_ENABLED=true   # Enable sandbox
+CODEYANG_SANDBOX_BLOCK_NETWORK=true  # Block network access in the sandbox
 
 # Observability
-CODEYANG_TRACE_ENABLED=true     # Enable tracing
-CODEYANG_LOG_LEVEL=info         # debug|info|warn|error
+CODEYANG_TRACING=true           # Enable the tracer
+CODEYANG_DEBUG=false            # Verbose debug logging
 
 # Rate Limiting
-CODEYANG_RATE_LIMIT_RPM=100     # Requests per minute
+CODEYANG_CB_THRESHOLD=5         # Circuit breaker failure threshold
 ```
 
 ### Agent Config
@@ -535,7 +535,7 @@ A: Harness-based architecture with circuit breakers, sandbox isolation, and comp
 A: LLMClient abstraction allows swapping. Implementations for OpenAI/Azure in progress.
 
 **Q: How do I debug tool failures?**
-A: Enable tracing (`CODEYANG_TRACE_ENABLED=true`) and check audit logs in `.codeyang/audit.jsonl`.
+A: Enable tracing (`CODEYANG_TRACING=true`) and check audit logs in `.codeyang/audit.jsonl`.
 
 **Q: Is CodeYang safe for production code?**
 A: Yes — permission system, sandbox, and deny lists provide multiple safety layers. But always review generated code.

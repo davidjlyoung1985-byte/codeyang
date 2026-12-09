@@ -23,18 +23,18 @@ npx vitest run --coverage   # 覆盖率
 | 指标 | 值 | 采集方式 |
 |---|---|---|
 | 版本 | 2.0.1 | `package.json` |
-| 源文件（非测试） | 231 个 `.ts` | `src/` 递归统计 |
-| 源码行数（非测试） | 38,459 行 | `src/` 递归统计 |
-| 测试文件 | 153 个 | vitest 汇总 |
-| 测试用例 | 3,001 通过 / 7 跳过¹ / 0 失败 | `npm test` |
-| 测试耗时 | ~100 秒（`maxWorkers: 2`） | `npm test` |
-| 语句覆盖率 | 77.8% | `vitest --coverage` |
-| 分支覆盖率 | 79.5% | `vitest --coverage` |
-| 函数覆盖率 | 85.6% | `vitest --coverage` |
+| 源文件（非测试） | 223 个 `.ts` | `src/` 递归统计 |
+| 源码行数（非测试） | 36,854 行 | `src/` 递归统计 |
+| 测试文件 | 168 个 | vitest 汇总 |
+| 测试用例 | 3,166 通过 / 7 跳过¹ / 0 失败 | `npm test` |
+| 测试耗时 | ~124 秒（`maxWorkers: 2`） | `npm test` |
+| 语句覆盖率 | 80.34% | `vitest --coverage` |
+| 分支覆盖率 | 79.91% | `vitest --coverage` |
+| 函数覆盖率 | 86.66% | `vitest --coverage` |
 | `tsc --noEmit` | 0 错误（strict 全开） | CI `lint` job |
-| `eslint src/` | 0 错误 0 警告 | CI `lint` job |
-| 模块目录 | 30 个 | `src/` 一级目录 |
-| 内置工具 | 80+ 个 definition | `src/tools/definitions/` |
+| `eslint src/` | 0 错误 / 18 警告（均为 `no-console`，CLI 输出所需） | CI `lint` job |
+| 模块目录 | 28 个 | `src/` 一级目录 |
+| 内置工具 | 85 个 definition | `src/tools/definitions/` |
 
 > **覆盖率说明：** 上表数字由 `npx vitest run --coverage`（约 2 分钟）实测得出。`sandbox/sandbox-runner.ts` 在 fork 子进程中执行，v8 覆盖率不采集这部分，因此真实覆盖略高于报告值。
 
@@ -84,9 +84,11 @@ import { Agent, tools, isPrivateIP, envNames } from 'codeyang';
 
 | # | 问题 | 现状 |
 |---|---|---|
-| 1 | 未发布到 npm | 用户需自行 clone + build |
+| 1 | 未发布到 npm | 用户需自行 clone + build。`npm view codeyang` 返回 404 |
 | 2 | 部分入口仍缺测试 | `bridge/server.ts` 约 4%；`sandbox/sandbox-runner.ts` 由 fork 子进程执行，v8 覆盖率不采集（已有 10 个真实 fork 测试） |
 | 3 | 前端未完成 | `web/client` 仅 `App.tsx` 骨架；WPS 加载项与 VS Code 扩展为实验性 |
+| 4 | 环境变量读取未统一 | 119 处直接读 `process.env`，仅 1 处使用 `src/config/envReader.ts` 的类型化访问器。`env-drift.test.ts` 守卫覆盖两种写法，但类型校验只在后者生效 |
+| 5 | 源码仍有裸 TODO | 非测试源码中 70 处 `TODO`/`FIXME`，主要集中在 `tools/`(28)、`tools/definitions/`(11)、`errors/`(10) |
 
 ---
 

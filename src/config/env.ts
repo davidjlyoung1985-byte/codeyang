@@ -127,6 +127,7 @@ export const ENV_SPECS: readonly EnvSpec[] = [
   B('CODEYANG_DIFF_PREVIEW', 'agent', 'Show diff preview before Edit/Write operations', true),
   I('CODEYANG_MAX_RETRIES', 'agent', 'Retry budget for failed operations', 3),
   I('CODEYANG_MAX_TURNS', 'agent', 'Maximum agent turns per task', 50),
+  I('CODEYANG_MAX_CONCURRENT_TOOLS', 'agent', 'Cap on simultaneous tool executions per batch', 8),
   I('CODEYANG_STREAM_TIMEOUT', 'agent', 'LLM streaming timeout (ms)', 300000),
   I('CODEYANG_BASH_TIMEOUT', 'agent', 'Bash command timeout (ms)', 60000),
   S('CODEYANG_CWD', 'agent', 'Working directory override'),
@@ -190,7 +191,6 @@ export const ENV_SPECS: readonly EnvSpec[] = [
   L('CODEYANG_DEBUG_FILTER', 'observability', 'Comma-separated debug namespaces to show'),
   B('CODEX_DEBUG', 'observability', 'Alternative debug flag honoured by startup checks'),
   B('CODEYANG_TRACING', 'observability', 'Enable the tracer'),
-  S('NODE_ENV', 'internal', 'Standard Node environment', { default: 'development' }),
 
   // ── Bridge (Claude Code / external agent) ──────────────────────────
   S('BRIDGE_URL', 'bridge', 'Bridge server URL', { default: 'http://127.0.0.1:9876' }),

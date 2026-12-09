@@ -34,15 +34,29 @@ function collectSourceFiles(dir: string, out: string[] = []): string[] {
 /** name -> files that read it */
 function scanEnvUsage(): Map<string, string[]> {
   const usage = new Map<string, string[]>();
+
+  // Two supported read styles:
+  //   1. process.env['NAME'] / process.env.NAME  — direct access
+  //   2. envInt('NAME') / envString('NAME') / ... — the typed accessors in
+  //      envReader.ts, which validate against the spec.
+  // Style 2 must be recognised too, otherwise adopting the *recommended*
+  // accessor layer would trip this guard with false positives.
+  const PATTERNS = [
+    /process\.env(?:\[['"]|\.)([A-Z0-9_]+)/g,
+    /\benv(?:Int|String|Bool|Float|List|Secret)\(\s*['"]([A-Z0-9_]+)['"]/g,
+  ];
+
   for (const file of collectSourceFiles(SRC)) {
     const rel = relative(SRC, file).replace(/\\/g, '/');
     // env.ts is the registry itself; envReader.ts is the typed accessor layer.
     if (rel === 'config/env.ts' || rel === 'config/envReader.ts') continue;
     const src = readFileSync(file, 'utf8');
-    for (const m of src.matchAll(/process\.env(?:\[['"]|\.)([A-Z0-9_]+)/g)) {
-      const list = usage.get(m[1]) ?? [];
-      if (!list.includes(rel)) list.push(rel);
-      usage.set(m[1], list);
+    for (const pattern of PATTERNS) {
+      for (const m of src.matchAll(pattern)) {
+        const list = usage.get(m[1]) ?? [];
+        if (!list.includes(rel)) list.push(rel);
+        usage.set(m[1], list);
+      }
     }
   }
   return usage;
