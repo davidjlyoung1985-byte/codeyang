@@ -7,11 +7,12 @@ import { checkRateLimit } from '../utils/rateLimiter.js';
 import { captureFile } from '../utils/snapshot.js';
 import { existsSync } from 'node:fs';
 import { showDiffPreview } from '../utils/diffPreview.js';
+import { envBool } from '../config/envReader.js';
 
 const MAX_WRITE_SIZE = 100 * 1024 * 1024; // 100 MB limit for writes
 
 // Check if diff preview is enabled (default: true)
-const DIFF_PREVIEW_ENABLED = process.env.CODEYANG_DIFF_PREVIEW !== 'false';
+const DIFF_PREVIEW_ENABLED = envBool('CODEYANG_DIFF_PREVIEW', true);
 
 // Protected files that should never be overwritten to prevent accidental corruption or credential leakage
 const PROTECTED_FILES = [

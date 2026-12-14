@@ -29,8 +29,9 @@ import { toolSchemas } from '../../tools/index.js';
 import { ConnectionMonitor } from '../../utils/connectionMonitor.js';
 import { logger } from '../../utils/logger.js';
 import { recordLLMCall } from '../../metrics/index.js';
+import { envInt, envBool } from '../../config/envReader.js';
 
-const STREAM_TIMEOUT_MS = Number(process.env.CODEYANG_STREAM_TIMEOUT) || 180_000;
+const STREAM_TIMEOUT_MS = envInt('CODEYANG_STREAM_TIMEOUT', 180_000);
 
 export interface StreamResult {
   toolCalls: Array<{ id: string; name: string; input: Record<string, unknown> }>;
@@ -110,7 +111,7 @@ export async function streamLLM(
               });
             } catch (err) {
               toolCallsInner.push({ id: accum.id!, name: accum.name!, input: {} });
-              if (process.env.CODEYANG_DEBUG) logger.warn('[Agent] Failed to parse tool args:', err);
+              if (envBool('CODEYANG_DEBUG', false)) logger.warn('[Agent] Failed to parse tool args:', err);
             }
           }
         } else if (event.type === 'usage') {

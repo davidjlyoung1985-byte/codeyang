@@ -2,8 +2,10 @@
  * Unified Configuration Management
  *
  * Centralized, type-safe configuration with validation and environment variable support.
- * Replaces scattered process.env access throughout the codebase.
+ * Uses typed envReader for all environment variable access.
  */
+
+import { envString, envInt, envFloat, envBool, envList, envSecret } from './envReader.js';
 
 export interface CircuitBreakerConfig {
   threshold: number;
@@ -65,81 +67,63 @@ export interface Config {
 }
 
 /**
- * Validate and parse integer from environment variable
- */
-function parseIntEnv(value: string | undefined, defaultValue: number): number {
-  if (!value) return defaultValue;
-  const parsed = parseInt(value, 10);
-  return Number.isNaN(parsed) ? defaultValue : parsed;
-}
-
-/**
- * Validate and parse float from environment variable
- */
-function parseFloatEnv(value: string | undefined, defaultValue: number): number {
-  if (!value) return defaultValue;
-  const parsed = parseFloat(value);
-  return Number.isNaN(parsed) ? defaultValue : parsed;
-}
-
-/**
- * Load configuration from environment variables
+ * Load configuration from environment variables using typed envReader
  */
 export function loadConfig(): Config {
   const config: Config = {
     // API
-    apiKey: process.env.CODEYANG_API_KEY || '',
-    provider: (process.env.CODEYANG_PROVIDER as Config['provider']) || 'deepseek',
-    baseURL: process.env.CODEYANG_BASE_URL,
-    model: process.env.CODEYANG_MODEL || 'deepseek-chat',
-    maxTokens: parseIntEnv(process.env.CODEYANG_MAX_TOKENS, 32000),
+    apiKey: envSecret('CODEYANG_API_KEY', ''),
+    provider: envString('CODEYANG_PROVIDER', 'deepseek') as Config['provider'],
+    baseURL: envString('CODEYANG_BASE_URL', '') || undefined,
+    model: envString('CODEYANG_MODEL', 'deepseek-chat'),
+    maxTokens: envInt('CODEYANG_MAX_TOKENS', 32000),
 
     // Timeouts
-    streamTimeout: parseIntEnv(process.env.CODEYANG_STREAM_TIMEOUT, 300000),
-    bashTimeout: parseIntEnv(process.env.CODEYANG_BASH_TIMEOUT, 60000),
+    streamTimeout: envInt('CODEYANG_STREAM_TIMEOUT', 300000),
+    bashTimeout: envInt('CODEYANG_BASH_TIMEOUT', 60000),
 
     // Rate Limits
-    bashMaxOutput: parseIntEnv(process.env.CODEYANG_BASH_MAX_OUTPUT, 102400),
+    bashMaxOutput: envInt('CODEYANG_BASH_MAX_OUTPUT', 102400),
 
     // Paths
-    codeyangHome: process.env.CODEYANG_HOME,
+    codeyangHome: envString('CODEYANG_HOME', '') || undefined,
 
     // Debug
-    debug: process.env.CODEYANG_DEBUG === 'true',
-    debugFilter: (process.env.CODEYANG_DEBUG_FILTER || '').split(',').filter(Boolean),
+    debug: envBool('CODEYANG_DEBUG', false),
+    debugFilter: envList('CODEYANG_DEBUG_FILTER'),
 
     // Features
-    autoVerify: process.env.CODEYANG_AUTO_VERIFY === 'true',
-    autoFixOnError: process.env.CODEYANG_AUTO_FIX === 'true',
-    watchMode: process.env.CODEYANG_WATCH === 'true',
+    autoVerify: envBool('CODEYANG_AUTO_VERIFY', true),
+    autoFixOnError: envBool('CODEYANG_AUTO_FIX', true),
+    watchMode: envBool('CODEYANG_WATCH', true),
 
     // Agent
-    maxTurns: parseIntEnv(process.env.CODEYANG_MAX_TURNS, 50),
-    maxRetries: parseIntEnv(process.env.CODEYANG_MAX_RETRIES, 3),
+    maxTurns: envInt('CODEYANG_MAX_TURNS', 50),
+    maxRetries: envInt('CODEYANG_MAX_RETRIES', 3),
 
     // Circuit Breaker
     circuitBreaker: {
-      threshold: parseIntEnv(process.env.CODEYANG_CB_THRESHOLD, 5),
-      resetMs: parseIntEnv(process.env.CODEYANG_CB_RESET_MS, 30000),
-      slowMs: parseIntEnv(process.env.CODEYANG_CB_SLOW_MS, 30000),
-      window: parseIntEnv(process.env.CODEYANG_CB_WINDOW, 50),
-      rate: parseFloatEnv(process.env.CODEYANG_CB_RATE, 0.5),
-      minReq: parseIntEnv(process.env.CODEYANG_CB_MIN_REQ, 10),
+      threshold: envInt('CODEYANG_CB_THRESHOLD', 5),
+      resetMs: envInt('CODEYANG_CB_RESET_MS', 30000),
+      slowMs: envInt('CODEYANG_CB_SLOW_MS', 30000),
+      window: envInt('CODEYANG_CB_WINDOW', 50),
+      rate: envFloat('CODEYANG_CB_RATE', 0.5),
+      minReq: envInt('CODEYANG_CB_MIN_REQ', 10),
     },
 
     // Sandbox
     sandbox: {
-      blockNetwork: process.env.CODEYANG_SANDBOX_BLOCK_NETWORK === 'true',
+      blockNetwork: envBool('CODEYANG_SANDBOX_BLOCK_NETWORK', false),
     },
 
     // Planner
     planner: {
-      enabled: process.env.CODEYANG_PLANNER === 'true',
+      enabled: envBool('CODEYANG_PLANNER', false),
     },
 
     // Reflexion
     reflexion: {
-      enabled: process.env.CODEYANG_REFLEXION === 'true',
+      enabled: envBool('CODEYANG_REFLEXION', false),
     },
   };
 

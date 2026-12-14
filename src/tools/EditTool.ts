@@ -3,12 +3,13 @@ import { resolveSafePath } from './shared.js';
 import { fileNotFound, toolError } from './errors.js';
 import { captureFile } from '../utils/snapshot.js';
 import { showDiffPreview } from '../utils/diffPreview.js';
+import { envBool } from '../config/envReader.js';
 
 // 基于文件路径的异步互斥锁，防止同一文件并发编辑导致竞态条件
 const editLocks = new Map<string, Promise<void>>();
 
 // Check if diff preview is enabled
-const DIFF_PREVIEW_ENABLED = process.env.CODEYANG_DIFF_PREVIEW !== 'false';
+const DIFF_PREVIEW_ENABLED = envBool('CODEYANG_DIFF_PREVIEW', true);
 
 async function withFileLock<T>(filePath: string, fn: () => Promise<T>): Promise<T> {
   // 等待已有锁释放

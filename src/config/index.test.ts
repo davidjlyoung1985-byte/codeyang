@@ -55,7 +55,7 @@ describe('Configuration Management', () => {
     process.env.CODEYANG_API_KEY = 'test-key';
     process.env.CODEYANG_PROVIDER = 'invalid';
 
-    expect(() => loadConfig()).toThrow(/Invalid provider/i);
+    expect(() => loadConfig()).toThrow(/must be one of/i);
   });
 
   it('should validate positive numbers', () => {
@@ -121,9 +121,7 @@ describe('Configuration Management', () => {
     process.env.CODEYANG_API_KEY = 'test-key';
     process.env.CODEYANG_MAX_TOKENS = 'not-a-number';
 
-    const config = loadConfig();
-
-    // Should fall back to default
-    expect(config.maxTokens).toBe(32000);
+    // envInt now throws on invalid input instead of falling back
+    expect(() => loadConfig()).toThrow(/must be an integer/i);
   });
 });

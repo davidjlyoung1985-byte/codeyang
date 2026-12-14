@@ -10,8 +10,10 @@
  *   timer.end();
  */
 
-const DEBUG_ENABLED = process.env.CODEYANG_DEBUG === 'true';
-const DEBUG_FILTER = (process.env.CODEYANG_DEBUG_FILTER || '').split(',').filter(Boolean);
+import { envBool, envList } from '../config/envReader.js';
+
+const DEBUG_ENABLED = envBool('CODEYANG_DEBUG', false);
+const DEBUG_FILTER = envList('CODEYANG_DEBUG_FILTER');
 
 export interface DebugContext {
   [key: string]: unknown;

@@ -8,6 +8,7 @@ import type { QtContext } from '../qt/index.js';
 import { getMemorySummary, getMemoryVersion } from '../utils/memoryStore.js';
 import { getAllToolWeights } from '../tools/rl-weighter.js';
 import { logger } from '../utils/logger.js';
+import { envBool } from '../config/envReader.js';
 import { estimateMessageTokens } from './AgentUtils.js';
 import { getInputBudget } from './model-limits.js';
 
@@ -52,7 +53,7 @@ export class AgentContextManager {
       currentVersion = getMemoryVersion();
     } catch (err) {
       this.memoryLoadFailure = true;
-      if (process.env.CODEYANG_DEBUG) {
+      if (envBool('CODEYANG_DEBUG', false)) {
         logger.warn('[AgentContextManager] Failed to get memory version:', err);
       }
       return '';

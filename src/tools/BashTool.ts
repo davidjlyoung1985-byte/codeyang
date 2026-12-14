@@ -7,12 +7,10 @@ import { Sandbox } from '../sandbox/index.js';
 import { extractCommandSubjects } from './commandSubjects.js';
 import type { ToolExecutionResult } from '../types.js';
 import { config } from '../agent/config.js';
+import { envList, envInt, envBool } from '../config/envReader.js';
 
 // User-customizable deny list from env var (comma-separated words)
-const DENY_LIST = (process.env['CODEYANG_DENY_COMMANDS'] || '')
-  .split(',')
-  .map((s) => s.trim())
-  .filter(Boolean);
+const DENY_LIST = envList('CODEYANG_DENY_COMMANDS');
 
 /**
  * Permission cache: avoids redundant async checkPermission calls within TTL.
@@ -147,12 +145,7 @@ function sanitizeForLogging(command: string): string {
  * Prevents a single command from filling the LLM context window.
  * Configurable via CODEYANG_BASH_MAX_OUTPUT env var (default: 100 KB).
  */
-const MAX_OUTPUT_BYTES = (() => {
-  const raw = process.env['CODEYANG_BASH_MAX_OUTPUT'];
-  if (raw === undefined) return 100 * 1024; // 100 KB
-  const val = Number(raw);
-  return Number.isNaN(val) || val < 1024 ? 100 * 1024 : val;
-})();
+const MAX_OUTPUT_BYTES = envInt('CODEYANG_BASH_MAX_OUTPUT', 100 * 1024);
 
 /** Maximum lines to include before truncation (safety for line-oriented output). */
 const MAX_OUTPUT_LINES = 1000;
@@ -225,7 +218,7 @@ function truncateOutput(output: string, label: string): string {
 export async function executeBash(
   command: string,
   cwd?: string,
-  timeoutSecs = parseInt(process.env.CODEYANG_BASH_TIMEOUT || '60', 10),
+  timeoutSecs = envInt('CODEYANG_BASH_TIMEOUT', 60),
 ): Promise<string> {
   // Use config.cwd as default if no cwd is provided
   const workingDir = cwd || config.cwd;
@@ -375,7 +368,7 @@ async function executeInSandbox(command: string, cwd?: string, timeoutSecs = 30)
     const sandbox = new Sandbox({
       timeoutMs: timeoutSecs * 1000,
       cleanupTempDir: true,
-      blockNetwork: process.env['CODEYANG_SANDBOX_BLOCK_NETWORK'] === 'true',
+      blockNetwork: envBool('CODEYANG_SANDBOX_BLOCK_NETWORK', false),
     });
 
     const result = await sandbox.run('bash', ['-c', command], {

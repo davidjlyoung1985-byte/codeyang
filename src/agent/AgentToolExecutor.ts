@@ -13,6 +13,7 @@ import { IntelligentCache } from '../performance/IntelligentCache.js';
 import { ConcurrencyLimiter } from '../performance/ConcurrencyLimiter.js';
 import { logger } from '../utils/logger.js';
 import { checkPermission } from '../permission/index.js';
+import { envBool } from '../config/envReader.js';
 import { requestConfirmation } from '../permission/confirmation.js';
 import { categoryOf, gitSubject, permissionSubject } from '../permission/tool-categories.js';
 import { recordToolExecution } from '../metrics/index.js';
@@ -295,7 +296,7 @@ export class AgentToolExecutor {
                 this.recordToolCall(tc.name, 0, false);
                 return;
               } catch (err) {
-                if (process.env.CODEYANG_DEBUG) {
+                if (envBool('CODEYANG_DEBUG', false)) {
                   logger.warn(`[AgentToolExecutor] Pending read failed for ${tc.name}, retrying:`, err);
                 }
               }
