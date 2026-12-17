@@ -47,14 +47,16 @@ export default tseslint.config(
     },
   },
   // logger itself, plus a handful of utilities that intentionally write straight
-  // to the console (startup pre-flight, debug assertions, test helpers). These
-  // must be listed *after* the rule above so they win.
+  // to the console (startup pre-flight, debug assertions, test helpers, CLI UI helpers).
+  // These must be listed *after* the rule above so they win.
   {
     files: [
       'src/utils/logger.ts',
       'src/utils/debug.ts',
       'src/utils/nodeVersionCheck.ts',
       'src/utils/testHelpers.ts',
+      'src/utils/diffPreview.ts',  // CLI diff display
+      'src/utils/imageInput.ts',   // CLI image input handler
     ],
     rules: {
       'no-console': 'off',

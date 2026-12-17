@@ -26,6 +26,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
+import { logger } from '../utils/logger.js';
 
 // ===================== 类型定义 =====================
 
@@ -299,7 +300,7 @@ export class Gateway {
       store.addKey(key);
       return;
     }
-    console.warn(
+    logger.warn(
       '[Gateway] registerApiKey() ignored: the active AuthProvider does not implement addKey(). ' +
         'Register keys inside your custom provider instead.',
     );
@@ -320,7 +321,7 @@ export class Gateway {
       store.setKeys(keys);
       return;
     }
-    console.warn('[Gateway] setApiKeys() ignored: the active AuthProvider does not implement setKeys().');
+    logger.warn('[Gateway] setApiKeys() ignored: the active AuthProvider does not implement setKeys().');
   }
 
   setAuthProvider(provider: AuthProvider) {
