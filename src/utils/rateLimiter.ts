@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Rate limiter for tool calls to prevent DoS attacks via AI-generated spam.
  *
  * Tracks tool call counts per category within a sliding time window.
@@ -6,28 +6,50 @@
  * entries at the front are removed, avoiding full-array iteration.
  */
 
+import { envIntOr } from '../config/envReader.js';
+
 interface RateLimitConfig {
   maxCalls: number;
   windowMs: number;
 }
 
-// Helper: read limit from env or use default
-const getLimit = (category: string, defaultLimit: number): number => {
-  const envKey = `CODEYANG_${category.toUpperCase()}_LIMIT`;
-  const envValue = process.env[envKey];
-  return envValue ? parseInt(envValue, 10) : defaultLimit;
-};
+/** Categories with a configurable limit. Keep in sync with `getLimit`. */
+const CATEGORIES: readonly string[] = ['file', 'network', 'bash', 'git', 'mcp'];
 
-// Rate limits per tool category (calls per minute)
-// Can be overridden via environment variables: CODEYANG_BASH_LIMIT, etc.
-const RATE_LIMITS: Record<string, RateLimitConfig> = {
-  file: { maxCalls: getLimit('file', 100), windowMs: 60_000 }, // 100 file ops/min
-  network: { maxCalls: getLimit('network', 50), windowMs: 60_000 }, // 50 network requests/min
-  bash: { maxCalls: getLimit('bash', 200), windowMs: 60_000 }, // 200 shell commands/min (increased from 30)
-  git: { maxCalls: getLimit('git', 50), windowMs: 60_000 }, // 50 git ops/min
-  mcp: { maxCalls: getLimit('mcp', 100), windowMs: 60_000 }, // 100 MCP calls/min
-};
+const WINDOW_MS = 60_000;
 
+/**
+ * Resolve the limit for a category (calls per minute).
+ *
+ * The limits used to be read through a computed key
+ * (`CODEYANG_${category.toUpperCase()}_LIMIT` + `process.env[key]`) with
+ * `parseInt`. That had three problems: the env-drift guard could not see the
+ * reads at all; `parseInt('abc')` produced NaN, and a limit of NaN is never
+ * reached — so a typo silently *disabled* rate limiting instead of reporting
+ * it; and the table was built at import time, before `.env` was loaded.
+ *
+ * Variables are now named literally at the read site so the guard can see them
+ * and `envIntOr` can warn on garbage. The fallback literals must equal the
+ * declared defaults in src/config/env.ts — `env-drift.test.ts` enforces that.
+ * Reading on every call means a later change (`.env` load, `/reload`, a test)
+ * takes effect.
+ */
+function getLimit(category: string): number {
+  switch (category) {
+    case 'file':
+      return envIntOr('CODEYANG_FILE_LIMIT', 100);
+    case 'network':
+      return envIntOr('CODEYANG_NETWORK_LIMIT', 50);
+    case 'bash':
+      return envIntOr('CODEYANG_BASH_LIMIT', 200);
+    case 'git':
+      return envIntOr('CODEYANG_GIT_LIMIT', 50);
+    case 'mcp':
+      return envIntOr('CODEYANG_MCP_LIMIT', 100);
+    default:
+      return 0;
+  }
+}
 /**
  * Sliding window rate tracker using a deque of timestamps.
  *
@@ -90,11 +112,15 @@ class SlidingWindowTracker {
 const trackers = new Map<string, SlidingWindowTracker>();
 
 function getTracker(category: string): SlidingWindowTracker | null {
-  const config = RATE_LIMITS[category];
-  if (!config) return null;
+  if (!CATEGORIES.includes(category)) return null;
+  const maxCalls = getLimit(category);
+  // A non-positive limit means "no limit": the tracker would otherwise allow
+  // zero calls, which is worse than being unlimited.
+  if (!Number.isFinite(maxCalls) || maxCalls <= 0) return null;
+
   let tracker = trackers.get(category);
   if (!tracker) {
-    tracker = new SlidingWindowTracker(config);
+    tracker = new SlidingWindowTracker({ maxCalls, windowMs: WINDOW_MS });
     trackers.set(category, tracker);
   }
   return tracker;

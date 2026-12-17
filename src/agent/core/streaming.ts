@@ -1,4 +1,4 @@
-/**
+﻿/**
  * LLM Streaming Module
  *
  * 负责处理 LLM 流式响应，包括：
@@ -29,9 +29,12 @@ import { toolSchemas } from '../../tools/index.js';
 import { ConnectionMonitor } from '../../utils/connectionMonitor.js';
 import { logger } from '../../utils/logger.js';
 import { recordLLMCall } from '../../metrics/index.js';
-import { envInt, envBool } from '../../config/envReader.js';
+import { envIntOr, envBoolOr } from '../../config/envReader.js';
 
-const STREAM_TIMEOUT_MS = envInt('CODEYANG_STREAM_TIMEOUT', 180_000);
+// Default must stay 300_000: it is the declared default in
+// src/config/env.ts and what `--help` advertises. (A refactor briefly left
+// 180_000 here, which silently cut the streaming timeout by 40%.)
+const STREAM_TIMEOUT_MS = envIntOr('CODEYANG_STREAM_TIMEOUT', 300_000);
 
 export interface StreamResult {
   toolCalls: Array<{ id: string; name: string; input: Record<string, unknown> }>;
@@ -111,7 +114,7 @@ export async function streamLLM(
               });
             } catch (err) {
               toolCallsInner.push({ id: accum.id!, name: accum.name!, input: {} });
-              if (envBool('CODEYANG_DEBUG', false)) logger.warn('[Agent] Failed to parse tool args:', err);
+              if (envBoolOr('CODEYANG_DEBUG', false)) logger.warn('[Agent] Failed to parse tool args:', err);
             }
           }
         } else if (event.type === 'usage') {

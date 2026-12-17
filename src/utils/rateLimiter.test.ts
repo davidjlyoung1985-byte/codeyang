@@ -297,4 +297,70 @@ describe('rateLimiter', () => {
       }
     });
   });
+
+  /**
+   * The limit used to be read at import time through a computed key
+   * (`process.env[`CODEYANG_${CATEGORY}_LIMIT`]` + `parseInt`), which meant:
+   *   - the env-drift guard could not see the read at all
+   *   - `parseInt('abc')` produced NaN, and `length >= NaN` is always false, so
+   *     a typo silently DISABLED the limit instead of reporting it
+   *   - the value was frozen before `.env` was loaded, so later changes and
+   *     tests could not affect it
+   */
+  describe('environment overrides', () => {
+    const ENV_KEYS = [
+      'CODEYANG_FILE_LIMIT',
+      'CODEYANG_NETWORK_LIMIT',
+      'CODEYANG_BASH_LIMIT',
+      'CODEYANG_GIT_LIMIT',
+      'CODEYANG_MCP_LIMIT',
+    ];
+    let saved: Record<string, string | undefined>;
+
+    beforeEach(() => {
+      saved = {};
+      for (const k of ENV_KEYS) {
+        saved[k] = process.env[k];
+        delete process.env[k];
+      }
+      resetRateLimit();
+    });
+
+    afterEach(() => {
+      for (const k of ENV_KEYS) {
+        if (saved[k] === undefined) delete process.env[k];
+        else process.env[k] = saved[k];
+      }
+      resetRateLimit();
+    });
+
+    it('applies an override set after the module was imported', () => {
+      process.env['CODEYANG_MCP_LIMIT'] = '2';
+      resetRateLimit();
+      expect(getRateLimitStats('mcp')?.max).toBe(2);
+
+      // Limit of 2 must actually be enforced.
+      checkRateLimit('mcp');
+      checkRateLimit('mcp');
+      expect(() => checkRateLimit('mcp')).toThrow(/RATE LIMIT/);
+    });
+
+    it('does not silently disable the limit when the value is garbage', () => {
+      process.env['CODEYANG_GIT_LIMIT'] = 'not-a-number';
+      resetRateLimit();
+
+      // Falls back to the default (50) instead of becoming NaN — a NaN limit
+      // would never trip, leaving the tool effectively unlimited.
+      expect(getRateLimitStats('git')?.max).toBe(50);
+      for (let i = 0; i < 50; i++) checkRateLimit('git');
+      expect(() => checkRateLimit('git')).toThrow(/RATE LIMIT/);
+    });
+
+    it('treats a non-positive limit as unlimited rather than blocking everything', () => {
+      process.env['CODEYANG_NETWORK_LIMIT'] = '0';
+      resetRateLimit();
+      // 0 would mean "zero calls allowed" — worse than no limit at all.
+      expect(() => checkRateLimit('network')).not.toThrow();
+    });
+  });
 });

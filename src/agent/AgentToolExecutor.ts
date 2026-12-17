@@ -1,4 +1,4 @@
-/**
+﻿/**
  * AgentToolExecutor — manages tool caching, deduplication (pending reads),
  * tool batch execution, and RL outcome recording for the Agent.
  */
@@ -13,12 +13,12 @@ import { IntelligentCache } from '../performance/IntelligentCache.js';
 import { ConcurrencyLimiter } from '../performance/ConcurrencyLimiter.js';
 import { logger } from '../utils/logger.js';
 import { checkPermission } from '../permission/index.js';
-import { envBool } from '../config/envReader.js';
+import { envBoolOr } from '../config/envReader.js';
 import { requestConfirmation } from '../permission/confirmation.js';
 import { categoryOf, gitSubject, permissionSubject } from '../permission/tool-categories.js';
 import { recordToolExecution } from '../metrics/index.js';
 import { ErrorCode, wrapError } from '../errors/index.js';
-import { envInt } from '../config/envReader.js';
+import { envIntOr } from '../config/envReader.js';
 
 /**
  * Classify a tool failure and produce the message handed back to the LLM.
@@ -97,7 +97,7 @@ const MAX_CACHE_SIZE = 200;
  * timeouts look like tool failures. The limit is a ceiling, not a target: a
  * batch smaller than this still runs fully parallel.
  */
-const MAX_CONCURRENT_TOOLS = envInt('CODEYANG_MAX_CONCURRENT_TOOLS');
+const MAX_CONCURRENT_TOOLS = envIntOr('CODEYANG_MAX_CONCURRENT_TOOLS', 8);
 
 /** A content block representing a tool use request. */
 export type AssistantToolUseBlock = {
@@ -296,7 +296,7 @@ export class AgentToolExecutor {
                 this.recordToolCall(tc.name, 0, false);
                 return;
               } catch (err) {
-                if (envBool('CODEYANG_DEBUG', false)) {
+                if (envBoolOr('CODEYANG_DEBUG', false)) {
                   logger.warn(`[AgentToolExecutor] Pending read failed for ${tc.name}, retrying:`, err);
                 }
               }

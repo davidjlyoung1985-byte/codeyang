@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 /**
  * CodeYang Web Server — browser-based AI coding agent interface.
  *
@@ -24,14 +24,15 @@ import { detectQtProject, createQtTools } from './qt/index.js';
 import { loadEnvFiles } from './utils/dotenv.js';
 import { saveSession } from './utils/sessionStore.js';
 import { VERSION } from './version.js';
-import { envInt, envString } from './config/envReader.js';
+import { envIntOr, envStringOr } from './config/envReader.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
-const PORT = envInt('CODEYANG_PORT', 3000);
+// envIntOr: a bad CODEYANG_PORT must not crash the server at import time.
+const PORT = envIntOr('CODEYANG_PORT', 3000);
 
 // ── HTTPS/TLS configuration ────────────────────
-const TLS_CERT_PATH = envString('CODEYANG_TLS_CERT', '');
-const TLS_KEY_PATH = envString('CODEYANG_TLS_KEY', '');
+const TLS_CERT_PATH = envStringOr('CODEYANG_TLS_CERT', '');
+const TLS_KEY_PATH = envStringOr('CODEYANG_TLS_KEY', '');
 const USE_HTTPS = !!(TLS_CERT_PATH && TLS_KEY_PATH);
 
 // ── Static files ──────────────────────────────

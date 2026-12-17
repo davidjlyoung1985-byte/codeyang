@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+﻿import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { ENV_SPECS, envNames, getEnvSpec, envByCategory } from './env.js';
@@ -35,19 +35,20 @@ function collectSourceFiles(dir: string, out: string[] = []): string[] {
 function scanEnvUsage(): Map<string, string[]> {
   const usage = new Map<string, string[]>();
 
-  // Three supported read styles:
-  //   1. process.env['NAME'] / process.env.NAME  — direct access
-  //   2. envInt('NAME') / envString('NAME') / ... — the typed accessors in
-  //      envReader.ts, which validate against the spec.
-  //   3. envNumber('NAME', fallback)  — legacy helper in agent/config.ts
-  //   4. Dynamic access: const envKey = `CODEYANG_${category.toUpperCase()}_LIMIT`; process.env[envKey]
-  //      (used in rateLimiter.ts for per-tool-category limits)
-  // Style 2 must be recognised too, otherwise adopting the *recommended*
-  // accessor layer would trip this guard with false positives.
+  /**
+   * The two supported read styles:
+   *   1. process.env['NAME'] / process.env.NAME — direct access
+   *   2. envInt('NAME') / envBoolOr('NAME', …) / … — the typed accessors in
+   *      envReader.ts, strict or tolerant.
+   *
+   * Dynamic lookups (`process.env[someKey]`) are deliberately NOT supported
+   * here: they cannot be checked by a static guard, and papering over one with
+   * a hardcoded list of names would make the guard lie. The fix belongs at the
+   * read site — name the variable literally.
+   */
   const PATTERNS = [
     /process\.env(?:\[['"]|\.)([A-Z0-9_]+)/g,
-    /\benv(?:Int|String|Bool|Float|List|Secret)\(\s*['"]([A-Z0-9_]+)['"]/g,
-    /\benvNumber\(\s*['"]([A-Z0-9_]+)['"]/g,
+    /\benv(?:Int|String|Bool|Float|List|Secret)(?:Or)?\(\s*['"]([A-Z0-9_]+)['"]/g,
   ];
 
   for (const file of collectSourceFiles(SRC)) {
@@ -55,18 +56,6 @@ function scanEnvUsage(): Map<string, string[]> {
     // env.ts is the registry itself; envReader.ts is the typed accessor layer.
     if (rel === 'config/env.ts' || rel === 'config/envReader.ts') continue;
     const src = readFileSync(file, 'utf8');
-
-    // Detect dynamic patterns like: `CODEYANG_${category.toUpperCase()}_LIMIT`
-    // This pattern is used in rateLimiter.ts with categories: file, network, bash, git, mcp
-    if (/`CODEYANG_\$\{.*\.toUpperCase\(\)\}_LIMIT`/.test(src)) {
-      // Record all known category-based limit variables
-      for (const category of ['FILE', 'NETWORK', 'BASH', 'GIT', 'MCP']) {
-        const varName = `CODEYANG_${category}_LIMIT`;
-        const list = usage.get(varName) ?? [];
-        if (!list.includes(rel)) list.push(rel);
-        usage.set(varName, list);
-      }
-    }
 
     for (const pattern of PATTERNS) {
       for (const m of src.matchAll(pattern)) {
@@ -77,6 +66,73 @@ function scanEnvUsage(): Map<string, string[]> {
     }
   }
   return usage;
+}
+
+/** Strip // and /* *\/ comments so prose about `process.env[key]` is not reported. */
+function stripComments(src: string): string {
+  return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+}
+
+/**
+ * Files that touch the environment through a computed key
+ * (`process.env[someVariable]`). The drift guard above cannot see those reads,
+ * so they are enumerated here instead — with the reason each one is allowed.
+ * Adding a dynamic read anywhere else fails this test and forces a decision.
+ */
+const DYNAMIC_ENV_ACCESS_ALLOWED: Record<string, string> = {
+  'config/envReader.ts': 'the typed accessor layer itself — resolves names against the spec',
+  'utils/dotenv.ts': 'generic .env loader — must be able to write/read any key',
+  'utils/testHelpers.ts': 'test fixture helper — sets and restores arbitrary keys',
+};
+
+function findDynamicEnvAccess(): string[] {
+  const offenders: string[] = [];
+  for (const file of collectSourceFiles(SRC)) {
+    const rel = relative(SRC, file).replace(/\\/g, '/');
+    if (rel in DYNAMIC_ENV_ACCESS_ALLOWED) continue;
+    const src = stripComments(readFileSync(file, 'utf8'));
+    if (/process\.env\[\s*(?!['"])/.test(src)) offenders.push(rel);
+  }
+  return offenders.sort();
+}
+
+/**
+ * Every `envXxxOr('NAME', <literal>)` call site, paired with its literal
+ * fallback. The tolerant readers use that fallback when the variable is unset,
+ * so it *is* the runtime default — it must equal the declared default or
+ * `--help` lies.
+ *
+ * This is the guard that would have caught `STREAM_TIMEOUT_MS = 180_000` while
+ * the spec said 300000 (a silent 40% timeout cut).
+ */
+function findTolerantFallbacks(): Array<{ rel: string; name: string; fallback: string }> {
+  const out: Array<{ rel: string; name: string; fallback: string }> = [];
+  const CALL = /\benv(?:Int|Bool|Float|String)Or\(\s*['"]([A-Z0-9_]+)['"]\s*,\s*([^)]+?)\s*\)/g;
+
+  for (const file of collectSourceFiles(SRC)) {
+    const rel = relative(SRC, file).replace(/\\/g, '/');
+    const src = stripComments(readFileSync(file, 'utf8'));
+    for (const m of src.matchAll(CALL)) {
+      const fallback = m[2]!.trim();
+      // Only plain literals can be compared statically; anything else
+      // (`localConfig.maxRetries ?? 3`, `LIMIT_ENV['x'].fallback`) is a layered
+      // value and is covered by its own unit test.
+      const isPlain =
+        /^-?\d+(?:_\d+)*(?:\.\d+)?$/.test(fallback) ||
+        /^['"][^'"]*['"]$/.test(fallback) ||
+        /^(true|false)$/.test(fallback);
+      if (isPlain) out.push({ rel, name: m[1]!, fallback });
+    }
+  }
+  return out;
+}
+
+/** Normalise a literal token to a JS value for comparison with spec.default. */
+function literalToValue(token: string): string | number | boolean {
+  if (token === 'true') return true;
+  if (token === 'false') return false;
+  if (/^['"]/.test(token)) return token.slice(1, -1);
+  return Number(token.replace(/_/g, ''));
 }
 
 const USAGE = scanEnvUsage();
@@ -137,6 +193,7 @@ describe('env registry / drift guard', () => {
       const spec = getEnvSpec(name)!;
       expect(spec.choices, `${name} should constrain its values`).toEqual(['allow', 'ask', 'deny']);
     }
+    expect(getEnvSpec('CODEYANG_PROMPT_CACHE_TTL')!.choices).toEqual(['5m', '1h']);
     expect(getEnvSpec('CODEYANG_PROVIDER')!.choices).toEqual(['anthropic', 'deepseek', 'openai']);
   });
 });
@@ -161,5 +218,50 @@ describe('env registry / lookups', () => {
     for (const cat of ['api', 'model', 'agent', 'permission', 'sandbox', 'tools', 'bridge', 'web']) {
       expect(groups.has(cat as never), `missing category ${cat}`).toBe(true);
     }
+  });
+});
+
+describe('env registry / static readability', () => {
+  it('has no env access through a computed key outside the allowlist', () => {
+    // `process.env[someKey]` cannot be checked by the drift guard, so a typo or
+    // an undeclared name can hide there. rateLimiter.ts used to do exactly
+    // that (`CODEYANG_${category.toUpperCase()}_LIMIT`) and the guard reported
+    // the variables as "declared but never read" instead of seeing the read.
+    const offenders = findDynamicEnvAccess();
+    expect(
+      offenders,
+      `These files read the environment through a computed key:\n  ` +
+        offenders.join('\n  ') +
+        `\nName the variable literally, or add the file to DYNAMIC_ENV_ACCESS_ALLOWED with a reason.`,
+    ).toEqual([]);
+  });
+
+  it('every tolerant-reader fallback equals the declared default', () => {
+    const mismatches: string[] = [];
+    for (const { rel, name, fallback } of findTolerantFallbacks()) {
+      const spec = getEnvSpec(name);
+      if (!spec || spec.default === undefined) continue; // layered / undeclared default
+      const actual = literalToValue(fallback);
+      if (actual !== spec.default) {
+        mismatches.push(`  ${name}: ${rel} passes ${fallback}, spec says ${String(spec.default)}`);
+      }
+    }
+    expect(
+      mismatches,
+      `These call sites use a fallback that disagrees with src/config/env.ts:\n` + mismatches.join('\n'),
+    ).toEqual([]);
+  });
+
+  it('gives every non-secret spec with choices a string kind', () => {
+    // envBool/envInt reject a `choices` list they cannot compare against, and
+    // CODEYANG_PROMPT_CACHE_TTL was declared `int` while the code compared it
+    // to the string '1h' — envInt would have rejected the only legal value.
+    const wrong = ENV_SPECS.filter(
+      (s) => s.choices && !['string', 'secret'].includes(s.kind) && !['int', 'float'].includes(s.kind),
+    ).map((s) => s.name);
+    expect(wrong).toEqual([]);
+    const ttl = getEnvSpec('CODEYANG_PROMPT_CACHE_TTL')!;
+    expect(ttl.kind, 'TTL accepts 5m/1h, not a number').toBe('string');
+    expect(ttl.choices).toEqual(['5m', '1h']);
   });
 });

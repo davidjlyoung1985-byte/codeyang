@@ -111,14 +111,20 @@ export const ENV_SPECS: readonly EnvSpec[] = [
   SECRET('GITHUB_TOKEN', 'tools', 'GitHub API token for GitHubTool'),
   SECRET('CODEYANG_SEARCH_KEY', 'tools', 'Search API key (WebSearchTool)'),
   S('CODEYANG_SEARCH_CX', 'tools', 'Search engine ID (WebSearchTool)'),
-  S('CODEYANG_SEARCH_API', 'tools', 'Search backend selector', { default: 'google' }),
+  // Default stays on DuckDuckGo: it is the only backend that works without an
+  // API key, and Google Custom Search throws unless BOTH CODEYANG_SEARCH_KEY and
+  // CODEYANG_SEARCH_CX are set — a fresh install would have no working search.
+  S('CODEYANG_SEARCH_API', 'tools', 'Search backend selector', { default: 'duckduckgo' }),
   S('CODEYANG_SEARCH_URL', 'tools', 'Custom search endpoint'),
-  B('CODEYANG_SEARCH_FALLBACK', 'tools', 'Fall back to another backend when search fails', true),
+  // Off by default: when enabled, a failed search stops reporting the reason
+  // ("Search failed: <cause>") and only says the tool is unavailable, which
+  // makes misconfiguration much harder to diagnose.
+  B('CODEYANG_SEARCH_FALLBACK', 'tools', 'Report a failed search as "unavailable" instead of the error', false),
 
   // ── Model ──────────────────────────────────────────────────────────
   S('CODEYANG_MODEL', 'model', 'Model name', { default: 'deepseek-chat' }),
   I('CODEYANG_MAX_TOKENS', 'model', 'Max tokens per response', 32000),
-  F('CODEYANG_TEMPERATURE', 'model', 'Sampling temperature'),
+  F('CODEYANG_TEMPERATURE', 'model', 'Sampling temperature', 0.2),
 
   // ── Agent behaviour ────────────────────────────────────────────────
   B('CODEYANG_AUTO_VERIFY', 'agent', 'Run lint/tsc after Write/Edit', true),
@@ -129,7 +135,11 @@ export const ENV_SPECS: readonly EnvSpec[] = [
   I('CODEYANG_MAX_TURNS', 'agent', 'Maximum agent turns per task', 50),
   I('CODEYANG_MAX_CONCURRENT_TOOLS', 'agent', 'Cap on simultaneous tool executions per batch', 8),
   I('CODEYANG_STREAM_TIMEOUT', 'agent', 'LLM streaming timeout (ms)', 300000),
-  I('CODEYANG_BASH_TIMEOUT', 'agent', 'Bash command timeout (ms)', 60000),
+  // Seconds, not milliseconds: tools/BashTool.ts reads this straight into
+  // `timeoutSecs` and multiplies by 1000, and its own doc says
+  // "CODEYANG_BASH_TIMEOUT=120". Declaring 60000 here made `--help` advertise
+  // a unit no reader used.
+  I('CODEYANG_BASH_TIMEOUT', 'agent', 'Bash command timeout (seconds)', 60),
   S('CODEYANG_CWD', 'agent', 'Working directory override'),
   S('CODEYANG_HOME', 'agent', 'CodeYang home directory override'),
   S('PONYTAIL_MODE', 'agent', 'Ponytail methodology mode'),
@@ -144,9 +154,14 @@ export const ENV_SPECS: readonly EnvSpec[] = [
   I('CODEYANG_REFLEXION_THRESHOLD', 'agent', 'Failure count before reflexion triggers', 2),
   I('CODEYANG_REFLEXION_MAX', 'agent', 'Maximum reflexions to store', 50),
   B('CODEYANG_REFLEXION_AUTO_INJECT', 'agent', 'Inject learned patterns into the prompt', true),
-  B('CODEYANG_PROMPT_CACHE', 'agent', 'Enable provider prompt caching'),
-  I('CODEYANG_PROMPT_CACHE_TTL', 'agent', 'Prompt cache TTL (seconds)'),
-  I('CODEYANG_PROMPT_CACHE_MESSAGES', 'agent', 'How many trailing messages to cache'),
+  // Prompt caching is opt-out: non-Anthropic providers ignore the cache_control
+  // blocks and the Anthropic-compatible ones get it for free.
+  B('CODEYANG_PROMPT_CACHE', 'agent', 'Enable provider prompt caching', true),
+  S('CODEYANG_PROMPT_CACHE_TTL', 'agent', 'Prompt cache TTL', {
+    choices: ['5m', '1h'],
+    default: '5m',
+  }),
+  B('CODEYANG_PROMPT_CACHE_MESSAGES', 'agent', 'Cache the trailing messages as well as the system prompt', true),
 
   // ── Permissions ────────────────────────────────────────────────────
   S('CODEYANG_PERMIT_RM', 'permission', 'Policy for rm -rf', {
@@ -175,8 +190,8 @@ export const ENV_SPECS: readonly EnvSpec[] = [
   // ── Tools ──────────────────────────────────────────────────────────
   I('CODEYANG_BASH_MAX_OUTPUT', 'tools', 'Bash output cap (bytes)', 102400),
   B('CODEYANG_MCP_ALLOW_UNSAFE', 'tools', 'Allow MCP servers that declare unsafe capabilities'),
-  I('QT_BUILD_COMPILE_TIMEOUT', 'qt', 'Qt compile timeout (ms)'),
-  I('QT_BUILD_CONFIG_TIMEOUT', 'qt', 'Qt configure timeout (ms)'),
+  I('QT_BUILD_COMPILE_TIMEOUT', 'qt', 'Qt compile timeout (ms)', 300000),
+  I('QT_BUILD_CONFIG_TIMEOUT', 'qt', 'Qt configure timeout (ms)', 120000),
 
   // ── Rate limits (per category, calls per minute) ───────────────────
   I('CODEYANG_FILE_LIMIT', 'tools', 'Max file operations per minute', 100),
@@ -186,8 +201,10 @@ export const ENV_SPECS: readonly EnvSpec[] = [
   I('CODEYANG_MCP_LIMIT', 'tools', 'Max MCP calls per minute', 100),
 
   // ── Memory ─────────────────────────────────────────────────────────
-  I('CODEYANG_MEMORY_MAX_ENTRIES', 'memory', 'Memory store entry cap'),
-  I('CODEYANG_MEMORY_CACHE_TTL', 'memory', 'Memory cache TTL (seconds)'),
+  I('CODEYANG_MEMORY_MAX_ENTRIES', 'memory', 'Memory store entry cap', 500),
+  // Milliseconds, not seconds: utils/memoryStore.ts compares it against
+  // Date.now() deltas (default 30_000).
+  I('CODEYANG_MEMORY_CACHE_TTL', 'memory', 'Memory cache TTL (ms)', 30000),
 
   // ── Circuit breaker / rate limits ──────────────────────────────────
   I('CODEYANG_CB_THRESHOLD', 'agent', 'Circuit breaker failure threshold', 5),
@@ -201,7 +218,7 @@ export const ENV_SPECS: readonly EnvSpec[] = [
   B('CODEYANG_DEBUG', 'observability', 'Verbose debug logging'),
   L('CODEYANG_DEBUG_FILTER', 'observability', 'Comma-separated debug namespaces to show'),
   B('CODEX_DEBUG', 'observability', 'Alternative debug flag honoured by startup checks'),
-  B('CODEYANG_TRACING', 'observability', 'Enable the tracer'),
+  B('CODEYANG_TRACING', 'observability', 'Enable the tracer', true),
 
   // ── Bridge (Claude Code / external agent) ──────────────────────────
   S('BRIDGE_URL', 'bridge', 'Bridge server URL', { default: 'http://127.0.0.1:9876' }),

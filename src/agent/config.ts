@@ -7,7 +7,7 @@ import { buildBaseSystemPrompt } from './system-prompt.js';
 import { getPonytailPrompt, getPonytailLevel, type PonytailLevel } from './ponytail-prompt.js';
 import { logger } from '../utils/logger.js';
 import { codeyangPath, getCodeyangHome } from '../utils/paths.js';
-import { envInt, envBool } from '../config/envReader.js';
+import { envIntOr, envBoolOr, envFloatOr } from '../config/envReader.js';
 
 const CONFIG_DIR = getCodeyangHome();
 const CONFIG_FILE = codeyangPath('config.json');
@@ -219,18 +219,10 @@ export const config = {
     return localConfig.apiProvider || 'deepseek';
   },
   get maxTokens() {
-    try {
-      return envInt('CODEYANG_MAX_TOKENS', 32000);
-    } catch {
-      return 32000; // fallback if invalid value is set
-    }
+    return envIntOr('CODEYANG_MAX_TOKENS', 32000);
   },
   get maxTurns(): number {
-    try {
-      return envInt('CODEYANG_MAX_TURNS', 50);
-    } catch {
-      return 50;
-    }
+    return envIntOr('CODEYANG_MAX_TURNS', 50);
   },
 
   /**
@@ -239,19 +231,17 @@ export const config = {
    * streaming.ts. Range is clamped to [0, 2] (the API limit).
    */
   get temperature(): number {
-    const raw = process.env['CODEYANG_TEMPERATURE'];
-    const val = raw === undefined || raw === '' ? Number.NaN : Number(raw);
-    if (Number.isNaN(val)) return 0.2;
+    const val = envFloatOr('CODEYANG_TEMPERATURE', 0.2);
     return Math.min(2, Math.max(0, val));
   },
   get autoVerify(): boolean {
-    return envBool('CODEYANG_AUTO_VERIFY', true);
+    return envBoolOr('CODEYANG_AUTO_VERIFY', true);
   },
   get autoFixOnError(): boolean {
-    return envBool('CODEYANG_AUTO_FIX', true);
+    return envBoolOr('CODEYANG_AUTO_FIX', true);
   },
   get watchMode(): boolean {
-    return envBool('CODEYANG_WATCH', true);
+    return envBoolOr('CODEYANG_WATCH', true);
   },
 
   get cwd(): string {
@@ -259,12 +249,17 @@ export const config = {
     if (envCwd) return envCwd;
     return localConfig.cwd || process.cwd();
   },
+
+  /**
+   * Precedence is env > config file > default.
+   *
+   * `envInt` alone would not do: it consults `spec.default` before the caller's
+   * fallback, so `localConfig.maxRetries` could never take effect. `envIntOr`
+   * returns the fallback when the variable is unset, which is what lets the
+   * config file sit underneath the environment.
+   */
   get maxRetries(): number {
-    try {
-      return envInt('CODEYANG_MAX_RETRIES', localConfig.maxRetries ?? 3);
-    } catch {
-      return localConfig.maxRetries ?? 3;
-    }
+    return envIntOr('CODEYANG_MAX_RETRIES', localConfig.maxRetries ?? 3);
   },
 
   // Ponytail mode (lazy senior dev)
@@ -275,21 +270,21 @@ export const config = {
   // Reflexion configuration
   get reflexion() {
     return {
-      enabled: envBool('CODEYANG_REFLEXION', true),
-      failureThreshold: envInt('CODEYANG_REFLEXION_THRESHOLD', 2),
-      maxReflections: envInt('CODEYANG_REFLEXION_MAX', 50),
-      autoInject: envBool('CODEYANG_REFLEXION_AUTO_INJECT', true),
+      enabled: envBoolOr('CODEYANG_REFLEXION', true),
+      failureThreshold: envIntOr('CODEYANG_REFLEXION_THRESHOLD', 2),
+      maxReflections: envIntOr('CODEYANG_REFLEXION_MAX', 50),
+      autoInject: envBoolOr('CODEYANG_REFLEXION_AUTO_INJECT', true),
     };
   },
 
   // Planner configuration
   get planner() {
     return {
-      enabled: envBool('CODEYANG_PLANNER', true),
-      autoDetect: envBool('CODEYANG_PLANNER_AUTO', true),
-      complexityThreshold: envInt('CODEYANG_PLANNER_THRESHOLD', 3),
-      requireApproval: envBool('CODEYANG_PLANNER_APPROVAL', true),
-      maxRetries: envInt('CODEYANG_PLANNER_RETRIES', 2),
+      enabled: envBoolOr('CODEYANG_PLANNER', true),
+      autoDetect: envBoolOr('CODEYANG_PLANNER_AUTO', true),
+      complexityThreshold: envIntOr('CODEYANG_PLANNER_THRESHOLD', 3),
+      requireApproval: envBoolOr('CODEYANG_PLANNER_APPROVAL', true),
+      maxRetries: envIntOr('CODEYANG_PLANNER_RETRIES', 2),
     };
   },
 

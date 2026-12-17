@@ -1,4 +1,4 @@
-import { execa } from 'execa';
+﻿import { execa } from 'execa';
 import { checkPermission, getConfigGeneration } from '../permission/index.js';
 import { requestConfirmation } from '../permission/confirmation.js';
 import { auditLog } from '../utils/sessionStore.js';
@@ -7,7 +7,7 @@ import { Sandbox } from '../sandbox/index.js';
 import { extractCommandSubjects } from './commandSubjects.js';
 import type { ToolExecutionResult } from '../types.js';
 import { config } from '../agent/config.js';
-import { envList, envInt, envBool } from '../config/envReader.js';
+import { envList, envIntOr, envBoolOr } from '../config/envReader.js';
 
 // User-customizable deny list from env var (comma-separated words)
 const DENY_LIST = envList('CODEYANG_DENY_COMMANDS');
@@ -145,7 +145,7 @@ function sanitizeForLogging(command: string): string {
  * Prevents a single command from filling the LLM context window.
  * Configurable via CODEYANG_BASH_MAX_OUTPUT env var (default: 100 KB).
  */
-const MAX_OUTPUT_BYTES = envInt('CODEYANG_BASH_MAX_OUTPUT', 100 * 1024);
+const MAX_OUTPUT_BYTES = envIntOr('CODEYANG_BASH_MAX_OUTPUT', 100 * 1024);
 
 /** Maximum lines to include before truncation (safety for line-oriented output). */
 const MAX_OUTPUT_LINES = 1000;
@@ -218,7 +218,7 @@ function truncateOutput(output: string, label: string): string {
 export async function executeBash(
   command: string,
   cwd?: string,
-  timeoutSecs = envInt('CODEYANG_BASH_TIMEOUT', 60),
+  timeoutSecs = envIntOr('CODEYANG_BASH_TIMEOUT', 60),
 ): Promise<string> {
   // Use config.cwd as default if no cwd is provided
   const workingDir = cwd || config.cwd;
@@ -368,7 +368,7 @@ async function executeInSandbox(command: string, cwd?: string, timeoutSecs = 30)
     const sandbox = new Sandbox({
       timeoutMs: timeoutSecs * 1000,
       cleanupTempDir: true,
-      blockNetwork: envBool('CODEYANG_SANDBOX_BLOCK_NETWORK', false),
+      blockNetwork: envBoolOr('CODEYANG_SANDBOX_BLOCK_NETWORK', false),
     });
 
     const result = await sandbox.run('bash', ['-c', command], {

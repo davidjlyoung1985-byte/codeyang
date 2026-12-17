@@ -1,24 +1,24 @@
-/**
+﻿/**
  * WebSearchTool — search the web using a configurable search API.
  *
  * Supports:
- * - Google Custom Search (default, requires API key)
- * - DuckDuckGo (free, no API key needed)
+ * - DuckDuckGo (default, free, no API key needed)
+ * - Google Custom Search (requires API key + engine id)
  * - SearXNG (self-hosted)
  * - SerpAPI / Bing (commercial, requires API key)
  *
  * Env vars:
- *   CODEYANG_SEARCH_API    — "google" | "duckduckgo" | "searxng" | "serpapi" | "bing" (default: "google")
+ *   CODEYANG_SEARCH_API    — "duckduckgo" | "google" | "searxng" | "serpapi" | "bing" (default: "duckduckgo")
  *   CODEYANG_SEARCH_URL    — base URL for SearXNG self-hosted search (default: http://localhost:8888)
  *   CODEYANG_SEARCH_KEY    — API key for commercial search APIs
  *   CODEYANG_SEARCH_CX     — Google Custom Search Engine ID (required for Google API)
- *   CODEYANG_SEARCH_FALLBACK — if "true", falls back to WebFetch on search failure (default: true)
+ *   CODEYANG_SEARCH_FALLBACK — if "true", report a failure as "unavailable" instead of the cause (default: false)
  *
  * SECURITY: All search result URLs are validated against SSRF before returning
  */
 import axios from 'axios';
 import { validateUrl } from './NetworkTool.js';
-import { envString, envBool } from '../config/envReader.js';
+import { envStringOr, envBoolOr } from '../config/envReader.js';
 
 interface SearchResult {
   title: string;
@@ -28,11 +28,15 @@ interface SearchResult {
 
 function getConfig() {
   return {
-    api: envString('CODEYANG_SEARCH_API', 'google'),
-    baseUrl: envString('CODEYANG_SEARCH_URL', 'http://localhost:8888'),
-    apiKey: envString('CODEYANG_SEARCH_KEY', ''),
-    googleCx: envString('CODEYANG_SEARCH_CX', ''),
-    fallback: envBool('CODEYANG_SEARCH_FALLBACK', true),
+    // Tolerant readers: a typo in one search setting must not make the tool
+    // throw before it can report which setting is wrong. Defaults match the
+    // DECLARED defaults in src/config/env.ts (duckduckgo is the only backend
+    // that works without an API key).
+    api: envStringOr('CODEYANG_SEARCH_API', 'duckduckgo'),
+    baseUrl: envStringOr('CODEYANG_SEARCH_URL', 'http://localhost:8888'),
+    apiKey: envStringOr('CODEYANG_SEARCH_KEY', ''),
+    googleCx: envStringOr('CODEYANG_SEARCH_CX', ''),
+    fallback: envBoolOr('CODEYANG_SEARCH_FALLBACK', false),
   };
 }
 

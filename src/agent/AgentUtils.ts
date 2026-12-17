@@ -1,10 +1,10 @@
-/**
+﻿/**
  * Agent utilities — pure helper functions used by the Agent.
  */
 import type { LLMMessage } from './LLMClient.js';
 import { logger } from '../utils/logger.js';
 import { CodeYangError, ErrorCode } from '../errors/index.js';
-import { envBool } from '../config/envReader.js';
+import { envBoolOr } from '../config/envReader.js';
 
 // ── Constants ──────────────────────────────────────────────
 
@@ -134,7 +134,7 @@ export function jsonClone<T>(obj: T): T {
     try {
       return structuredClone(obj);
     } catch (err) {
-      if (envBool('CODEYANG_DEBUG', false)) {
+      if (envBoolOr('CODEYANG_DEBUG', false)) {
         logger.warn('[AgentUtils] structuredClone failed, using JSON fallback:', err);
       }
     }

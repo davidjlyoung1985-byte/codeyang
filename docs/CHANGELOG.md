@@ -5,6 +5,71 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+#### Environment variable handling (`src/config/`)
+
+- **Boolean parsing** - `Boolean(process.env.X)` treated the string `"false"` as truthy, so
+  `CODEYANG_DEBUG=false` still enabled debug logging. Values are now parsed explicitly
+  (`true/1/yes/on` and `false/0/no/off`).
+- **Malformed values no longer crash startup** - the strict `envInt`/`envBool` readers throw,
+  and ten of them ran at module scope (`logger.ts` is imported by 28 files). A typo such as
+  `CODEYANG_DEBUG=verbose` made every command fail before `main()` ran. Module-scope and hot
+  paths now use the new tolerant readers `envIntOr`/`envBoolOr`/`envFloatOr`/`envStringOr`,
+  which fall back to the default and collect a warning. Warnings are printed once at startup
+  under "Environment warnings".
+- **Rate limiter** - `utils/rateLimiter.ts` read its limits through a computed key
+  (`process.env[\`CODEYANG_${CATEGORY}_LIMIT\`]`) plus `parseInt`, which had three problems:
+  the static env-drift guard could not see the reads; `parseInt('abc')` produced `NaN` and
+  `length >= NaN` is always false, so a typo *silently disabled* rate limiting; and the table
+  was frozen at import time, before `.env` was loaded. Limits are now read from literal
+  variable names on demand, and a non-positive value means "unlimited" rather than
+  "zero calls allowed".
+- **`CODEYANG_MAX_RETRIES` ignored the config file** - `envInt` consults `spec.default` before
+  the caller's fallback, so `localConfig.maxRetries` could never take effect. Precedence is
+  now `env > config file > default`.
+- **Env drift guard** - the guard had two blind spots. It did not recognise `envNumber(...)`,
+  and it could not see computed-key reads, so nine variables were read without being declared
+  while the guard still passed. The guard now also asserts that no source file reads
+  `process.env` through a computed key outside an explicit allowlist, and that `choices`
+  declarations are compatible with their `kind`.
+
+### Changed
+
+- **Search defaults restored** - `CODEYANG_SEARCH_API` defaults to `duckduckgo` and
+  `CODEYANG_SEARCH_FALLBACK` to `false`, matching the behaviour before the env unification.
+  An earlier revision set them to `google` / `true`, which broke a fresh install: Google
+  Custom Search throws unless both `CODEYANG_SEARCH_KEY` and `CODEYANG_SEARCH_CX` are set,
+  and the fallback message hid that cause.
+- **Declared defaults now match the runtime** - these were previously documented in
+  `src/config/env.ts` but not applied by `src/agent/config.ts`:
+  `CODEYANG_MAX_TOKENS` 8192 → 32000, `CODEYANG_MAX_TURNS` 40 → 50,
+  `CODEYANG_PLANNER`/`CODEYANG_REFLEXION` and their `_AUTO`/`_APPROVAL`/`_AUTO_INJECT`
+  variants are `true` (they were `true` in code, `false` in the spec),
+  `CODEYANG_TEMPERATURE` 0.2, `CODEYANG_MEMORY_MAX_ENTRIES` 500,
+  `QT_BUILD_COMPILE_TIMEOUT` 300000, `QT_BUILD_CONFIG_TIMEOUT` 120000.
+  A new `src/agent/config-defaults.test.ts` fails the build if the two drift apart again.
+- **`CODEYANG_PROMPT_CACHE_TTL`** was declared as an integer while the code compared it to the
+  string `'1h'`; the strict reader would have rejected the only legal value. It is now a
+  string with `choices: ['5m', '1h']`. `CODEYANG_PROMPT_CACHE_MESSAGES` is likewise a boolean
+  (it was declared as an int).
+- **`CODEYANG_MEMORY_CACHE_TTL`** is documented in milliseconds (the code compares it against
+  `Date.now()` deltas); the description said seconds.
+- **`CODEYANG_BASH_TIMEOUT`** is documented in **seconds** (default 60). `tools/BashTool.ts`
+  reads it straight into `timeoutSecs` and its own doc says `CODEYANG_BASH_TIMEOUT=120`, but
+  the spec declared milliseconds with a default of 60000 — following `--help` produced a
+  33-hour timeout. `Config.bashTimeout` keeps its millisecond contract by converting.
+- **`CODEYANG_STREAM_TIMEOUT`** default is 300000 ms, as declared. An intermediate revision
+  had left 180000 at the only call site, silently cutting the streaming timeout by 40%.
+  A new guard in `env-drift.test.ts` now compares every literal fallback passed to the
+  tolerant readers against the declared default, so this class of drift fails the build.
+- **`CODEYANG_TRACING`** is documented with its actual default (`true`; `CODEYANG_TRACING=0`
+  disables the tracer) instead of "Enable the tracer".
+- **`CODEYANG_PORT`** default is 3000, matching the spec. `docs/SECURITY.md` still mentions
+  3456 in an example.
+
 ## [2.0.0] - 2026-11-24
 
 ### Major Release - Architecture Improvements & Quality Enhancements

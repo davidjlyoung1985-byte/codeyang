@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 import 'dotenv/config';
 import * as readline from 'node:readline';
 import * as path from 'node:path';
@@ -31,6 +31,7 @@ import { detectQtProject, createQtTools } from './qt/index.js';
 import { dispatch as dispatchCommand, type CommandContext } from './commands.js';
 import { VERSION } from './version.js';
 import { renderEnvHelp } from './config/envHelp.js';
+import { getEnvWarnings } from './config/envReader.js';
 import { checkNodeVersion } from './utils/nodeVersionCheck.js';
 import { WatcherSystem, VerificationPipeline } from './closed-loop/index.js';
 import { Gateway } from './gateway/index.js';
@@ -251,6 +252,17 @@ Keys entered interactively can be saved to ~/.codeyang/config.json`);
     console.log(`  Configuration warnings:`);
     for (const e of configErrors) {
       console.log(`    ! ${e.field}: ${e.message}`);
+    }
+  }
+
+  // Malformed environment values no longer crash the process at import time
+  // (tolerant readers fall back instead), so they must be reported here or a
+  // typo like `CODEYANG_AUTO_VERIFY=ture` would be silently ignored.
+  const envWarnings = getEnvWarnings();
+  if (envWarnings.length > 0) {
+    console.log(`  Environment warnings:`);
+    for (const w of envWarnings) {
+      console.log(`    ! ${w}`);
     }
   }
 

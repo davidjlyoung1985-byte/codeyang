@@ -21,6 +21,7 @@
  * silently don't cache; that is harmless, not an error.
  */
 import type { LLMMessage, ToolSchema } from './LLMClient.js';
+import { envBoolOr, envStringOr } from '../config/envReader.js';
 
 export interface CacheControl {
   type: 'ephemeral';
@@ -54,16 +55,15 @@ export interface PromptCacheOptions {
  * rather than opt-in — but safe to disable with CODEYANG_PROMPT_CACHE=off.
  */
 export function getPromptCacheOptions(): PromptCacheOptions {
-  const flag = (process.env['CODEYANG_PROMPT_CACHE'] ?? '').trim().toLowerCase();
-  const enabled = flag !== 'off' && flag !== 'false' && flag !== '0';
-  const messagesFlag = (process.env['CODEYANG_PROMPT_CACHE_MESSAGES'] ?? '').trim().toLowerCase();
-  const ttl = process.env['CODEYANG_PROMPT_CACHE_TTL'] === '1h' ? '1h' : undefined;
+  const enabled = envBoolOr('CODEYANG_PROMPT_CACHE', true);
+  const cacheMessages = enabled && envBoolOr('CODEYANG_PROMPT_CACHE_MESSAGES', true);
+  // Only an explicit '1h' switches TTL: the provider default (5m) is what an
+  // unset or '5m' value must resolve to, and `ttl: '5m'` is omitted so
+  // non-Anthropic providers never see a field they might reject.
+  const rawTtl = envStringOr('CODEYANG_PROMPT_CACHE_TTL', '5m');
+  const ttl: '5m' | '1h' | undefined = rawTtl === '1h' ? '1h' : undefined;
 
-  return {
-    enabled,
-    cacheMessages: enabled && messagesFlag !== 'off' && messagesFlag !== 'false' && messagesFlag !== '0',
-    ttl,
-  };
+  return { enabled, cacheMessages, ttl };
 }
 
 function cacheControl(ttl?: '5m' | '1h'): CacheControl {

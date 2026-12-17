@@ -80,7 +80,9 @@ export function loadConfig(): Config {
 
     // Timeouts
     streamTimeout: envInt('CODEYANG_STREAM_TIMEOUT', 300000),
-    bashTimeout: envInt('CODEYANG_BASH_TIMEOUT', 60000),
+    // The env var is in SECONDS (see src/config/env.ts and tools/BashTool.ts);
+    // converted here so the public Config type keeps its millisecond contract.
+    bashTimeout: envInt('CODEYANG_BASH_TIMEOUT', 60) * 1000,
 
     // Rate Limits
     bashMaxOutput: envInt('CODEYANG_BASH_MAX_OUTPUT', 102400),
@@ -116,14 +118,14 @@ export function loadConfig(): Config {
       blockNetwork: envBool('CODEYANG_SANDBOX_BLOCK_NETWORK', false),
     },
 
-    // Planner
+    // Planner — default true, matching the declared spec and agent/config.ts.
     planner: {
-      enabled: envBool('CODEYANG_PLANNER', false),
+      enabled: envBool('CODEYANG_PLANNER', true),
     },
 
-    // Reflexion
+    // Reflexion — default true, matching the declared spec and agent/config.ts.
     reflexion: {
-      enabled: envBool('CODEYANG_REFLEXION', false),
+      enabled: envBool('CODEYANG_REFLEXION', true),
     },
   };
 

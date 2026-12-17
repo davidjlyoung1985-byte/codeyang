@@ -1,4 +1,4 @@
-# CodeYang 工程现状
+﻿# CodeYang 工程现状
 
 本文件是项目的**唯一**状态来源。所有数字均为可复现的实测值，不包含主观评分。
 
@@ -25,12 +25,12 @@ npx vitest run --coverage   # 覆盖率
 | 版本 | 2.0.1 | `package.json` |
 | 源文件（非测试） | 223 个 `.ts` | `src/` 递归统计 |
 | 源码行数（非测试） | 36,854 行 | `src/` 递归统计 |
-| 测试文件 | 168 个 | vitest 汇总 |
-| 测试用例 | 3,166 通过 / 7 跳过¹ / 0 失败 | `npm test` |
-| 测试耗时 | ~124 秒（`maxWorkers: 2`） | `npm test` |
-| 语句覆盖率 | 80.34% | `vitest --coverage` |
-| 分支覆盖率 | 79.91% | `vitest --coverage` |
-| 函数覆盖率 | 86.66% | `vitest --coverage` |
+| 测试文件 | 169 个 | vitest 汇总 |
+| 测试用例 | 3,198 通过 / 7 跳过¹ / 0 失败 | `npm test` |
+| 测试耗时 | ~147 秒（`maxWorkers: 2`） | `npm test` |
+| 语句覆盖率 | 80.39% | `vitest --coverage` |
+| 分支覆盖率 | 80.05% | `vitest --coverage` |
+| 函数覆盖率 | 86.69% | `vitest --coverage` |
 | `tsc --noEmit` | 0 错误（strict 全开） | CI `lint` job |
 | `eslint src/` | 0 错误 / 0 警告 | CI `lint` job |
 | 模块目录 | 28 个 | `src/` 一级目录 |

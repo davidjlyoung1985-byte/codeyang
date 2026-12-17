@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Debug utilities for CodeYang development.
  *
  * Usage:
@@ -10,9 +10,9 @@
  *   timer.end();
  */
 
-import { envBool, envList } from '../config/envReader.js';
+import { envBoolOr, envList } from '../config/envReader.js';
 
-const DEBUG_ENABLED = envBool('CODEYANG_DEBUG', false);
+const DEBUG_ENABLED = envBoolOr('CODEYANG_DEBUG', false);
 const DEBUG_FILTER = envList('CODEYANG_DEBUG_FILTER');
 
 export interface DebugContext {
