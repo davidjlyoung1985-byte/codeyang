@@ -32,7 +32,7 @@ npx vitest run --coverage   # 覆盖率
 | 分支覆盖率 | 79.91% | `vitest --coverage` |
 | 函数覆盖率 | 86.66% | `vitest --coverage` |
 | `tsc --noEmit` | 0 错误（strict 全开） | CI `lint` job |
-| `eslint src/` | 0 错误 / 18 警告（均为 `no-console`，CLI 输出所需） | CI `lint` job |
+| `eslint src/` | 0 错误 / 0 警告 | CI `lint` job |
 | 模块目录 | 28 个 | `src/` 一级目录 |
 | 内置工具 | 85 个 definition | `src/tools/definitions/` |
 
@@ -87,8 +87,7 @@ import { Agent, tools, isPrivateIP, envNames } from 'codeyang';
 | 1 | 未发布到 npm | 用户需自行 clone + build。`npm view codeyang` 返回 404 |
 | 2 | 部分入口仍缺测试 | `bridge/server.ts` 约 4%；`sandbox/sandbox-runner.ts` 由 fork 子进程执行，v8 覆盖率不采集（已有 10 个真实 fork 测试） |
 | 3 | 前端未完成 | `web/client` 仅 `App.tsx` 骨架；WPS 加载项与 VS Code 扩展为实验性 |
-| 4 | 环境变量读取未统一 | 119 处直接读 `process.env`，仅 1 处使用 `src/config/envReader.ts` 的类型化访问器。`env-drift.test.ts` 守卫覆盖两种写法，但类型校验只在后者生效 |
-| 5 | 源码仍有裸 TODO | 非测试源码中 70 处 `TODO`/`FIXME`，主要集中在 `tools/`(28)、`tools/definitions/`(11)、`errors/`(10) |
+| 4 | 多模态支持未完成 | CLI 可解析 `@image:path` 语法但仅转为文本标记，Agent.run() 尚未支持图片传递（`src/index.ts:439`）|
 
 ---
 
