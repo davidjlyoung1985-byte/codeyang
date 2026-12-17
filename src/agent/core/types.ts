@@ -18,9 +18,12 @@ import type { CircuitBreakerManager } from '../../circuit-breaker/index.js';
 import type { Gateway } from '../../gateway/index.js';
 import type { LLMClient } from '../LLMClient.js';
 
-// Stream timeout: configurable via env var, default 5 minutes
-export const STREAM_TIMEOUT_MS = parseInt(process.env.CODEYANG_STREAM_TIMEOUT || '300000', 10);
-export const SIMILARITY_PREFIX_LEN = 100;
+// NOTE: this module is types-only. It used to also export STREAM_TIMEOUT_MS and
+// SIMILARITY_PREFIX_LEN, which nothing imported and which read process.env at
+// module load (so the value was frozen before `.env` was loaded). The live
+// copies are:
+//   - STREAM_TIMEOUT_MS  -> agent/core/streaming.ts (envIntOr, spec default 300000)
+//   - SIMILARITY_PREFIX_LEN -> agent/AgentUtils.ts
 
 export type AssistantContentBlock =
   { type: 'text'; text: string } | { type: 'tool_use'; id: string; name: string; input: unknown };

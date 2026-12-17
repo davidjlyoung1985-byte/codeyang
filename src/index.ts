@@ -31,7 +31,7 @@ import { detectQtProject, createQtTools } from './qt/index.js';
 import { dispatch as dispatchCommand, type CommandContext } from './commands.js';
 import { VERSION } from './version.js';
 import { renderEnvHelp } from './config/envHelp.js';
-import { getEnvWarnings } from './config/envReader.js';
+import { getEnvWarnings, envBoolOr } from './config/envReader.js';
 import { checkNodeVersion } from './utils/nodeVersionCheck.js';
 import { WatcherSystem, VerificationPipeline } from './closed-loop/index.js';
 import { Gateway } from './gateway/index.js';
@@ -243,7 +243,10 @@ Keys entered interactively can be saved to ~/.codeyang/config.json`);
   // Gateway: 将当前 API key 加入认证白名单
   gateway.registerApiKey(config.apiKey);
   // Tracer: 根据环境变量控制
-  if (process.env['CODEYANG_TRACING'] === '0') {
+  // Tracer is enabled by default; opt out with CODEYANG_TRACING=0/false/off.
+  // The old === '0' check honoured only the literal "0", so "false" and
+  // "off" were ignored even though the variable is declared as a boolean.
+  if (!envBoolOr('CODEYANG_TRACING', true)) {
     tracer.setEnabled(false);
   }
 

@@ -74,6 +74,10 @@ export function checkExactRepeat(
 
 /**
  * Constants
+ *
+ * Re-exported rather than redeclared: this file used to carry its own literal
+ * 300000 while `agent/core/streaming.ts` carried another (which did read the
+ * env var), so the two could disagree. One definition, one place to change.
  */
-export const STREAM_TIMEOUT_MS = 300000; // 5 minutes
-export const SIMILARITY_PREFIX_LEN = 100;
+export { STREAM_TIMEOUT_MS } from './core/streaming.js';
+export { SIMILARITY_PREFIX_LEN } from './AgentUtils.js';

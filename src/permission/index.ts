@@ -8,14 +8,19 @@
  *
  * Rules are stored in ~/.codeyang/permissions.json and checked at runtime.
  *
- * Env var overrides:
- *   CODEYANG_PERMIT_RM     — "allow" to skip rm -rf confirmation
- *   CODEYANG_PERMIT_SUDO   — "allow" to skip sudo confirmation
- *   CODEYANG_PERMIT_FORCE  — "allow" to skip git push --force confirmation
+ * Env var overrides (all three accept "allow" | "ask" | "deny"):
+ *   CODEYANG_PERMIT_RM     — policy for `rm -rf`
+ *   CODEYANG_PERMIT_SUDO   — policy for `sudo`
+ *   CODEYANG_PERMIT_FORCE  — policy for `git push --force`
+ *
+ * An unset variable means "no override" — the built-in checks and the rule
+ * table decide. Only "allow", "ask" and "deny" are acted on; anything else is
+ * reported by the typed reader and treated as unset.
  */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { minimatch } from 'minimatch';
 import { codeyangPath, getCodeyangHome } from '../utils/paths.js';
+import { envStringOr } from '../config/envReader.js';
 
 export type PermissionLevel = 'allow' | 'deny' | 'ask';
 
@@ -376,6 +381,24 @@ async function loadConfig(): Promise<PermissionConfig> {
 }
 
 /**
+ * Env-var overrides, in the order they are consulted.
+ *
+ * The pattern decides which commands the variable applies to — it is
+ * intentionally narrow so `CODEYANG_PERMIT_SUDO=allow` cannot silently allow
+ * everything. `policy` names the variable literally at its read site: a
+ * computed key would be invisible to the env-drift guard (see that test).
+ */
+const PERMIT_ENV_OVERRIDES: ReadonlyArray<{ name: string; matches: RegExp; policy: () => string }> = [
+  { name: 'CODEYANG_PERMIT_RM', matches: /rm\s+-rf/i, policy: () => envStringOr('CODEYANG_PERMIT_RM', '') },
+  { name: 'CODEYANG_PERMIT_SUDO', matches: /sudo/i, policy: () => envStringOr('CODEYANG_PERMIT_SUDO', '') },
+  {
+    name: 'CODEYANG_PERMIT_FORCE',
+    matches: /git\s+push\s+(-f|--force)/i,
+    policy: () => envStringOr('CODEYANG_PERMIT_FORCE', ''),
+  },
+];
+
+/**
  * Check a command/path against permission rules.
  * Returns the effective permission level and reason.
  */
@@ -383,17 +406,21 @@ export async function checkPermission(
   category: PermissionRule['category'],
   input: string,
 ): Promise<{ level: PermissionLevel; reason?: string }> {
-  // Check env overrides first — they are the user's explicit opt-out, so they
+  // Check env overrides first — they are the user's explicit policy, so they
   // must run before the built-in path checks below.
+  //
+  // All three declared values are honoured. Only "allow" used to be read, so a
+  // user who set CODEYANG_PERMIT_RM=deny to hard-block `rm -rf` got `ask`
+  // instead — the variable looked like it applied and did nothing.
   if (category === 'bash') {
-    if (process.env['CODEYANG_PERMIT_RM'] === 'allow' && /rm\s+-rf/i.test(input)) {
-      return { level: 'allow', reason: 'Env override: CODEYANG_PERMIT_RM' };
-    }
-    if (process.env['CODEYANG_PERMIT_SUDO'] === 'allow' && /sudo/i.test(input)) {
-      return { level: 'allow', reason: 'Env override: CODEYANG_PERMIT_SUDO' };
-    }
-    if (process.env['CODEYANG_PERMIT_FORCE'] === 'allow' && /git\s+push\s+(-f|--force)/i.test(input)) {
-      return { level: 'allow', reason: 'Env override: CODEYANG_PERMIT_FORCE' };
+    for (const override of PERMIT_ENV_OVERRIDES) {
+      if (!override.matches.test(input)) continue;
+      const policy = override.policy();
+      // '' (unset, or a value the reader warned about) means "no override":
+      // fall through to the built-in checks and the rule table.
+      if (policy === 'allow' || policy === 'deny' || policy === 'ask') {
+        return { level: policy, reason: `Env override: ${override.name}` };
+      }
     }
 
     // Built-in, path-aware safety checks. These run before the rule table so a

@@ -1,10 +1,11 @@
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+﻿import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { SSEClientTransport } from '@modelcontextprotocol/sdk/client/sse.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { MCP_QUALIFIED_PREFIX, MCP_TOOL_SEPARATOR, type McpServerConfig, type McpTransportType } from './types.js';
 import { VERSION } from '../version.js';
 import { logger } from '../utils/logger.js';
+import { envBoolOr } from '../config/envReader.js';
 
 /**
  * SECURITY: Whitelist of allowed MCP server executables
@@ -26,13 +27,19 @@ const ALLOWED_MCP_COMMANDS = new Set([
 ]);
 
 /**
- * SECURITY: Additional unsafe commands allowed only with explicit opt-in
+ * SECURITY: Additional unsafe commands allowed only with explicit opt-in.
+ *
+ * The opt-in is read through the typed reader so `=1` / `=yes` work like
+ * `=true` (the old `=== 'true'` check silently ignored them) and a malformed
+ * value warns instead of quietly disabling the opt-in the user asked for.
  */
 const UNSAFE_MCP_COMMANDS = new Set(['npx', 'python', 'python3', 'docker', 'deno', 'uvx']);
 
-const MCP_ALLOW_UNSAFE = process.env['CODEYANG_MCP_ALLOW_UNSAFE'] === 'true';
+function unsafeMcpAllowed(): boolean {
+  return envBoolOr('CODEYANG_MCP_ALLOW_UNSAFE', false);
+}
 
-if (MCP_ALLOW_UNSAFE) {
+if (unsafeMcpAllowed()) {
   logger.warn('[SECURITY WARNING] MCP unsafe commands enabled. This allows npx, python, docker, etc.');
   for (const cmd of UNSAFE_MCP_COMMANDS) {
     ALLOWED_MCP_COMMANDS.add(cmd);

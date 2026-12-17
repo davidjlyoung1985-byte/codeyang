@@ -26,7 +26,7 @@ npx vitest run --coverage   # 覆盖率
 | 源文件（非测试） | 223 个 `.ts` | `src/` 递归统计 |
 | 源码行数（非测试） | 36,854 行 | `src/` 递归统计 |
 | 测试文件 | 169 个 | vitest 汇总 |
-| 测试用例 | 3,198 通过 / 7 跳过¹ / 0 失败 | `npm test` |
+| 测试用例 | 3,205 通过 / 7 跳过¹ / 0 失败 | `npm test` |
 | 测试耗时 | ~147 秒（`maxWorkers: 2`） | `npm test` |
 | 语句覆盖率 | 80.39% | `vitest --coverage` |
 | 分支覆盖率 | 80.05% | `vitest --coverage` |
@@ -34,7 +34,7 @@ npx vitest run --coverage   # 覆盖率
 | `tsc --noEmit` | 0 错误（strict 全开） | CI `lint` job |
 | `eslint src/` | 0 错误 / 0 警告 | CI `lint` job |
 | 模块目录 | 28 个 | `src/` 一级目录 |
-| 内置工具 | 85 个 definition | `src/tools/definitions/` |
+| 内置工具 | 82 个（81 definition + 1 动态注册） | `src/tools/index.ts` |
 
 > **覆盖率说明：** 上表数字由 `npx vitest run --coverage`（约 2 分钟）实测得出。`sandbox/sandbox-runner.ts` 在 fork 子进程中执行，v8 覆盖率不采集这部分，因此真实覆盖略高于报告值。
 

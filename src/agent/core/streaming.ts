@@ -34,7 +34,7 @@ import { envIntOr, envBoolOr } from '../../config/envReader.js';
 // Default must stay 300_000: it is the declared default in
 // src/config/env.ts and what `--help` advertises. (A refactor briefly left
 // 180_000 here, which silently cut the streaming timeout by 40%.)
-const STREAM_TIMEOUT_MS = envIntOr('CODEYANG_STREAM_TIMEOUT', 300_000);
+export const STREAM_TIMEOUT_MS = envIntOr('CODEYANG_STREAM_TIMEOUT', 300_000);
 
 export interface StreamResult {
   toolCalls: Array<{ id: string; name: string; input: Record<string, unknown> }>;

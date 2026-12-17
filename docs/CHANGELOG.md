@@ -9,6 +9,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### Permission overrides (`src/permission/`)
+
+- **`CODEYANG_PERMIT_RM` / `_SUDO` / `_FORCE` only honoured `allow`** - the variables are
+  declared with `choices: ['allow', 'ask', 'deny']` but the code tested
+  `=== 'allow'`, so `CODEYANG_PERMIT_RM=deny` (a deliberate hard block) silently fell
+  through to the built-in check and returned `ask`. All three values are now applied; an
+  unset variable, or one the reader warned about, still means "no override" and falls back
+  to `permissions.json`. The three declarations also no longer claim a `default` — there is
+  none, and the old one disagreed with the rule table (`rm -rf dist` is allowed while
+  `rm -rf /` asks).
+
+#### Other environment reads
+
+- **Circuit breaker config could become `NaN`** - `agent/Agent.ts` used
+  `Number(process.env.X || '5')`, so a typo produced `NaN` and the breaker stopped tripping.
+  Now read through `envIntOr` / `envFloatOr`.
+- **`CODEYANG_MCP_ALLOW_UNSAFE`** - compared with `=== 'true'`, so `=1` / `=yes` did not
+  enable it. Now parsed as a boolean.
+- **`CODEYANG_TRACING`** - only the literal `"0"` disabled the tracer, so `=false` and `=off`
+  were ignored even though the variable is declared as a boolean. Now parsed as a boolean
+  (default on, opt out with any falsy value).
+- **Duplicate constants removed** - `agent/core/types.ts` exported its own
+  `STREAM_TIMEOUT_MS` (reading `process.env` at module load, so frozen before `.env`) and
+  `SIMILARITY_PREFIX_LEN`; neither was imported by anything. `AgentRunHelpers.ts` carried a
+  third literal copy of both. There is now one definition of each.
+
 #### Environment variable handling (`src/config/`)
 
 - **Boolean parsing** - `Boolean(process.env.X)` treated the string `"false"` as truthy, so

@@ -164,17 +164,19 @@ export const ENV_SPECS: readonly EnvSpec[] = [
   B('CODEYANG_PROMPT_CACHE_MESSAGES', 'agent', 'Cache the trailing messages as well as the system prompt', true),
 
   // ── Permissions ────────────────────────────────────────────────────
-  S('CODEYANG_PERMIT_RM', 'permission', 'Policy for rm -rf', {
+  //
+  // These three carry no `default`: an unset variable means "no override", so
+  // the built-in safety checks and permissions.json decide. Declaring a default
+  // here would both mis-report the effective policy (`rm -rf dist` is allowed
+  // while `rm -rf /` asks) and make `--help` disagree with the rule table.
+  S('CODEYANG_PERMIT_RM', 'permission', 'Override the policy for rm -rf; unset uses permissions.json', {
     choices: ['allow', 'ask', 'deny'],
-    default: 'ask',
   }),
-  S('CODEYANG_PERMIT_SUDO', 'permission', 'Policy for sudo', {
+  S('CODEYANG_PERMIT_SUDO', 'permission', 'Override the policy for sudo; unset uses permissions.json', {
     choices: ['allow', 'ask', 'deny'],
-    default: 'deny',
   }),
-  S('CODEYANG_PERMIT_FORCE', 'permission', 'Policy for git push --force', {
+  S('CODEYANG_PERMIT_FORCE', 'permission', 'Override the policy for git push --force; unset uses permissions.json', {
     choices: ['allow', 'ask', 'deny'],
-    default: 'ask',
   }),
   L('CODEYANG_DENY_COMMANDS', 'permission', 'Comma-separated extra denied command words'),
   L('CODEYANG_TRUSTED_GIT_HOSTS', 'permission', 'Comma-separated git hosts considered safe'),

@@ -115,6 +115,59 @@ describe('permission', () => {
     expect(r.level).toBe('allow');
   });
 
+  // `allow` was the only value the code looked at, so `deny` and `ask` were
+  // silently ignored: a user who set CODEYANG_PERMIT_RM=deny to hard-block
+  // recursive deletes still got `ask` (and the built-in check took over).
+  // All three declared choices must be honoured.
+
+  it('env override: CODEYANG_PERMIT_RM=deny really blocks', async () => {
+    process.env['CODEYANG_PERMIT_RM'] = 'deny';
+    const r = await checkPermission('bash', 'rm -rf /tmp');
+    expect(r.level).toBe('deny');
+    expect(r.reason).toContain('CODEYANG_PERMIT_RM');
+  });
+
+  it('env override: CODEYANG_PERMIT_SUDO=deny really blocks', async () => {
+    process.env['CODEYANG_PERMIT_SUDO'] = 'deny';
+    const r = await checkPermission('bash', 'sudo whoami');
+    expect(r.level).toBe('deny');
+    expect(r.reason).toContain('CODEYANG_PERMIT_SUDO');
+  });
+
+  it('env override: CODEYANG_PERMIT_FORCE=deny really blocks', async () => {
+    process.env['CODEYANG_PERMIT_FORCE'] = 'deny';
+    const r = await checkPermission('bash', 'git push --force');
+    expect(r.level).toBe('deny');
+    expect(r.reason).toContain('CODEYANG_PERMIT_FORCE');
+  });
+
+  it('env override: =ask forces a prompt even when the built-in check would allow', async () => {
+    process.env['CODEYANG_PERMIT_RM'] = 'ask';
+    // `rm -rf dist` is allowed by the built-in target check; the explicit
+    // override must win.
+    const r = await checkPermission('bash', 'rm -rf dist');
+    expect(r.level).toBe('ask');
+    expect(r.reason).toContain('CODEYANG_PERMIT_RM');
+  });
+
+  it('env override: an unset variable falls through to the built-in policy', async () => {
+    // No override -> target-based policy: `dist` allowed, `/` asks.
+    expect((await checkPermission('bash', 'rm -rf dist')).level).toBe('allow');
+    expect((await checkPermission('bash', 'rm -rf /')).level).toBe('ask');
+  });
+
+  it('env override: an unrecognised value is ignored, not treated as allow', async () => {
+    process.env['CODEYANG_PERMIT_RM'] = 'maybe';
+    const r = await checkPermission('bash', 'rm -rf /');
+    expect(r.level).toBe('ask'); // falls back to the built-in check
+  });
+
+  it('env override: only applies to the matching command', async () => {
+    process.env['CODEYANG_PERMIT_SUDO'] = 'deny';
+    const r = await checkPermission('bash', 'echo hello');
+    expect(r.level).toBe('allow');
+  });
+
   // ── Custom rule tests ──
 
   it('custom rule: priority by longer pattern wins', async () => {

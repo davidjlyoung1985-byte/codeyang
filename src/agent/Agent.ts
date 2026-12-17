@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Agent — the core AI agent loop.
  *
  * Responsibilities:
@@ -19,6 +19,7 @@
  */
 import type { Message, ToolCall, ToolResult } from '../types.js';
 import { config } from './config.js';
+import { envIntOr, envFloatOr } from '../config/envReader.js';
 import type { QtContext } from '../qt/index.js';
 import { createLLMClient, type LLMClient } from './LLMClient.js';
 import { VerificationPipeline } from '../closed-loop/VerificationPipeline.js';
@@ -69,12 +70,12 @@ export class Agent {
     const tracer = Tracer.getInstance();
     const circuitBreakerManager = new CircuitBreakerManager();
     circuitBreakerManager.setDefaultConfig({
-      failureThreshold: Number(process.env['CODEYANG_CB_THRESHOLD'] || '5'),
-      resetTimeoutMs: Number(process.env['CODEYANG_CB_RESET_MS'] || '30000'),
-      slowCallThresholdMs: Number(process.env['CODEYANG_CB_SLOW_MS'] || '30000'),
-      windowSize: Number(process.env['CODEYANG_CB_WINDOW'] || '50'),
-      failureRateThreshold: Number(process.env['CODEYANG_CB_RATE'] || '0.5'),
-      minRequestCount: Number(process.env['CODEYANG_CB_MIN_REQ'] || '10'),
+      failureThreshold: envIntOr('CODEYANG_CB_THRESHOLD', 5),
+      resetTimeoutMs: envIntOr('CODEYANG_CB_RESET_MS', 30000),
+      slowCallThresholdMs: envIntOr('CODEYANG_CB_SLOW_MS', 30000),
+      windowSize: envIntOr('CODEYANG_CB_WINDOW', 50),
+      failureRateThreshold: envFloatOr('CODEYANG_CB_RATE', 0.5),
+      minRequestCount: envIntOr('CODEYANG_CB_MIN_REQ', 10),
     });
     circuitBreakerManager.create('llm-api', {
       failureThreshold: 5,
