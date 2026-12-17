@@ -12,8 +12,10 @@ const MEMORY_DIR = codeyangPath('memory');
 let memoryCache: Memory[] | null = null;
 let cacheTimestamp = 0;
 // 可配置的缓存 TTL（通过环境变量覆盖）
-const CACHE_TTL_MS = Number(process.env['CODEYANG_MEMORY_CACHE_TTL']) || 30_000;
-const MAX_CACHE_ENTRIES = Number(process.env['CODEYANG_MEMORY_MAX_ENTRIES']) || 500;
+// Lazy getters: .env files load after module initialization, so reading
+// process.env at the top level would miss values set by loadEnvFiles().
+const getCacheTTL = () => Number(process.env['CODEYANG_MEMORY_CACHE_TTL']) || 30_000;
+const getMaxCacheEntries = () => Number(process.env['CODEYANG_MEMORY_MAX_ENTRIES']) || 500;
 
 /** Monotonic version counter — incremented on every write. Used by Agent to detect changes without re-reading. */
 let memoryVersion = 0;
@@ -129,7 +131,7 @@ function invalidateCache() {
  * This replaces repeated readdir + N×readFile calls with a single bulk load.
  */
 async function getCachedMemories(): Promise<Memory[]> {
-  if (memoryCache && Date.now() - cacheTimestamp < CACHE_TTL_MS) {
+  if (memoryCache && Date.now() - cacheTimestamp < getCacheTTL()) {
     return memoryCache;
   }
   // Cache miss or expired — reload everything
@@ -147,8 +149,9 @@ async function getCachedMemories(): Promise<Memory[]> {
   cacheTimestamp = Date.now();
 
   // Evict oldest entries if over limit to prevent unbounded memory growth
-  if (memoryCache.length > MAX_CACHE_ENTRIES) {
-    memoryCache = memoryCache.slice(0, MAX_CACHE_ENTRIES);
+  const maxEntries = getMaxCacheEntries();
+  if (memoryCache.length > maxEntries) {
+    memoryCache = memoryCache.slice(0, maxEntries);
   }
 
   // Rebuild search index alongside the cache

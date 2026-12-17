@@ -216,6 +216,8 @@ export const config = {
     return localConfig.apiBaseURL || 'https://api.deepseek.com/anthropic';
   },
   get provider() {
+    const envProvider = process.env['CODEYANG_PROVIDER'];
+    if (envProvider) return envProvider;
     return localConfig.apiProvider || 'deepseek';
   },
   get maxTokens() {

@@ -7,8 +7,10 @@ export type QtBuildSystem = 'qmake' | 'cmake' | 'auto';
 
 // Build 阶段超时：qmake/cmake 配置阶段默认 2 分钟，实际编译阶段 5 分钟
 // 可通过环境变量覆盖
-const QT_BUILD_CONFIG_TIMEOUT = Number(process.env['QT_BUILD_CONFIG_TIMEOUT']) || 120_000; // 2 min
-const QT_BUILD_COMPILE_TIMEOUT = Number(process.env['QT_BUILD_COMPILE_TIMEOUT']) || 300_000; // 5 min
+// Lazy getters: .env files load after module initialization, so reading
+// process.env at the top level would miss values set by loadEnvFiles().
+const getConfigTimeout = () => Number(process.env['QT_BUILD_CONFIG_TIMEOUT']) || 120_000; // 2 min
+const getCompileTimeout = () => Number(process.env['QT_BUILD_COMPILE_TIMEOUT']) || 300_000; // 5 min
 
 const KNOWN_QT_ERRORS: Array<{ pattern: RegExp; explanation: string }> = [
   {
@@ -65,7 +67,7 @@ export async function executeQtBuild(buildSystem: QtBuildSystem, target: string,
     try {
       const qmake = await execa('qmake', target ? [target] : [], {
         cwd: workDir,
-        timeout: QT_BUILD_CONFIG_TIMEOUT,
+        timeout: getConfigTimeout(),
         reject: false,
         shell: process.platform === 'win32' ? 'powershell.exe' : true,
       });
@@ -78,7 +80,7 @@ export async function executeQtBuild(buildSystem: QtBuildSystem, target: string,
       const makeCmd = process.platform === 'win32' ? 'nmake' : 'make';
       const make = await execa(makeCmd, [], {
         cwd: workDir,
-        timeout: QT_BUILD_COMPILE_TIMEOUT,
+        timeout: getCompileTimeout(),
         reject: false,
         shell: process.platform === 'win32' ? 'powershell.exe' : true,
       });
@@ -91,7 +93,7 @@ export async function executeQtBuild(buildSystem: QtBuildSystem, target: string,
     try {
       const cmake = await execa('cmake', ['--build', '.', '--target', target || 'all'], {
         cwd: workDir,
-        timeout: QT_BUILD_COMPILE_TIMEOUT,
+        timeout: getCompileTimeout(),
         reject: false,
         shell: process.platform === 'win32' ? 'powershell.exe' : true,
       });

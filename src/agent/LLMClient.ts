@@ -179,10 +179,11 @@ export function createLLMClient(provider: string, apiKey: string, baseURL?: stri
   if (provider === 'deepseek') {
     return new AnthropicClient(apiKey, baseURL || 'https://api.deepseek.com/anthropic');
   }
-  if (provider === 'custom') {
-    return new OpenAICompatClient(apiKey, baseURL || 'https://api.deepseek.com/v1');
+  if (provider === 'openai' || provider === 'custom') {
+    return new OpenAICompatClient(apiKey, baseURL || 'https://api.openai.com/v1');
   }
-  return new AnthropicClient(apiKey, baseURL);
+  // anthropic or any other provider
+  return new AnthropicClient(apiKey, baseURL || 'https://api.anthropic.com/v1');
 }
 
 class AnthropicClient implements LLMClient {
