@@ -2,21 +2,23 @@
  * WebSearchTool — search the web using a configurable search API.
  *
  * Supports:
- * - DuckDuckGo (default, free, no API key needed)
+ * - Google Custom Search (default, requires API key)
+ * - DuckDuckGo (free, no API key needed)
  * - SearXNG (self-hosted)
- * - SerpAPI / Bing / Google (commercial, requires API key)
+ * - SerpAPI / Bing (commercial, requires API key)
  *
  * Env vars:
- *   CODEYANG_SEARCH_API    — "duckduckgo" | "searxng" | "serpapi" | "bing" | "google" (default: "duckduckgo")
+ *   CODEYANG_SEARCH_API    — "google" | "duckduckgo" | "searxng" | "serpapi" | "bing" (default: "google")
  *   CODEYANG_SEARCH_URL    — base URL for SearXNG self-hosted search (default: http://localhost:8888)
  *   CODEYANG_SEARCH_KEY    — API key for commercial search APIs
  *   CODEYANG_SEARCH_CX     — Google Custom Search Engine ID (required for Google API)
- *   CODEYANG_SEARCH_FALLBACK — if "true", falls back to WebFetch on search failure
+ *   CODEYANG_SEARCH_FALLBACK — if "true", falls back to WebFetch on search failure (default: true)
  *
  * SECURITY: All search result URLs are validated against SSRF before returning
  */
 import axios from 'axios';
 import { validateUrl } from './NetworkTool.js';
+import { envString, envBool } from '../config/envReader.js';
 
 interface SearchResult {
   title: string;
@@ -26,11 +28,11 @@ interface SearchResult {
 
 function getConfig() {
   return {
-    api: process.env['CODEYANG_SEARCH_API'] || 'duckduckgo',
-    baseUrl: process.env['CODEYANG_SEARCH_URL'] || 'http://localhost:8888',
-    apiKey: process.env['CODEYANG_SEARCH_KEY'] || '',
-    googleCx: process.env['CODEYANG_SEARCH_CX'] || '',
-    fallback: process.env['CODEYANG_SEARCH_FALLBACK'] === 'true',
+    api: envString('CODEYANG_SEARCH_API', 'google'),
+    baseUrl: envString('CODEYANG_SEARCH_URL', 'http://localhost:8888'),
+    apiKey: envString('CODEYANG_SEARCH_KEY', ''),
+    googleCx: envString('CODEYANG_SEARCH_CX', ''),
+    fallback: envBool('CODEYANG_SEARCH_FALLBACK', true),
   };
 }
 

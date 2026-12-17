@@ -4,7 +4,7 @@
  *
  * Usage:
  *   node dist/web-server.js
- *   # then open http://localhost:3456
+ *   # then open http://localhost:3000
  *
  * HTTPS:
  *   Set CODEYANG_TLS_CERT and CODEYANG_TLS_KEY to enable HTTPS.
@@ -24,13 +24,14 @@ import { detectQtProject, createQtTools } from './qt/index.js';
 import { loadEnvFiles } from './utils/dotenv.js';
 import { saveSession } from './utils/sessionStore.js';
 import { VERSION } from './version.js';
+import { envInt, envString } from './config/envReader.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
-const PORT = Number(process.env['CODEYANG_PORT'] || 3456);
+const PORT = envInt('CODEYANG_PORT', 3000);
 
 // ── HTTPS/TLS configuration ────────────────────
-const TLS_CERT_PATH = process.env['CODEYANG_TLS_CERT'] || '';
-const TLS_KEY_PATH = process.env['CODEYANG_TLS_KEY'] || '';
+const TLS_CERT_PATH = envString('CODEYANG_TLS_CERT', '');
+const TLS_KEY_PATH = envString('CODEYANG_TLS_KEY', '');
 const USE_HTTPS = !!(TLS_CERT_PATH && TLS_KEY_PATH);
 
 // ── Static files ──────────────────────────────

@@ -1,3 +1,5 @@
+import { envBool } from '../config/envReader.js';
+
 type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
 /** 日志级别数值映射，用于比较。数值越大越严格。 */
@@ -8,7 +10,7 @@ const LEVEL_MAP: Record<LogLevel, number> = {
   error: 3,
 };
 
-let currentLevel: LogLevel = process.env['CODEYANG_DEBUG'] ? 'debug' : 'info';
+let currentLevel: LogLevel = envBool('CODEYANG_DEBUG', false) ? 'debug' : 'info';
 
 /** 检查当前级别是否允许输出指定级别的日志 */
 function shouldLog(level: LogLevel): boolean {

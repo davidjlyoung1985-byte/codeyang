@@ -35,15 +35,19 @@ function collectSourceFiles(dir: string, out: string[] = []): string[] {
 function scanEnvUsage(): Map<string, string[]> {
   const usage = new Map<string, string[]>();
 
-  // Two supported read styles:
+  // Three supported read styles:
   //   1. process.env['NAME'] / process.env.NAME  — direct access
   //   2. envInt('NAME') / envString('NAME') / ... — the typed accessors in
   //      envReader.ts, which validate against the spec.
+  //   3. envNumber('NAME', fallback)  — legacy helper in agent/config.ts
+  //   4. Dynamic access: const envKey = `CODEYANG_${category.toUpperCase()}_LIMIT`; process.env[envKey]
+  //      (used in rateLimiter.ts for per-tool-category limits)
   // Style 2 must be recognised too, otherwise adopting the *recommended*
   // accessor layer would trip this guard with false positives.
   const PATTERNS = [
     /process\.env(?:\[['"]|\.)([A-Z0-9_]+)/g,
     /\benv(?:Int|String|Bool|Float|List|Secret)\(\s*['"]([A-Z0-9_]+)['"]/g,
+    /\benvNumber\(\s*['"]([A-Z0-9_]+)['"]/g,
   ];
 
   for (const file of collectSourceFiles(SRC)) {
@@ -51,6 +55,19 @@ function scanEnvUsage(): Map<string, string[]> {
     // env.ts is the registry itself; envReader.ts is the typed accessor layer.
     if (rel === 'config/env.ts' || rel === 'config/envReader.ts') continue;
     const src = readFileSync(file, 'utf8');
+
+    // Detect dynamic patterns like: `CODEYANG_${category.toUpperCase()}_LIMIT`
+    // This pattern is used in rateLimiter.ts with categories: file, network, bash, git, mcp
+    if (/`CODEYANG_\$\{.*\.toUpperCase\(\)\}_LIMIT`/.test(src)) {
+      // Record all known category-based limit variables
+      for (const category of ['FILE', 'NETWORK', 'BASH', 'GIT', 'MCP']) {
+        const varName = `CODEYANG_${category}_LIMIT`;
+        const list = usage.get(varName) ?? [];
+        if (!list.includes(rel)) list.push(rel);
+        usage.set(varName, list);
+      }
+    }
+
     for (const pattern of PATTERNS) {
       for (const m of src.matchAll(pattern)) {
         const list = usage.get(m[1]) ?? [];

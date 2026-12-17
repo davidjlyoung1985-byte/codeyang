@@ -135,11 +135,15 @@ export const ENV_SPECS: readonly EnvSpec[] = [
   S('PONYTAIL_MODE', 'agent', 'Ponytail methodology mode'),
 
   // ── Planner / reflexion / prompt cache ─────────────────────────────
-  B('CODEYANG_PLANNER', 'agent', 'Enable the planner'),
-  B('CODEYANG_PLANNER_AUTO', 'agent', 'Generate plans automatically'),
-  B('CODEYANG_PLANNER_APPROVAL', 'agent', 'Require approval before executing a plan'),
-  B('CODEYANG_REFLEXION', 'agent', 'Enable the reflexion engine'),
-  B('CODEYANG_REFLEXION_AUTO_INJECT', 'agent', 'Inject learned patterns into the prompt'),
+  B('CODEYANG_PLANNER', 'agent', 'Enable the planner', true),
+  B('CODEYANG_PLANNER_AUTO', 'agent', 'Generate plans automatically', true),
+  B('CODEYANG_PLANNER_APPROVAL', 'agent', 'Require approval before executing a plan', true),
+  I('CODEYANG_PLANNER_THRESHOLD', 'agent', 'Complexity threshold for triggering the planner', 3),
+  I('CODEYANG_PLANNER_RETRIES', 'agent', 'Max retries for planner failures', 2),
+  B('CODEYANG_REFLEXION', 'agent', 'Enable the reflexion engine', true),
+  I('CODEYANG_REFLEXION_THRESHOLD', 'agent', 'Failure count before reflexion triggers', 2),
+  I('CODEYANG_REFLEXION_MAX', 'agent', 'Maximum reflexions to store', 50),
+  B('CODEYANG_REFLEXION_AUTO_INJECT', 'agent', 'Inject learned patterns into the prompt', true),
   B('CODEYANG_PROMPT_CACHE', 'agent', 'Enable provider prompt caching'),
   I('CODEYANG_PROMPT_CACHE_TTL', 'agent', 'Prompt cache TTL (seconds)'),
   I('CODEYANG_PROMPT_CACHE_MESSAGES', 'agent', 'How many trailing messages to cache'),
@@ -173,6 +177,13 @@ export const ENV_SPECS: readonly EnvSpec[] = [
   B('CODEYANG_MCP_ALLOW_UNSAFE', 'tools', 'Allow MCP servers that declare unsafe capabilities'),
   I('QT_BUILD_COMPILE_TIMEOUT', 'qt', 'Qt compile timeout (ms)'),
   I('QT_BUILD_CONFIG_TIMEOUT', 'qt', 'Qt configure timeout (ms)'),
+
+  // ── Rate limits (per category, calls per minute) ───────────────────
+  I('CODEYANG_FILE_LIMIT', 'tools', 'Max file operations per minute', 100),
+  I('CODEYANG_NETWORK_LIMIT', 'tools', 'Max network requests per minute', 50),
+  I('CODEYANG_BASH_LIMIT', 'tools', 'Max bash commands per minute', 200),
+  I('CODEYANG_GIT_LIMIT', 'tools', 'Max git operations per minute', 50),
+  I('CODEYANG_MCP_LIMIT', 'tools', 'Max MCP calls per minute', 100),
 
   // ── Memory ─────────────────────────────────────────────────────────
   I('CODEYANG_MEMORY_MAX_ENTRIES', 'memory', 'Memory store entry cap'),

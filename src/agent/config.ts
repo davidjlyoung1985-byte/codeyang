@@ -7,6 +7,7 @@ import { buildBaseSystemPrompt } from './system-prompt.js';
 import { getPonytailPrompt, getPonytailLevel, type PonytailLevel } from './ponytail-prompt.js';
 import { logger } from '../utils/logger.js';
 import { codeyangPath, getCodeyangHome } from '../utils/paths.js';
+import { envInt, envBool } from '../config/envReader.js';
 
 const CONFIG_DIR = getCodeyangHome();
 const CONFIG_FILE = codeyangPath('config.json');
@@ -137,16 +138,6 @@ export async function saveMcpServers(servers: Record<string, McpServerConfig>): 
 let modelOverride: string | undefined;
 
 /**
- * 解析环境变量为数字，缺失/空/非法时回退到默认值。
- */
-function envNumber(name: string, fallback: number): number {
-  const raw = process.env[name];
-  if (raw === undefined || raw === '') return fallback;
-  const val = Number(raw);
-  return Number.isNaN(val) ? fallback : val;
-}
-
-/**
  * 重置所有模块级可变状态（model override / session key / local config）。
  * 主要供测试在 beforeEach 中调用，避免单例状态在测试间泄漏。
  */
@@ -206,7 +197,9 @@ export async function reloadConfig(): Promise<void> {
 export const config = {
   get model() {
     if (modelOverride) return modelOverride;
-    return process.env['CODEYANG_MODEL'] || localConfig.model || 'deepseek-chat';
+    const envModel = process.env['CODEYANG_MODEL'];
+    if (envModel) return envModel;
+    return localConfig.model || 'deepseek-chat';
   },
   set model(v: string) {
     modelOverride = v;
@@ -218,19 +211,26 @@ export const config = {
     );
   },
   get baseURL() {
-    return process.env['CODEYANG_BASE_URL'] || localConfig.apiBaseURL || 'https://api.deepseek.com/anthropic';
+    const envUrl = process.env['CODEYANG_BASE_URL'];
+    if (envUrl) return envUrl;
+    return localConfig.apiBaseURL || 'https://api.deepseek.com/anthropic';
   },
   get provider() {
     return localConfig.apiProvider || 'deepseek';
   },
   get maxTokens() {
-    const rawTokens = process.env['CODEYANG_MAX_TOKENS'];
-    let val = rawTokens ? Number(rawTokens) : 8192;
-    if (Number.isNaN(val)) val = 8192;
-    return val;
+    try {
+      return envInt('CODEYANG_MAX_TOKENS', 32000);
+    } catch {
+      return 32000; // fallback if invalid value is set
+    }
   },
   get maxTurns(): number {
-    return envNumber('CODEYANG_MAX_TURNS', 40);
+    try {
+      return envInt('CODEYANG_MAX_TURNS', 50);
+    } catch {
+      return 50;
+    }
   },
 
   /**
@@ -245,23 +245,26 @@ export const config = {
     return Math.min(2, Math.max(0, val));
   },
   get autoVerify(): boolean {
-    return (process.env['CODEYANG_AUTO_VERIFY'] || 'true') === 'true';
+    return envBool('CODEYANG_AUTO_VERIFY', true);
   },
   get autoFixOnError(): boolean {
-    return (process.env['CODEYANG_AUTO_FIX'] || 'true') === 'true';
+    return envBool('CODEYANG_AUTO_FIX', true);
   },
   get watchMode(): boolean {
-    return (process.env['CODEYANG_WATCH'] || 'true') === 'true';
+    return envBool('CODEYANG_WATCH', true);
   },
 
   get cwd(): string {
-    return process.env['CODEYANG_CWD'] || localConfig.cwd || process.cwd();
+    const envCwd = process.env['CODEYANG_CWD'];
+    if (envCwd) return envCwd;
+    return localConfig.cwd || process.cwd();
   },
   get maxRetries(): number {
-    const raw = process.env['CODEYANG_MAX_RETRIES'];
-    let val = raw ? Number(raw) : (localConfig.maxRetries ?? 3);
-    if (Number.isNaN(val)) val = 3;
-    return val;
+    try {
+      return envInt('CODEYANG_MAX_RETRIES', localConfig.maxRetries ?? 3);
+    } catch {
+      return localConfig.maxRetries ?? 3;
+    }
   },
 
   // Ponytail mode (lazy senior dev)
@@ -272,21 +275,21 @@ export const config = {
   // Reflexion configuration
   get reflexion() {
     return {
-      enabled: (process.env['CODEYANG_REFLEXION'] || 'true') === 'true',
-      failureThreshold: envNumber('CODEYANG_REFLEXION_THRESHOLD', 2),
-      maxReflections: envNumber('CODEYANG_REFLEXION_MAX', 50),
-      autoInject: (process.env['CODEYANG_REFLEXION_AUTO_INJECT'] || 'true') === 'true',
+      enabled: envBool('CODEYANG_REFLEXION', true),
+      failureThreshold: envInt('CODEYANG_REFLEXION_THRESHOLD', 2),
+      maxReflections: envInt('CODEYANG_REFLEXION_MAX', 50),
+      autoInject: envBool('CODEYANG_REFLEXION_AUTO_INJECT', true),
     };
   },
 
   // Planner configuration
   get planner() {
     return {
-      enabled: (process.env['CODEYANG_PLANNER'] || 'true') === 'true',
-      autoDetect: (process.env['CODEYANG_PLANNER_AUTO'] || 'true') === 'true',
-      complexityThreshold: envNumber('CODEYANG_PLANNER_THRESHOLD', 3),
-      requireApproval: (process.env['CODEYANG_PLANNER_APPROVAL'] || 'true') === 'true',
-      maxRetries: envNumber('CODEYANG_PLANNER_RETRIES', 2),
+      enabled: envBool('CODEYANG_PLANNER', true),
+      autoDetect: envBool('CODEYANG_PLANNER_AUTO', true),
+      complexityThreshold: envInt('CODEYANG_PLANNER_THRESHOLD', 3),
+      requireApproval: envBool('CODEYANG_PLANNER_APPROVAL', true),
+      maxRetries: envInt('CODEYANG_PLANNER_RETRIES', 2),
     };
   },
 
