@@ -44,24 +44,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
-      # Windows: skip install scripts. better-sqlite3 ships prebuilt binaries for
-      # every platform in the published tarball (`prebuilds/<os>-<arch>.node`), so
-      # no compilation is needed. Without this, npm's implicit "binding.gyp =>
-      # node-gyp rebuild" rule fires and node-gyp 10 (bundled with Node 18) cannot
-      # parse the Visual Studio 18 version string on windows-latest.
-      # esbuild is unaffected: it resolves its binary through require.resolve()
-      # on an optionalDependency (@esbuild/win32-x64), not through a postinstall.
-      - name: Install dependencies (Windows, prebuilt binaries)
-        if: runner.os == 'Windows'
-        run: npm ci --ignore-scripts
-        env:
-          CI: true
-      - name: Verify better-sqlite3 prebuilt binary loads (Windows)
-        if: runner.os == 'Windows'
-        run: |
-          node -e "const D=require('better-sqlite3');const db=new D(':memory:');db.exec('select 1');db.close();console.log('better-sqlite3 prebuilt OK')"
-      - name: Install dependencies (Unix)
-        if: runner.os != 'Windows'
+      - name: Install dependencies
         run: npm ci
       - run: npm run build
       # Hard gate: any test failure fails the job. No retry bypass.

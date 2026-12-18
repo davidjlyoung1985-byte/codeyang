@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Windows网络隔离实现
  * 使用Windows Filtering Platform (WFP) 通过netsh防火墙规则
  */

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * WebSearchTool — search the web using a configurable search API.
  *
  * Supports:

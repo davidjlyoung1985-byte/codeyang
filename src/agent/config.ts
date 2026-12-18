@@ -1,4 +1,4 @@
-﻿import { readFile, writeFile, mkdir, copyFile, unlink, rename } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, copyFile, unlink, rename } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import type { McpServerConfig } from '../mcp/types.js';
 import type { QtContext } from '../qt/index.js';

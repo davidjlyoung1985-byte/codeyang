@@ -1,4 +1,4 @@
-﻿import { readFile, writeFile, stat } from 'node:fs/promises';
+import { readFile, writeFile, stat } from 'node:fs/promises';
 import { resolveSafePath } from './shared.js';
 import { fileNotFound, toolError } from './errors.js';
 import { captureFile } from '../utils/snapshot.js';

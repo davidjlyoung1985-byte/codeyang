@@ -1,4 +1,4 @@
-﻿import { describe, test, expect } from 'vitest';
+import { describe, test, expect } from 'vitest';
 import { platform } from 'node:os';
 
 const isMacOS = platform() === 'darwin';

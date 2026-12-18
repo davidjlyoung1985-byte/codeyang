@@ -1,4 +1,4 @@
-﻿import { writeFile, mkdir, rename, readFile } from 'node:fs/promises';
+import { writeFile, mkdir, rename, readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { resolveSafePath } from './shared.js';

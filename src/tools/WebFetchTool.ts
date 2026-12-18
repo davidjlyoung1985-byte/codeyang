@@ -1,4 +1,4 @@
-﻿import { VERSION } from '../version.js';
+import { VERSION } from '../version.js';
 import { invalidParam, netError, toolError } from './errors.js';
 import { validateUrl } from './NetworkTool.js';
 

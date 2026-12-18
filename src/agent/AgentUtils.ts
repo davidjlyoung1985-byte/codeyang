@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Agent utilities — pure helper functions used by the Agent.
  */
 import type { LLMMessage } from './LLMClient.js';

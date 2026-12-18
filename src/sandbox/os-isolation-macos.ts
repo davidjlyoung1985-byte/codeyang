@@ -1,4 +1,4 @@
-﻿/**
+/**
  * macOS网络隔离实现
  * 使用 sandbox-exec (macOS原生沙箱)
  */

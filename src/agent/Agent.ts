@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Agent — the core AI agent loop.
  *
  * Responsibilities:

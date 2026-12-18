@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 import 'dotenv/config';
 import * as readline from 'node:readline';
 import * as path from 'node:path';

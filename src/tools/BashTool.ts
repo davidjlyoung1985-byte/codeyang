@@ -1,4 +1,4 @@
-﻿import { execa } from 'execa';
+import { execa } from 'execa';
 import { checkPermission, getConfigGeneration } from '../permission/index.js';
 import { requestConfirmation } from '../permission/confirmation.js';
 import { auditLog } from '../utils/sessionStore.js';

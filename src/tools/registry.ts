@@ -1,4 +1,4 @@
-﻿import type { ToolDefinition } from '../types.js';
+import type { ToolDefinition } from '../types.js';
 import type Anthropic from '@anthropic-ai/sdk';
 import type { McpManager } from '../mcp/McpManager.js';
 import type { LLMClient } from '../agent/LLMClient.js';

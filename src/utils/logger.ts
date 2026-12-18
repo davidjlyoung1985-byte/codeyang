@@ -1,4 +1,4 @@
-﻿import { envBoolOr } from '../config/envReader.js';
+import { envBoolOr } from '../config/envReader.js';
 
 type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * AgentToolExecutor — manages tool caching, deduplication (pending reads),
  * tool batch execution, and RL outcome recording for the Agent.
  */

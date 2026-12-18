@@ -1,4 +1,4 @@
-﻿/**
+/**
  * AgentContextManager — handles context summarization, memory loading,
  * system prompt building, and token estimation for the Agent.
  */

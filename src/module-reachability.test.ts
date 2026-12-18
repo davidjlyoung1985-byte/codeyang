@@ -28,8 +28,6 @@ const SRC = __dirname;
  * key = 目录名，value = 为什么它可以是孤岛。
  */
 const ALLOWED_ORPHANS: Record<string, string> = {
-  database:
-    'SQLite 版会话存储，sessionStore.ts 用的是 JSON 文件，此路尚未接线。' + '已登记为技术债；接入或删除后请移除本条。',
   benchmark: '只含 *.bench.ts，由 `npm run bench` 直接跑，不参与运行时调用链。',
   e2e: '只含 e2e.test.ts，是纯测试目录，本就应当没有生产代码入边。',
 };

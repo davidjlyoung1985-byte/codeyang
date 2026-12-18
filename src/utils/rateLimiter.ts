@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Rate limiter for tool calls to prevent DoS attacks via AI-generated spam.
  *
  * Tracks tool call counts per category within a sliding time window.

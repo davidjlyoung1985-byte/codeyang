@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 /**
  * CodeYang Web Server — browser-based AI coding agent interface.
  *
