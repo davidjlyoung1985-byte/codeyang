@@ -49,43 +49,72 @@ export interface AgentCallbacks {
 }
 
 /**
- * Agent internal state - shared across core modules
+ * Core execution state - minimal dependencies for the run loop
  */
-export interface AgentState {
-  // Core
+export interface CoreState {
   client: LLMClient;
   cbs: AgentCallbacks;
   maxRetries: number;
   abortController: AbortController | null;
+}
 
-  // Managers
+/**
+ * State management and conversation tracking
+ */
+export interface ManagersState {
   ctxManager: AgentContextManager;
   toolExecutor: AgentToolExecutor;
   stateManager: StateManager;
   conversationManager: ConversationManager;
+}
 
-  // Closed-loop
+/**
+ * Closed-loop verification and feedback systems
+ */
+export interface ClosedLoopState {
   verificationPipeline: VerificationPipeline | null;
   feedbackInjector: FeedbackInjector;
   watcher: WatcherSystem | null;
+}
 
-  // Reflexion & Critique
+/**
+ * Experimental features (reflexion, critique, planning, ToT, A2A)
+ * These are optional and can be lazy-loaded
+ */
+export interface ExperimentalState {
   reflexionEngine: ReflexionEngine;
   critiqueEngine: CritiqueEngine;
-
-  // Planner & Tree-of-Thoughts
   planner: Planner;
   treeOfThoughts: TreeOfThoughts;
-
-  // A2A
   a2aProtocol: A2AProtocol;
-
-  // Continual Learning
   consolidationCounter: number;
+}
 
-  // Harness
+/**
+ * Infrastructure and observability
+ */
+export interface HarnessState {
   tracer: Tracer;
   currentTraceId: string;
   circuitBreakerManager: CircuitBreakerManager;
   gateway: Gateway;
+}
+
+/**
+ * Agent internal state - shared across core modules
+ *
+ * This is a composition of focused state groups to enforce separation of concerns.
+ * Each subsystem should only access the state group it needs:
+ *
+ * - run-loop.ts: Full AgentState (orchestrator)
+ * - context.ts: CoreState + ManagersState + ExperimentalState (needs planner, ToT)
+ * - tool-execution.ts: CoreState + ManagersState + ClosedLoopState + HarnessState
+ * - streaming.ts: CoreState only
+ * - verification.ts: CoreState + ManagersState + ClosedLoopState
+ *
+ * Future refactoring: Pass only required state groups to each function.
+ * Current: All functions receive full AgentState for backward compatibility.
+ */
+export interface AgentState extends CoreState, ManagersState, ClosedLoopState, ExperimentalState, HarnessState {
+  // All fields inherited from composed interfaces
 }
