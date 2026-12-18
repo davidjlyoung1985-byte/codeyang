@@ -28,9 +28,9 @@ npx vitest run --coverage   # 覆盖率
 | 测试文件 | 169 个 | vitest 汇总 |
 | 测试用例 | 3,205 通过 / 7 跳过¹ / 0 失败 | `npm test` |
 | 测试耗时 | ~147 秒（`maxWorkers: 2`） | `npm test` |
-| 语句覆盖率 | 80.4% | `vitest --coverage` |
-| 分支覆盖率 | 80.03% | `vitest --coverage` |
-| 函数覆盖率 | 86.72% | `vitest --coverage` |
+| 语句覆盖率 | 80.63% | `vitest --coverage` |
+| 分支覆盖率 | 80.41% | `vitest --coverage` |
+| 函数覆盖率 | 87.04% | `vitest --coverage` |
 | `tsc --noEmit` | 0 错误（strict 全开） | CI `lint` job |
 | `eslint src/` | 0 错误 / 0 警告 | CI `lint` job |
 | 模块目录 | 28 个 | `src/` 一级目录 |

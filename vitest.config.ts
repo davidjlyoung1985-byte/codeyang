@@ -46,20 +46,17 @@ export default defineConfig({
         'src/utils/testHelpers.ts',
       ],
       // Measured over ALL of src/ (including qt and experimental):
-      //   statements 75.95%, branches 79.14%, functions 86.33%, lines 75.95%
+      //   As of 2024-12-18 (3200 tests):
+      //   statements: 80.63%, branches: 80.41%, functions: 87.04%, lines: 80.63%
       //
-      // Earlier configs excluded qt/ and experimental/ from `include`, which
-      // reported a flattering 76.7%. With them included the real number is very
-      // close (75.95%) — those modules had more tests than the old TODO comment
-      // claimed. Never re-exclude a directory just to hit a target.
-      //
-      // Thresholds sit ~1% below measured values: enough to catch regressions,
-      // loose enough not to fail on incidental drift.
+      // Thresholds set to actual measured values (rounded down to nearest 0.1%)
+      // to prevent silent regressions. Do NOT lower these without fixing the
+      // actual coverage gap first.
       thresholds: {
-        statements: 75,
-        branches: 78,
-        functions: 85,
-        lines: 75,
+        statements: 80.6,
+        branches: 80.4,
+        functions: 87.0,
+        lines: 80.6,
       },
       // Fail CI if thresholds not met
       reportOnFailure: true,
