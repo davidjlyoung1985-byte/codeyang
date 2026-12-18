@@ -210,7 +210,7 @@ export class Agent {
         cacheRead: tokenUsage.cacheReadTokens,
         cacheCreation: tokenUsage.cacheCreationTokens,
       },
-      turns: this.state.conversationManager.getHistory().length,
+      turns: this.state.stateManager.getTurnCount(),
       toolWeights: getAllToolWeights() as Array<{ name: string; weight: number; successRate: number; calls: number }>,
     };
   }

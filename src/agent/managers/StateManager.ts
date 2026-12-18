@@ -20,6 +20,9 @@ export class StateManager {
   // ── Token 使用追踪 ──
   private tokenUsage: TokenUsage = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheCreationTokens: 0 };
 
+  // ── 轮次计数 ──
+  private turnCount = 0;
+
   // ── 反重复检测 ──
   private lastAssistantText = '';
   private recentAssistantTexts: string[] = [];
@@ -54,6 +57,29 @@ export class StateManager {
 
   resetTokenUsage(): void {
     this.tokenUsage = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheCreationTokens: 0 };
+  }
+
+  // ── 轮次管理 ──
+
+  /**
+   * Increment turn counter (call once per assistant response)
+   */
+  incrementTurn(): void {
+    this.turnCount++;
+  }
+
+  /**
+   * Get current turn count
+   */
+  getTurnCount(): number {
+    return this.turnCount;
+  }
+
+  /**
+   * Reset turn counter
+   */
+  resetTurnCount(): void {
+    this.turnCount = 0;
   }
 
   // ── 重复检测 ──
@@ -181,6 +207,7 @@ export class StateManager {
 
   resetAll(): void {
     this.resetTokenUsage();
+    this.resetTurnCount();
     this.resetRepetition();
     this.cancelQuestion();
   }

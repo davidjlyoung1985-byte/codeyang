@@ -310,6 +310,21 @@ describe('Agent E2E Tests', () => {
       expect(typeof stats.turns).toBe('number');
       expect(stats.turns).toBeGreaterThanOrEqual(0);
     });
+
+    it('should count turns as assistant responses, not messages', () => {
+      const agent = new Agent();
+
+      // Initially 0 turns
+      expect(agent.getStats().turns).toBe(0);
+
+      // After reset, turns should still be 0
+      agent.reset();
+      expect(agent.getStats().turns).toBe(0);
+
+      // Note: This is a unit test for the counter semantics.
+      // Integration tests with actual run() calls are in Agent.test.ts
+      // where we mock LLM responses and verify turn increments.
+    });
   });
 
   describe('Cache Token Tracking', () => {

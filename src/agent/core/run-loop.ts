@@ -135,6 +135,9 @@ export async function runLoop(state: AgentState, userMsg: string, qtContext?: Qt
     }
     messages.push({ role: 'assistant', content: assistantContent });
 
+    // Increment turn count (one turn = one assistant response)
+    state.stateManager.incrementTurn();
+
     // Anti-repetition
     if (checkRepetition(state, assistantText, toolCalls, messages)) {
       break;

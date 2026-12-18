@@ -100,6 +100,29 @@ describe('StateManager', () => {
     });
   });
 
+  describe('Turn Count', () => {
+    it('should initialize with zero turns', () => {
+      expect(stateManager.getTurnCount()).toBe(0);
+    });
+
+    it('should increment turn count', () => {
+      stateManager.incrementTurn();
+      expect(stateManager.getTurnCount()).toBe(1);
+
+      stateManager.incrementTurn();
+      expect(stateManager.getTurnCount()).toBe(2);
+    });
+
+    it('should reset turn count', () => {
+      stateManager.incrementTurn();
+      stateManager.incrementTurn();
+      expect(stateManager.getTurnCount()).toBe(2);
+
+      stateManager.resetTurnCount();
+      expect(stateManager.getTurnCount()).toBe(0);
+    });
+  });
+
   describe('Question Management', () => {
     it('should not have pending question initially', () => {
       expect(stateManager.hasPendingQuestion()).toBe(false);
@@ -140,6 +163,8 @@ describe('StateManager', () => {
     it('should reset all state', async () => {
       // Setup some state
       stateManager.updateTokenUsage(100, 50);
+      stateManager.incrementTurn();
+      stateManager.incrementTurn();
       stateManager.updateLastAssistantText('Some text');
       stateManager.updateRepeatCount(true);
       const questionPromise = stateManager.askQuestion();
@@ -151,6 +176,7 @@ describe('StateManager', () => {
       const usage = stateManager.getTokenUsage();
       expect(usage.inputTokens).toBe(0);
       expect(usage.outputTokens).toBe(0);
+      expect(stateManager.getTurnCount()).toBe(0);
       expect(stateManager.getLastAssistantText()).toBe('');
       expect(stateManager.getRepeatCount()).toBe(0);
       expect(stateManager.hasPendingQuestion()).toBe(false);
