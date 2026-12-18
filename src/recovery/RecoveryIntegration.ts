@@ -168,7 +168,8 @@ export class RecoveryIntegration {
 
       if (msg.toolResults && msg.toolResults.length > 0) {
         message.toolResults = msg.toolResults.map((tr) => ({
-          tool: 'unknown',
+          toolUseId: 'unknown', // Checkpoint doesn't store toolUseId
+          toolName: undefined,
           input: {},
           output: tr.output,
           isError: tr.isError,

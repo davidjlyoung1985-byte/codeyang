@@ -11,6 +11,9 @@ const SESSIONS_DIR = codeyangPath('sessions');
 const INDEX_FILE = codeyangPath('sessions.index.json');
 const AUDIT_LOG = codeyangPath('audit.log');
 
+/** Current session schema version - increment when making breaking changes */
+const SCHEMA_VERSION = 1;
+
 /** Estimated max tokens per saved session (≈ 1M tokens). Prune based on content size, not message count. */
 const MAX_SESSION_TOKENS = 1_000_000;
 
@@ -202,7 +205,14 @@ export async function saveSession(messages: Message[], existingId?: string): Pro
   // Prune messages to prevent unbounded growth
   const prunedMessages = pruneMessages(sanitizedMessages);
 
-  const session: Session = { id, title, createdAt, updatedAt: now, messages: prunedMessages };
+  const session: Session = {
+    schemaVersion: SCHEMA_VERSION,
+    id,
+    title,
+    createdAt,
+    updatedAt: now,
+    messages: prunedMessages,
+  };
   await atomicWrite(join(SESSIONS_DIR, `${id}.json`), JSON.stringify(session, null, 2));
 
   // Update index (metadata only — fast listing)
@@ -215,7 +225,19 @@ export async function saveSession(messages: Message[], existingId?: string): Pro
 
 export async function loadSession(id: string): Promise<Session | null> {
   try {
-    return JSON.parse(await readFile(join(SESSIONS_DIR, `${id}.json`), 'utf-8'));
+    const session = JSON.parse(await readFile(join(SESSIONS_DIR, `${id}.json`), 'utf-8')) as Session;
+
+    // Backward compatibility: add schemaVersion if missing (old sessions)
+    if (!session.schemaVersion) {
+      session.schemaVersion = 1;
+    }
+
+    // Future: handle version migration here
+    if (session.schemaVersion > SCHEMA_VERSION) {
+      logger.warn(`Session ${id} has schema version ${session.schemaVersion}, current is ${SCHEMA_VERSION}`);
+    }
+
+    return session;
   } catch {
     return null;
   }

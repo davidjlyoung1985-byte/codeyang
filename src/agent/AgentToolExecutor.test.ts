@@ -194,7 +194,7 @@ describe('AgentToolExecutor', () => {
       });
 
       expect(results).toHaveLength(1);
-      expect(results[0].tool).toBe('TestRead');
+      expect(results[0].toolName).toBe('TestRead');
       expect(results[0].output).toBe('file content');
       expect(results[0].isError).toBe(false);
       expect(ids).toEqual(['call_1']);
@@ -218,7 +218,7 @@ describe('AgentToolExecutor', () => {
         ],
       });
 
-      expect(results.map((r) => r.tool)).toEqual(['TestRead2', 'TestWrite']);
+      expect(results.map((r) => r.toolName)).toEqual(['TestRead2', 'TestWrite']);
       expect(results.map((r) => r.output)).toEqual(['read', 'written']);
     });
 

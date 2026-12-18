@@ -1,5 +1,8 @@
 export interface ToolResult {
-  tool: string;
+  /** The tool_use_id from the assistant's tool_use block this result corresponds to */
+  toolUseId: string;
+  /** Tool name (for debugging/display purposes) */
+  toolName?: string;
   input: unknown;
   output: string;
   isError: boolean;
@@ -19,6 +22,8 @@ export interface ToolCall {
 }
 
 export interface Session {
+  /** Schema version for forward/backward compatibility */
+  schemaVersion: number;
   id: string;
   title: string;
   createdAt: string;

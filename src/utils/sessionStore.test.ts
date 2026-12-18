@@ -485,4 +485,65 @@ describe('sessionStore', () => {
       }),
     ).resolves.toBeUndefined();
   });
+
+  describe('Schema Version', () => {
+    it('saves sessions with schemaVersion', async () => {
+      const id = await saveSession(messages);
+      const session = await loadSession(id);
+
+      expect(session).not.toBeNull();
+      expect(session!.schemaVersion).toBe(1);
+    });
+
+    it('loads old sessions without schemaVersion (backward compat)', async () => {
+      // Simulate an old session file without schemaVersion
+      const oldSession = {
+        id: 'old-session',
+        title: 'Old Session',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        messages: messages,
+        // schemaVersion is missing
+      };
+
+      const sessionPath = join(SESSIONS_DIR, 'old-session.json');
+      await writeFile(sessionPath, JSON.stringify(oldSession));
+
+      const loaded = await loadSession('old-session');
+      expect(loaded).not.toBeNull();
+      expect(loaded!.schemaVersion).toBe(1); // Should be added during load
+    });
+
+    it('handles sessions with toolResults using toolUseId', async () => {
+      const messagesWithTools: Message[] = [
+        { role: 'user', content: 'Run ls' },
+        {
+          role: 'assistant',
+          content: 'Running ls',
+          toolCalls: [{ id: 'call_123', name: 'bash', args: { command: 'ls' } }],
+        },
+        {
+          role: 'user',
+          content: 'Tool result',
+          toolResults: [
+            {
+              toolUseId: 'call_123',
+              toolName: 'bash',
+              input: { command: 'ls' },
+              output: 'file1.txt\nfile2.txt',
+              isError: false,
+            },
+          ],
+        },
+      ];
+
+      const id = await saveSession(messagesWithTools);
+      const session = await loadSession(id);
+
+      expect(session).not.toBeNull();
+      expect(session!.messages).toHaveLength(3);
+      expect(session!.messages[2].toolResults).toBeDefined();
+      expect(session!.messages[2].toolResults![0].toolUseId).toBe('call_123');
+    });
+  });
 });

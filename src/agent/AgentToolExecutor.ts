@@ -225,7 +225,13 @@ export class AgentToolExecutor {
       toolResultIds[i] = tc.id;
       if (tc.name === 'Question') {
         if (signal.aborted) {
-          toolResults[i] = { tool: tc.name, input: tc.input, output: 'Cancelled by user', isError: true };
+          toolResults[i] = {
+            toolUseId: tc.id,
+            toolName: tc.name,
+            input: tc.input,
+            output: 'Cancelled by user',
+            isError: true,
+          };
           continue;
         }
         const t0 = Date.now();
@@ -238,7 +244,7 @@ export class AgentToolExecutor {
           setQuestionResolve(resolve);
         });
         this.recordToolCall(tc.name, Date.now() - t0, false);
-        toolResults[i] = { tool: tc.name, input: tc.input, output: answer, isError: false };
+        toolResults[i] = { toolUseId: tc.id, toolName: tc.name, input: tc.input, output: answer, isError: false };
       }
     }
 
@@ -247,7 +253,13 @@ export class AgentToolExecutor {
       toolCalls.map(async (tc, i) => {
         if (tc.name === 'Question') return;
         if (signal.aborted) {
-          toolResults[i] = { tool: tc.name, input: tc.input, output: 'Cancelled by user', isError: true };
+          toolResults[i] = {
+            toolUseId: tc.id,
+            toolName: tc.name,
+            input: tc.input,
+            output: 'Cancelled by user',
+            isError: true,
+          };
           return;
         }
 
@@ -256,7 +268,7 @@ export class AgentToolExecutor {
           const tool = getTool(tc.name);
           if (!tool) {
             const msg = `[${ErrorCode.TOOL_NOT_FOUND}] Unknown tool: ${tc.name}. Call the tools available in your context, or ask the user to enable an MCP server that provides it.`;
-            toolResults[i] = { tool: tc.name, input: tc.input, output: msg, isError: true };
+            toolResults[i] = { toolUseId: tc.id, toolName: tc.name, input: tc.input, output: msg, isError: true };
             cbs.onToolResult?.(tc.name, msg, true);
             this.recordToolCall(tc.name, 0, true);
             return;
@@ -267,7 +279,7 @@ export class AgentToolExecutor {
           // declared but never checked; only Bash/PowerShell checked 'bash').
           const denied = await checkToolPermission(tc.name, tc.input);
           if (denied) {
-            toolResults[i] = { tool: tc.name, input: tc.input, output: denied, isError: true };
+            toolResults[i] = { toolUseId: tc.id, toolName: tc.name, input: tc.input, output: denied, isError: true };
             cbs.onToolResult?.(tc.name, denied, true);
             this.recordToolCall(tc.name, 0, true);
             return;
@@ -281,7 +293,7 @@ export class AgentToolExecutor {
           if (ck) {
             const cached = this.toolCache.get(ck);
             if (cached !== null) {
-              toolResults[i] = { tool: tc.name, input: tc.input, output: cached, isError: false };
+              toolResults[i] = { toolUseId: tc.id, toolName: tc.name, input: tc.input, output: cached, isError: false };
               // Served from cache: a real call, but ~0ms of work.
               this.recordToolCall(tc.name, 0, false);
               return;
@@ -291,7 +303,7 @@ export class AgentToolExecutor {
             if (pending) {
               try {
                 const output = await pending;
-                toolResults[i] = { tool: tc.name, input: tc.input, output, isError: false };
+                toolResults[i] = { toolUseId: tc.id, toolName: tc.name, input: tc.input, output, isError: false };
                 cbs.onToolResult?.(tc.name, output, false);
                 this.recordToolCall(tc.name, 0, false);
                 return;
@@ -315,7 +327,7 @@ export class AgentToolExecutor {
               // rather than rejects, so nothing the model asked for is dropped.
               const output = await this.toolLimiter.execute(() => executePromise);
               this.recordToolCall(tc.name, Date.now() - t0, false);
-              toolResults[i] = { tool: tc.name, input: tc.input, output, isError: false };
+              toolResults[i] = { toolUseId: tc.id, toolName: tc.name, input: tc.input, output, isError: false };
               cbs.onToolResult?.(tc.name, output, false);
               if (ck) {
                 this.toolCache.set(ck, output);
@@ -329,7 +341,13 @@ export class AgentToolExecutor {
             } catch (err) {
               const { message: errorMsg, retryable, code } = describeToolError(tc.name, err);
               this.recordToolCall(tc.name, Date.now() - t0, true);
-              toolResults[i] = { tool: tc.name, input: tc.input, output: errorMsg, isError: true };
+              toolResults[i] = {
+                toolUseId: tc.id,
+                toolName: tc.name,
+                input: tc.input,
+                output: errorMsg,
+                isError: true,
+              };
               cbs.onToolResult?.(tc.name, errorMsg, true);
               if (ck) this.pendingReads.delete(ck);
               span.status = 'error';
@@ -341,7 +359,7 @@ export class AgentToolExecutor {
               this.reflexionEngine.recordExecution({
                 task: tc.name,
                 toolCalls: [{ id: tc.id, name: tc.name, args: tc.input }],
-                results: [{ tool: tc.name, input: tc.input, output: errorMsg, isError: true }],
+                results: [{ toolUseId: tc.id, toolName: tc.name, input: tc.input, output: errorMsg, isError: true }],
                 success: false,
                 errorMessage: errorMsg.slice(0, 200),
                 durationMs: Date.now() - t0,
@@ -353,7 +371,8 @@ export class AgentToolExecutor {
           const { message: errMsg } = describeToolError(tc.name, err);
           this.recordToolCall(tc.name, 0, true);
           toolResults[i] = {
-            tool: tc.name,
+            toolUseId: tc.id,
+            toolName: tc.name,
             input: tc.input,
             output: `Unexpected error in tool executor: ${errMsg}`,
             isError: true,
@@ -363,7 +382,7 @@ export class AgentToolExecutor {
           this.reflexionEngine.recordExecution({
             task: tc.name,
             toolCalls: [{ id: tc.id, name: tc.name, args: tc.input }],
-            results: [{ tool: tc.name, input: tc.input, output: errMsg, isError: true }],
+            results: [{ toolUseId: tc.id, toolName: tc.name, input: tc.input, output: errMsg, isError: true }],
             success: false,
             errorMessage: errMsg.slice(0, 200),
             durationMs: 0,

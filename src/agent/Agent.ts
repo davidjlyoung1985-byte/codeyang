@@ -358,7 +358,7 @@ export class Agent {
         if (m.toolResults && m.toolResults.length > 0) {
           const blocks: ToolResultBlock[] = m.toolResults.map((tr) => ({
             type: 'tool_result',
-            tool_use_id: tr.tool || 'unknown',
+            tool_use_id: tr.toolUseId,
             content: tr.output,
             is_error: tr.isError,
           }));
@@ -400,7 +400,8 @@ export class Agent {
       const toolResultParts = blocks
         .filter((b): b is ToolResultBlock => b.type === 'tool_result')
         .map((b) => ({
-          tool: b.tool_use_id,
+          toolUseId: b.tool_use_id,
+          toolName: undefined, // Could be inferred from paired tool_use, but not needed for restore
           input: {} as Record<string, unknown>,
           output: b.content,
           isError: b.is_error === true,

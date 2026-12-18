@@ -32,7 +32,7 @@ export class ReflectionPrompt {
       prompt.push('**Results:**');
       if (record.results && Array.isArray(record.results)) {
         for (const result of record.results) {
-          prompt.push(`- ${result.tool}: ${result.isError ? 'ERROR' : 'OK'}`);
+          prompt.push(`- ${result.toolName || result.toolUseId}: ${result.isError ? 'ERROR' : 'OK'}`);
           if (result.isError || !record.success) {
             prompt.push(`  Output: ${result.output.slice(0, 200)}`);
           }
