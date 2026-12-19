@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { resolveSafePath } from './shared.js';
 import { captureFile, captureMove, captureTree } from '../utils/snapshot.js';
+import { logger } from '../utils/logger.js';
 
 /**
  * Exact paths (and, for directories, their whole subtree) that must never be
@@ -215,7 +216,7 @@ export async function executeMove(sourcePath: string, destPath: string, overwrit
 
   // Record the move so /undo can move it back.
   await captureMove(absSource, absDest, 'Move').catch((err: unknown) => {
-    console.warn(`⚠️  Could not snapshot move for undo: ${err instanceof Error ? err.message : String(err)}`);
+    logger.warn(`⚠️  Could not snapshot move for undo: ${err instanceof Error ? err.message : String(err)}`);
   });
 
   // Try atomic rename first (fast if same filesystem)
@@ -271,7 +272,7 @@ export async function executeDelete(targetPath: string, recursive = false, force
       await captureFile(absPath, 'Delete');
     }
   } catch (err) {
-    console.warn(`⚠️  Could not snapshot ${targetPath} for undo: ${err instanceof Error ? err.message : String(err)}`);
+    logger.warn(`⚠️  Could not snapshot ${targetPath} for undo: ${err instanceof Error ? err.message : String(err)}`);
   }
 
   if (stats.isDirectory()) {

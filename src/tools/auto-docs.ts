@@ -177,5 +177,6 @@ export function generateDocs(): string {
 // or via tsx (npx tsx src/tools/auto-docs.ts)
 const scriptPath = process.argv[1] || '';
 if (scriptPath.includes('auto-docs')) {
+  // eslint-disable-next-line no-console -- CLI script output
   console.log(generateDocs());
 }

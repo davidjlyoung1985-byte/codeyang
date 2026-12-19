@@ -28,6 +28,8 @@ export default tseslint.config(
   // there `console` *is* the user interface.
   {
     files: [
+      'src/agent/**/*.ts',
+      'src/tools/**/*.ts',
       'src/mcp/**/*.ts',
       'src/recovery/**/*.ts',
       'src/security/**/*.ts',
@@ -41,9 +43,11 @@ export default tseslint.config(
       'src/permission/**/*.ts',
       'src/sandbox/**/*.ts',
       'src/utils/**/*.ts',
+      'src/experimental/**/*.ts',
+      'src/qt/**/*.ts',
     ],
     rules: {
-      'no-console': 'warn',
+      'no-console': 'error',
     },
   },
   // logger itself, plus a handful of utilities that intentionally write straight

@@ -8,6 +8,7 @@ import { captureFile } from '../utils/snapshot.js';
 import { existsSync } from 'node:fs';
 import { showDiffPreview } from '../utils/diffPreview.js';
 import { envBoolOr } from '../config/envReader.js';
+import { logger } from '../utils/logger.js';
 
 const MAX_WRITE_SIZE = 100 * 1024 * 1024; // 100 MB limit for writes
 
@@ -111,7 +112,7 @@ export async function executeWrite(filePath: string, content: string): Promise<s
   } catch (err) {
     // A failed snapshot must not block the write, but it must be visible:
     // subsequent /undo for this change will not be available.
-    console.warn(`⚠️  Could not snapshot ${filePath} for undo: ${err instanceof Error ? err.message : String(err)}`);
+    logger.warn(`⚠️  Could not snapshot ${filePath} for undo: ${err instanceof Error ? err.message : String(err)}`);
   }
 
   // Show diff preview for existing files
