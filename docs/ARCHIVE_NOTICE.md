@@ -2,7 +2,7 @@
 
 ## 归档内容
 
-原 `docs/archive/` 目录（206 个文件，2.0M）已压缩为 `archive.tar.gz`，包含项目开发过程中的审计报告、改进计划、阶段性总结等过程记录。
+原 `docs/archive/` 目录包含项目开发过程中的审计报告、改进计划、阶段性总结等过程记录。
 
 ## ⚠️ 重要说明
 
@@ -23,24 +23,13 @@
 
 ## 未压缩的过程记录
 
-另有一些较新的过程记录没有进入 `archive.tar.gz`，而是留在 [`internal/`](./internal/)：
+较新的过程记录在 [`internal/`](./internal/)：
 
 - **[internal/](./internal/)** - 阶段总结、改进提案、自评报告。索引见 [`internal/README.md`](./internal/README.md)
 - **[releases/](./releases/)** - 各版本发布说明
 
 **同样不要引用其中的数字与评分。** 尤其是 `internal/PROJECT_EVALUATION.md` 的 86/100 自评分，
 经复核覆盖率虚高约 4 个百分点，且未评估仓库卫生状况，结论已作废。
-
-## 如何查看归档
-
-```bash
-# 解压查看历史文档
-cd docs
-tar -xzf archive.tar.gz
-
-# 查看特定文件
-tar -xzf archive.tar.gz archive/README.md --strip-components=1
-```
 
 ## 为什么保留
 

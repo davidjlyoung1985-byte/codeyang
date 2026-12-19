@@ -16,6 +16,9 @@ dist-electron/
 *.tsbuildinfo
 vscode-extension/out/
 vscode-extension/tools.cjs
+*.tar.gz
+*.tgz
+*.zip
 
 # ── 测试与覆盖率产物 ──
 coverage/
