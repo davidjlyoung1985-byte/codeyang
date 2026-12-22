@@ -3,7 +3,7 @@
 // 使用: 运行 "CodeYangAI" 宏即可打开侧边栏
 
 (function() {
-    var PANEL_URL = "http://localhost:3456/wps";
+    var PANEL_URL = "http://localhost:3000/taskpane.html";
     var panel = null;
     var isOpen = false;
 

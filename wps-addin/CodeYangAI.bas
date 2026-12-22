@@ -25,7 +25,7 @@ Public Sub CodeYang_OpenPanel()
     
     ' 方式2: 使用 WPS 内置 Web 面板
     Dim url As String
-    url = "http://localhost:3456/wps"
+    url = "http://localhost:3000/taskpane.html"
     
     ' 尝试用 Shell 打开浏览器（兼容所有版本）
     Call Shell("rundll32.exe url.dll,FileProtocolHandler " & url, vbHide)
@@ -52,7 +52,7 @@ Public Sub CodeYang_OpenInWps()
             shp.Top = 0
             
             ' 导航到 CodeYang
-            shp.Object.Navigate "http://localhost:3456/wps"
+            shp.Object.Navigate "http://localhost:3000/taskpane.html"
         End If
     End If
 End Sub
