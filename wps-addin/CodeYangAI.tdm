@@ -1,58 +1,37 @@
-// CodeYang AI - WPS JS宏加载项
-// 安装: WPS → 开发工具 → JS宏 → 导入 → 选择此文件
-// 使用: 运行 "CodeYangAI" 宏即可打开侧边栏
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest xmlns="http://www.wps.cn/officeassistant/manifest" version="1.0">
+  <id>com.codeyang.ai.assistant</id>
+  <name>CodeYang AI Assistant</name>
+  <version>1.0.0</version>
+  <author>CodeYang Team</author>
+  <description>在 WPS 中使用 CodeYang AI 助手，支持代码生成、文档优化、智能分析</description>
+  <icon>https://localhost:3000/assets/icon-32.png</icon>
 
-(function() {
-    var PANEL_URL = "http://localhost:3000/taskpane.html";
-    var panel = null;
-    var isOpen = false;
+  <runtime>
+    <type>taskpane</type>
+    <url>http://localhost:3000/taskpane.html</url>
+  </runtime>
 
-    // 创建侧边栏面板
-    function createPanel() {
-        if (isOpen) {
-            MsgBox("CodeYang 面板已打开", 0, "CodeYang");
-            return;
-        }
+  <permissions>
+    <permission>document.read</permission>
+    <permission>document.write</permission>
+  </permissions>
 
-        try {
-            // WPS API: 创建自定义任务面板
-            var taskPane = Application.TaskPanes.Add("CodeYang AI", PANEL_URL, 350);
-            panel = taskPane;
-            isOpen = true;
+  <hosts>
+    <host name="writer"/>
+    <host name="spreadsheet"/>
+    <host name="presentation"/>
+  </hosts>
 
-            // 监听面板关闭事件
-            taskPane.OnClose = function() {
-                isOpen = false;
-                panel = null;
-            };
-        } catch (e) {
-            // 降级方案: 使用对话框
-            try {
-                var dlg = Application.Dialogs.Add(400, 600);
-                dlg.Title = "CodeYang AI";
-                dlg.Url = PANEL_URL;
-                dlg.Show();
-            } catch (e2) {
-                MsgBox("无法创建面板，请先启动 CodeYang Web 服务器:\nnode dist/web-server.js\n\n错误: " + e2.message, 48, "CodeYang");
-            }
-        }
-    }
+  <actions>
+    <action id="open_panel">
+      <label>打开 CodeYang AI</label>
+      <icon>https://localhost:3000/assets/icon-32.png</icon>
+      <function>openCodeYangPanel</function>
+    </action>
+  </actions>
 
-    // 关闭面板
-    function closePanel() {
-        if (panel) {
-            try { panel.Close(); } catch(e) {}
-            panel = null;
-            isOpen = false;
-        }
-    }
-
-    // 主入口
-    if (Application.TaskPanes) {
-        createPanel();
-    } else {
-        // 降级: 打开浏览器
-        var wsh = new ActiveXObject("WScript.Shell");
-        wsh.Run("cmd /c start " + PANEL_URL, 0, false);
-    }
-})();
+  <scripts>
+    <script src="http://localhost:3000/taskpane.js"/>
+  </scripts>
+</manifest>
