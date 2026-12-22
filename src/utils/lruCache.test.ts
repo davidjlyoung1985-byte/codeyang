@@ -2,7 +2,11 @@
  * Tests for LRU Cache
  */
 import { describe, it, expect } from 'vitest';
-import { LRUCache } from './LRUCache.js';
+// The module file is `lruCache.ts`. This import used to say './LRUCache.js',
+// which only resolved because Windows and macOS filesystems are
+// case-insensitive: on Linux the whole file failed to load with
+// ERR_MODULE_NOT_FOUND before a single test ran.
+import { LRUCache } from './lruCache.js';
 
 describe('LRUCache', () => {
   it('should store and retrieve values', () => {
