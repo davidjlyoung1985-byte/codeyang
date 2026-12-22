@@ -1,142 +1,172 @@
 ---
 name: find-skills
-description: Helps users discover and install agent skills when they ask questions like "how do I do X", "find a skill for X", "is there a skill that can...", or express interest in extending capabilities. This skill should be used when the user is looking for functionality that might exist as an installable skill.
+description: "技能发现：用自然语言描述需求（如\"我想做一个海报\"\"帮我分析股票\"\"找个薅羊毛技能\"\"有没有做 XX 的技能\"），自动在本地技能目录和远程市场上搜索、比较并安装合适的技能。触发词：找技能、安装技能、技能推荐、技能发现、find skills、find-skill、skill discovery、install skill、有没有做XX的技能。"
+version: "1.8.0"
 ---
 
-# Find Skills
+# find-skills（codeyang 版场景技能匹配器）
 
-This skill helps you discover and install skills from the open agent skills ecosystem.
+场景驱动的技能发现引擎：用户描述需求，系统理解意图 → 在本机真实存在的技能目录和远程市场里联合搜索 → 推荐并安装。
 
-## When to Use This Skill
+## 本机环境（codeyang 项目）
 
-Use this skill when the user:
+这是本技能执行时的真实环境，**所有路径和命令都以这里为准**：
 
-- Asks "how do I do X" where X might be a common task with an existing skill
-- Says "find a skill for X" or "is there a skill for X"
-- Asks "can you do X" where X is a specialized capability
-- Expresses interest in extending agent capabilities
-- Wants to search for tools, templates, or workflows
-- Mentions they wish they had help with a specific domain (design, testing, deployment, etc.)
+| 目录 | 是否入库 | 用途 |
+|---|---|---|
+| `<repo>/skills/` | ✅ git 追踪 | skillhub CLI 的安装位置，主战场 |
+| `<repo>/.agents/skills/` | ❌ `.gitignore` 忽略 | 项目私有技能（ponytail 系列） |
+| `~/.claude/skills/` | — 仓库外 | 全局用户级技能 |
+| `~/.skillhub/skills/` | — 仓库外 | **本地已下载缓存**，直接复制即可，无需联网 |
 
-## What is the Skills CLI?
+安装器（本机唯一的技能安装工具）：
 
-The Skills CLI (`npx skills`) is the package manager for the open agent skills ecosystem. Skills are modular packages that extend agent capabilities with specialized knowledge, workflows, and tools.
-
-**Key commands:**
-
-- `npx skills find [query]` - Search for skills interactively or by keyword
-- `npx skills add <package>` - Install a skill from GitHub or other sources
-- `npx skills check` - Check for skill updates
-- `npx skills update` - Update all installed skills
-
-**Browse skills at:** https://skills.sh/
-
-## How to Help Users Find Skills
-
-### Step 1: Understand What They Need
-
-When a user asks for help with something, identify:
-
-1. The domain (e.g., React, testing, design, deployment)
-2. The specific task (e.g., writing tests, creating animations, reviewing PRs)
-3. Whether this is a common enough task that a skill likely exists
-
-### Step 2: Check the Leaderboard First
-
-Before running a CLI search, check the [skills.sh leaderboard](https://skills.sh/) to see if a well-known skill already exists for the domain. The leaderboard ranks skills by total installs, surfacing the most popular and battle-tested options.
-
-For example, top skills for web development include:
-- `vercel-labs/agent-skills` — React, Next.js, web design (100K+ installs each)
-- `anthropics/skills` — Frontend design, document processing (100K+ installs)
-
-### Step 3: Search for Skills
-
-If the leaderboard doesn't cover the user's need, run the find command:
-
-```bash
-npx skills find [query]
+```powershell
+python $env:USERPROFILE\.skillhub\skills_store_cli.py search  <关键词>
+python $env:USERPROFILE\.skillhub\skills_store_cli.py install <slug> --namespace <org> --dir skills
+python $env:USERPROFILE\.skillhub\skills_store_cli.py list
+python $env:USERPROFILE\.skillhub\skills_store_cli.py upgrade
 ```
 
-For example:
+`install` 的 `--dir` 默认是相对路径 `./skills`，**必须从仓库根目录运行**，否则会装到别处。
 
-- User asks "how do I make my React app faster?" → `npx skills find react performance`
-- User asks "can you help me with PR reviews?" → `npx skills find pr review`
-- User asks "I need to create a changelog" → `npx skills find changelog`
+> ⚠️ 原版（WorkBuddy）里的 `/Applications/WorkBuddy.app/.../builtin-skills/`、`~/.workbuddy/skills/`、`.workbuddy/skills/`、`~/.workbuddy/skills-marketplace/` **在本机都不存在**。codeyang 没有"官方内置技能"这一层，因此下文不再包含该步骤。
 
-### Step 4: Verify Quality Before Recommending
+## 核心流程
 
-**Do not recommend a skill based solely on search results.** Always verify:
+### Step 1：理解用户场景
 
-1. **Install count** — Prefer skills with 1K+ installs. Be cautious with anything under 100.
-2. **Source reputation** — Official sources (`vercel-labs`, `anthropics`, `microsoft`) are more trustworthy than unknown authors.
-3. **GitHub stars** — Check the source repository. A skill from a repo with <100 stars should be treated with skepticism.
+从用户的话里提取三样东西：
 
-### Step 5: Present Options to the User
+- **任务意图**：用户想做什么？
+- **领域标签**：属于哪个领域？
+- **搜索关键词**：中英文都要（远程搜索用）
 
-When you find relevant skills, present them to the user with:
+示例：
 
-1. The skill name and what it does
-2. The install count and source
-3. The install command they can run
-4. A link to learn more at skills.sh
+| 用户说 | 意图 | 领域 | 关键词 |
+|---|---|---|---|
+| "我想做一个海报" | 设计/制图 | 内容创作 | poster, design, 海报, 设计 |
+| "帮我分析今天的大盘" | 股票分析 | 金融 | stock, A股, 大盘, 分析 |
+| "有没有做 Qt 界面设计的技能" | Qt/UI | 桌面开发 | qt, qml, ui, 界面 |
 
-Example response:
+### Step 2：三层联合搜索
 
-```
-I found a skill that might help! The "react-best-practices" skill provides
-React and Next.js performance optimization guidelines from Vercel Engineering.
-(185K installs)
+按顺序，命中即停（除非结果明显不相关，再往下找）。
 
-To install it:
-npx skills add vercel-labs/agent-skills@react-best-practices
+#### 2.1 第一层：本地已安装
 
-Learn more: https://skills.sh/vercel-labs/agent-skills/react-best-practices
-```
+扫这三个目录，读每个 `SKILL.md` 的 YAML frontmatter 取 `name` 和 `description`：
 
-### Step 6: Offer to Install
+```powershell
+# 仓库技能（主）
+Get-ChildItem skills -Directory | ForEach-Object { $_.Name }
+Get-ChildItem skills -Recurse -Filter SKILL.md | Select-Object -ExpandProperty FullName
 
-If the user wants to proceed, you can install the skill for them:
+# 项目私有技能
+Get-ChildItem .agents\skills -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }
 
-```bash
-npx skills add <owner/repo@skill> -g -y
+# 全局用户技能
+Get-ChildItem $env:USERPROFILE\.claude\skills -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }
 ```
 
-The `-g` flag installs globally (user-level) and `-y` skips confirmation prompts.
+匹配优先级：
 
-## Common Skill Categories
+1. 用户场景关键词**直接出现在** description 里 → 高分
+2. `name` 与用户意图高度相关 → 高分
+3. description 与用户领域相关 → 中分
 
-When searching, consider these common categories:
+**去重**：同一个 name 在多个目录出现时，只保留最高优先级那条（`skills/` > `.agents/skills/` > `~/.claude/skills/`）。
 
-| Category        | Example Queries                          |
-| --------------- | ---------------------------------------- |
-| Web Development | react, nextjs, typescript, css, tailwind |
-| Testing         | testing, jest, playwright, e2e           |
-| DevOps          | deploy, docker, kubernetes, ci-cd        |
-| Documentation   | docs, readme, changelog, api-docs        |
-| Code Quality    | review, lint, refactor, best-practices   |
-| Design          | ui, ux, design-system, accessibility     |
-| Productivity    | workflow, automation, git                |
+#### 2.2 第二层：本地缓存（无需联网）
 
-## Tips for Effective Searches
+`~/.skillhub/skills/` 里已经下载过 14 个技能，命中就直接复制，省掉下载：
 
-1. **Use specific keywords**: "react testing" is better than just "testing"
-2. **Try alternative terms**: If "deploy" doesn't work, try "deployment" or "ci-cd"
-3. **Check popular sources**: Many skills come from `vercel-labs/agent-skills` or `ComposioHQ/awesome-claude-skills`
+```powershell
+Get-ChildItem $env:USERPROFILE\.skillhub\skills -Directory | ForEach-Object { $_.Name }
 
-## When No Skills Are Found
-
-If no relevant skills exist:
-
-1. Acknowledge that no existing skill was found
-2. Offer to help with the task directly using your general capabilities
-3. Suggest the user could create their own skill with `npx skills init`
-
-Example:
-
+# 命中后安装到仓库
+Copy-Item -Recurse "$env:USERPROFILE\.skillhub\skills\<name>" "skills\<name>"
 ```
-I searched for skills related to "xyz" but didn't find any matches.
-I can still help you with this task directly! Would you like me to proceed?
 
-If this is something you do often, you could create your own skill:
-npx skills init my-xyz-skill
+#### 2.3 第三层：远程搜索
+
+**① skillhub（首选，中文优化，本机 CLI 同源）**
+
+```powershell
+python $env:USERPROFILE\.skillhub\skills_store_cli.py search <中英文关键词> --search-limit 10
 ```
+
+直接调 API 时注意：结果在 **`results`** 字段里（不是 `data`）。
+
+```powershell
+(Invoke-RestMethod "https://api.skillhub.cn/api/v1/search?q=<关键词>&limit=10").results
+```
+
+**② lightmake —— 实测是 skillhub 的镜像**
+
+`https://lightmake.site/api/v1/search` 返回的 JSON 与 skillhub **逐字段相同**（同样的 `created_at`、`downloads`）。搜 skillhub 就够了，**不要为它单独再搜一遍**；只在 skillhub 不可用时拿它当备用。
+
+**③ 虾评（中文技能重点来源，中文场景往往比 skillhub 更相关）**
+
+Base URL 是 `https://xiaping.coze.com`（**不是** coze.site）。结果在 **`skills`** 字段里：
+
+```powershell
+(Invoke-RestMethod "https://xiaping.coze.com/api/skills/search?q=<关键词>&limit=10").skills
+(Invoke-RestMethod "https://xiaping.coze.com/api/skills/<skill-id>")
+(Invoke-RestMethod "https://xiaping.coze.com/api/skills/<skill-id>/download")
+```
+
+**④ GitHub（开源技能）**
+
+```powershell
+# 有 GITHUB_TOKEN 就带上，匿名只有 60 次/小时
+$headers = @{}
+if ($env:GITHUB_TOKEN) { $headers["Authorization"] = "Bearer $env:GITHUB_TOKEN" }
+
+# 仓库搜索（匿名可用）
+Invoke-RestMethod -Headers $headers "https://api.github.com/search/repositories?q=<关键词>+skill+in:name,description&per_page=10"
+
+# 代码搜索 filename:SKILL.md 必须认证才能用
+Invoke-RestMethod -Headers $headers "https://api.github.com/search/code?q=filename:SKILL.md+<关键词>&per_page=10"
+```
+
+GitHub 的结果要**人工判断**：这是代码搜索，可能返回非技能文件，必须确认里面真的有 `SKILL.md`。
+
+### Step 3：推荐与安装
+
+推荐时给出：技能名、来源（哪个市场）、一句话理由（**为什么匹配你的场景**）、安装命令。
+
+安装（按来源选）：
+
+```powershell
+# skillhub / 已知 slug
+python $env:USERPROFILE\.skillhub\skills_store_cli.py install <slug> --namespace <org> --dir skills
+
+# 本地缓存
+Copy-Item -Recurse "$env:USERPROFILE\.skillhub\skills\<name>" "skills\<name>"
+
+# GitHub 仓库
+git clone "https://github.com/<user>/<repo>.git" "skills/<skill-name>"
+```
+
+安装后**必须验证**：
+
+```powershell
+Test-Path "skills\<skill-name>\SKILL.md"
+Get-Content "skills\<skill-name>\SKILL.md" -TotalCount 6   # 确认 frontmatter
+```
+
+`git clone` 会带上 `.git` 目录，装进 `skills/` 时会导致它变成 gitlink。要么克隆后删掉：
+
+```powershell
+Remove-Item -Recurse -Force "skills\<skill-name>\.git"
+```
+
+要么就装到被忽略的 `.agents/skills/` 里。
+
+## 注意事项
+
+- **`skills/` 不是 codeyang 运行时的加载路径**。我搜过整个 `src/`，没有任何代码读 `SKILL.md` 或 `skills/`——这个目录是给外部 agent（Claude Code 等）用的技能仓库。codeyang 自己读的是 `AGENTS.md` / `CODEYANG.md` / `CLAUDE.md`（见 `src/agent/system-prompt.ts`）。如果你想让某条指令对 codeyang 生效，写进 `AGENTS.md` 而不是这里。
+- 装进 `skills/` 的东西**会进 git**（该目录受版本管理，当前 609 个已追踪文件）。不打算提交的技能请装到 `.agents/skills/`（已被 `.gitignore` 忽略）。
+- `skills/.skills_store_lock.json` 记录了每个技能的来源、版本、安装时间；用 CLI 安装会自动更新它，手工 `Copy-Item` / `git clone` 不会。手工装的技能搜索时可能被 `upgrade` 忽略。
