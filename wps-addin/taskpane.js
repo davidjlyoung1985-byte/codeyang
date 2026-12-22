@@ -11,34 +11,64 @@ const CONFIG = {
 };
 
 // 初始化
-Office.onReady((info) => {
-  console.log('CodeYang WPS Add-in loaded');
-  console.log('Host:', info.host);
-  console.log('Platform:', info.platform);
+if (typeof Office !== 'undefined' && Office.onReady) {
+  // 在 Office/WPS 环境中
+  Office.onReady((info) => {
+    console.log('CodeYang WPS Add-in loaded');
+    console.log('Host:', info.host);
+    console.log('Platform:', info.platform);
 
-  // 加载用户配置
-  loadUserConfig();
+    // 加载用户配置
+    loadUserConfig();
 
-  // 绑定回车键发送
-  document.getElementById('userInput').addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
-      sendMessage();
-    }
+    // 绑定回车键发送
+    document.getElementById('userInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        sendMessage();
+      }
+    });
   });
-});
+} else {
+  // 在浏览器环境中
+  document.addEventListener('DOMContentLoaded', () => {
+    console.log('CodeYang running in browser mode');
+
+    // 绑定回车键发送
+    document.getElementById('userInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        sendMessage();
+      }
+    });
+
+    // 显示浏览器模式提示
+    addMessage('system', '📢 浏览器模式：AI 生成的内容将复制到剪贴板，请手动粘贴到 WPS');
+  });
+}
 
 /**
  * 加载用户配置
  */
 function loadUserConfig() {
+  // 在浏览器环境中，从 localStorage 读取
+  if (typeof Office === 'undefined' || !Office.context || !Office.context.document) {
+    CONFIG.apiKey = localStorage.getItem('codeyangApiKey') || '';
+    CONFIG.apiBaseUrl = localStorage.getItem('codeyangApiUrl') || CONFIG.apiBaseUrl;
+    CONFIG.model = localStorage.getItem('codeyangModel') || CONFIG.model;
+    return;
+  }
+
   // 从 Office 设置中读取配置
-  Office.context.document.settings.refreshAsync((result) => {
-    if (result.status === Office.AsyncResultStatus.Succeeded) {
-      CONFIG.apiKey = Office.context.document.settings.get('codeyangApiKey') || '';
-      CONFIG.apiBaseUrl = Office.context.document.settings.get('codeyangApiUrl') || CONFIG.apiBaseUrl;
-      CONFIG.model = Office.context.document.settings.get('codeyangModel') || CONFIG.model;
-    }
-  });
+  try {
+    Office.context.document.settings.refreshAsync((result) => {
+      if (result.status === Office.AsyncResultStatus.Succeeded) {
+        CONFIG.apiKey = Office.context.document.settings.get('codeyangApiKey') || '';
+        CONFIG.apiBaseUrl = Office.context.document.settings.get('codeyangApiUrl') || CONFIG.apiBaseUrl;
+        CONFIG.model = Office.context.document.settings.get('codeyangModel') || CONFIG.model;
+      }
+    });
+  } catch (error) {
+    console.log('无法从 Office 设置读取配置');
+  }
 }
 
 /**
@@ -176,8 +206,13 @@ async function callCodeYangAPI(message, context = '') {
  * 获取当前文档上下文
  */
 async function getCurrentDocumentContext() {
+  // 在浏览器环境中，Office API 不可用
+  if (typeof Office === 'undefined' || !Office.context || !Office.context.document) {
+    return '';
+  }
+
   return new Promise((resolve) => {
-    if (Office.context.document.getFilePropertiesAsync) {
+    try {
       Office.context.document.getSelectedDataAsync(
         Office.CoercionType.Text,
         (result) => {
@@ -188,7 +223,8 @@ async function getCurrentDocumentContext() {
           }
         }
       );
-    } else {
+    } catch (error) {
+      console.log('无法获取文档上下文（非 Office/WPS 环境）');
       resolve('');
     }
   });
@@ -198,17 +234,27 @@ async function getCurrentDocumentContext() {
  * 获取选中的文本
  */
 async function getSelectedText() {
+  // 在浏览器环境中，Office API 不可用
+  if (typeof Office === 'undefined' || !Office.context || !Office.context.document) {
+    return '';
+  }
+
   return new Promise((resolve) => {
-    Office.context.document.getSelectedDataAsync(
-      Office.CoercionType.Text,
-      (result) => {
-        if (result.status === Office.AsyncResultStatus.Succeeded) {
-          resolve(result.value || '');
-        } else {
-          resolve('');
+    try {
+      Office.context.document.getSelectedDataAsync(
+        Office.CoercionType.Text,
+        (result) => {
+          if (result.status === Office.AsyncResultStatus.Succeeded) {
+            resolve(result.value || '');
+          } else {
+            resolve('');
+          }
         }
-      }
-    );
+      );
+    } catch (error) {
+      console.log('无法获取选中文本（非 Office/WPS 环境）');
+      resolve('');
+    }
   });
 }
 
@@ -216,19 +262,36 @@ async function getSelectedText() {
  * 插入内容到文档
  */
 async function insertContentToDocument(content) {
+  // 在浏览器环境中，Office API 不可用
+  if (typeof Office === 'undefined' || !Office.context || !Office.context.document) {
+    // 降级方案：复制到剪贴板
+    try {
+      await navigator.clipboard.writeText(content);
+      addMessage('system', '✅ 内容已复制到剪贴板，请在 WPS 中粘贴（Ctrl+V）');
+      return;
+    } catch (error) {
+      addMessage('system', '⚠️ 请手动复制内容到 WPS');
+      return;
+    }
+  }
+
   return new Promise((resolve, reject) => {
-    Office.context.document.setSelectedDataAsync(
-      content,
-      { coercionType: Office.CoercionType.Text },
-      (result) => {
-        if (result.status === Office.AsyncResultStatus.Succeeded) {
-          addMessage('system', '✅ 内容已插入到文档');
-          resolve();
-        } else {
-          reject(new Error('插入失败'));
+    try {
+      Office.context.document.setSelectedDataAsync(
+        content,
+        { coercionType: Office.CoercionType.Text },
+        (result) => {
+          if (result.status === Office.AsyncResultStatus.Succeeded) {
+            addMessage('system', '✅ 内容已插入到文档');
+            resolve();
+          } else {
+            reject(new Error('插入失败'));
+          }
         }
-      }
-    );
+      );
+    } catch (error) {
+      reject(error);
+    }
   });
 }
 
