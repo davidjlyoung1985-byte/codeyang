@@ -51,5 +51,10 @@
       }
     }
   },
+  "scripts": {
+    "compile": "echo 'Extension already compiled at root level' && test -f extension.js",
+    "watch": "echo 'Extension uses pre-built extension.js'",
+    "package": "vsce package"
+  },
   "dependencies": {}
 }
