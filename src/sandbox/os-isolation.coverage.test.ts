@@ -146,6 +146,10 @@ describe('OS Isolation - Edge Cases and Coverage', () => {
         // Should have cleanup function for firewall rule
         expect(wrapped.cleanup).toBeDefined();
         expect(typeof wrapped.cleanup).toBe('function');
+
+        // Asserting the function exists is not enough: wrapping already applied
+        // the rule, so leaving it in place leaks a firewall entry on every run.
+        wrapped.cleanup?.();
       }
     });
 
@@ -293,7 +297,26 @@ describe('OS Isolation - Edge Cases and Coverage', () => {
       const longArgs = Array.from({ length: 100 }, (_, i) => `arg${i}`);
       const wrapped = await wrapCommandWithNetworkIsolation('echo', longArgs);
 
-      expect(wrapped.args.length).toBeGreaterThan(longArgs.length);
+      try {
+        // Where the isolation ends up differs per method, and that decides
+        // whether the argument list grows:
+        //   unshare      - prepends ['--net', '--', command]
+        //   sandbox-exec - prepends the profile flag and the command
+        //   wfp (Windows) - applies a firewall rule to the executable out of
+        //                   band and returns command and args untouched
+        // So "args got longer" only holds for the first two; asserting it
+        // unconditionally is what failed on the three Windows legs. What has
+        // to hold for every method is that no argument is dropped or reordered.
+        expect(wrapped.args.slice(wrapped.args.length - longArgs.length)).toEqual(longArgs);
+
+        if (capabilities.method !== 'wfp') {
+          expect(wrapped.args.length).toBeGreaterThan(longArgs.length);
+        }
+      } finally {
+        // wfp leaves a real firewall rule behind and sandbox-exec leaves a
+        // profile file on disk; neither is reclaimed unless this runs.
+        wrapped.cleanup?.();
+      }
     });
 
     test('should handle concurrent detection calls', async () => {

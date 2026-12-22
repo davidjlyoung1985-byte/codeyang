@@ -7,7 +7,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-22
+
 ### Fixed
+
+#### CI test matrix
+
+CI had been red on every leg (3 OS × 3 Node) for a while, and each leg failed a
+different test. Six independent defects, all real:
+
+- **Sandbox containment compared raw path strings** (`src/tools/shared.ts`) - the sandbox
+  base was canonicalised with a bare `realpath()`, which throws when the sandbox does not
+  exist yet, so `absSandbox` kept its logical form while the target was normalised through
+  its deepest existing ancestor. On Windows that is an 8.3 short name (`RUNNER~1`) versus
+  its long name (`runneradmin`), so a legitimate path inside the sandbox was reported as
+  path traversal. Both sides now go through `realpathAllowingMissing()`, and containment is
+  decided by the new `isInsideDir()`, which compares path components and is
+  case-insensitive on Windows.
+- **Duration could be reported below the real elapsed time** (`src/circuit-breaker/`) -
+  `Date.now() - t0` has 1ms resolution, is wall-clock, and timers may fire marginally
+  early, so a `setTimeout(10)` call was recorded as 9ms and an assertion of `>= 10` failed.
+  Now measured with the monotonic `performance.now()` and rounded up, which preserves the
+  "at least this long" property that the slow-call threshold relies on.
+- **`deleteCheckpoint()` raced concurrent callers** (`src/recovery/RecoveryManager.ts`) -
+  `unlink()` was guarded by `existsSync()`, which is not atomic, so two concurrent callers
+  both saw the file and the loser failed. Concurrent `createCheckpoint()` calls each
+  trigger `cleanupOldCheckpoints()`, which deletes the same victims. The guard is gone:
+  ENOENT is success, and on Windows the loser sees EPERM/EBUSY because the handle is still
+  held, so it retries with backoff.
+- **The sandbox runner could lose its own result message**
+  (`src/sandbox/sandbox-runner.ts`) - `process.send()` is asynchronous, and calling
+  `process.exit()` in the same tick could tear the process down before the payload left.
+  The parent then never received a result and reported a successful command as a failure.
+  It now exits from the send callback, so the message is out before the process ends.
+- **`setup-wizard` path assertion was wrong on POSIX** (`src/setup-wizard.test.ts`) - the
+  expectation interpolated a literal backslash and then tried to strip it with
+  `replace('\\\\', '\\')`, but `'\\\\'` is two backslashes in a JS string, so it never
+  matched and the expected value came out as `/home/runner/.codeyang\config.json`.
+- **`os-isolation` assumed wrapping always grows the argument list**
+  (`src/sandbox/os-isolation.coverage.test.ts`) - only the `unshare` and `sandbox-exec`
+  methods prepend anything; the Windows `wfp` method applies a firewall rule out of band
+  and returns `command`/`args` untouched, so the assertion failed on all three Windows
+  legs. The test now asserts what holds for every method (no argument dropped or
+  reordered) and checks the prefix only where it applies. It also calls `cleanup()`, which
+  it never did before - each run left a firewall rule or a profile file behind.
 
 #### Permission overrides (`src/permission/`)
 

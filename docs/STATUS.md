@@ -22,11 +22,11 @@ npx vitest run --coverage   # 覆盖率
 
 | 指标 | 值 | 采集方式 |
 |---|---|---|
-| 版本 | 2.0.1 | `package.json` |
+| 版本 | 2.0.2 | `package.json` |
 | 源文件（非测试） | 225 个 `.ts` | `src/` 递归统计 |
 | 源码行数（非测试） | 42,167 行 | `src/` 递归统计 |
 | 测试文件 | 168 个 | vitest 汇总 |
-| 测试用例 | 3,200 通过 / 7 跳过¹ / 0 失败 | `npm test` |
+| 测试用例 | 3,203 通过 / 7 跳过¹ / 0 失败 | `npm test` |
 | 测试耗时 | ~71 秒（`maxWorkers: 4`） | `npm test` |
 | 语句覆盖率 | 80.64% | `vitest --coverage` |
 | 分支覆盖率 | 80.45% | `vitest --coverage` |
