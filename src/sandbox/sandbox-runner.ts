@@ -100,15 +100,19 @@ execFile(resolvedCommand, args, execOptions, (error, stdout, stderr) => {
     signal: error?.signal || undefined,
   };
 
-  // Send result back to parent via IPC
+  // Send result back to parent via IPC.
+  //
+  // process.send() is asynchronous: it hands the payload to the channel and
+  // returns. Calling process.exit() straight afterwards can tear the process
+  // down before the message has left, so the parent never sees a result and
+  // has to fall back to "no message received". Wait for the send to complete
+  // (or fail) before exiting.
   if (process.send) {
-    process.send(result);
+    process.send(result, undefined, undefined, () => process.exit(exitCode));
   } else {
     // Fallback: write to stdout as JSON
-    process.stdout.write(JSON.stringify(result));
+    process.stdout.write(JSON.stringify(result), () => process.exit(exitCode));
   }
-
-  process.exit(exitCode);
 });
 
 // ── Handle parent messages ────────────────────────────────────
