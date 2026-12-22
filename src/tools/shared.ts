@@ -23,6 +23,38 @@ import { toolError } from './errors.js';
  * failed. File creation was impossible whenever the sandbox root sat behind a
  * symlink.
  */
+/**
+ * Does `candidate` lie inside `root`?
+ *
+ * Compares path components rather than raw strings and is case-insensitive on
+ * Windows. Two reasons:
+ *
+ *  - Windows paths are case-insensitive, so `C:\Users\Runner` and
+ *    `c:\users\runner` are the same directory but not the same string.
+ *  - Windows may hand back either the 8.3 short name (`RUNNER~1`) or the long
+ *    name (`runneradmin`) for the same directory depending on whether the
+ *    path went through realpath(). Comparing the two forms as strings
+ *    rejects perfectly legitimate paths inside the sandbox, which is exactly
+ *    what broke `resolveSafePathAsync` on CI.
+ */
+function isInsideDir(root: string, candidate: string): boolean {
+  const normalize = (p: string): string => {
+    const trimmed = p.endsWith(sep) ? p.slice(0, -1) : p;
+    return process.platform === 'win32' ? trimmed.toLowerCase() : trimmed;
+  };
+
+  const normalizedRoot = normalize(root);
+  const normalizedCandidate = normalize(candidate);
+
+  if (normalizedCandidate === normalizedRoot) return true;
+
+  const rootWithSep = root.endsWith(sep) ? root : root + sep;
+  const candidateCmp = process.platform === 'win32' ? candidate.toLowerCase() : candidate;
+  const rootSepCmp = process.platform === 'win32' ? rootWithSep.toLowerCase() : rootWithSep;
+
+  return candidateCmp.startsWith(rootSepCmp);
+}
+
 function realpathAllowingMissing(p: string): string {
   const missing: string[] = [];
   let current = p;
@@ -46,13 +78,12 @@ export function resolveSafePath(inputPath: string, cwd?: string): string {
   const sandbox = process.env['CODEX_SANDBOX'];
 
   if (!sandbox) return resolved;
-  // SECURITY: Resolve symlinks in sandbox base directory
-  let absSandbox = resolve(sandbox);
-  try {
-    absSandbox = realpathSync(absSandbox);
-  } catch {
-    // Sandbox doesn't exist yet, use resolved form
-  }
+  // SECURITY: Resolve symlinks in sandbox base directory.
+  // Uses the same ancestor-walking resolver as the target: when the sandbox
+  // does not exist yet, a bare realpathSync() throws and leaves absSandbox in
+  // its logical form (possibly an 8.3 short name on Windows) while the target
+  // gets normalised - the two forms then never compare equal.
+  const absSandbox = realpathAllowingMissing(resolve(sandbox));
 
   if (resolved === absSandbox) return resolved;
 
@@ -61,8 +92,7 @@ export function resolveSafePath(inputPath: string, cwd?: string): string {
   const real = realpathAllowingMissing(resolved);
 
   // Sandbox check: path must be inside sandbox directory
-  const sandboxSep = absSandbox.endsWith(sep) ? absSandbox : absSandbox + sep;
-  const isInsideSandbox = real.startsWith(sandboxSep) || real === absSandbox;
+  const isInsideSandbox = isInsideDir(absSandbox, real);
 
   // Drive whitelist: allows specific drives BUT still requires sandbox check
   const allowDrives = (process.env['CODEYANG_ALLOW_DRIVES'] || '')
@@ -137,13 +167,12 @@ export async function resolveSafePathAsync(inputPath: string, cwd?: string): Pro
 
   if (!sandbox) return resolved;
 
-  // SECURITY: Resolve symlinks in sandbox base directory
-  let absSandbox = resolve(sandbox);
-  try {
-    absSandbox = await realpath(absSandbox);
-  } catch {
-    // Sandbox doesn't exist yet, use resolved form
-  }
+  // SECURITY: Resolve symlinks in sandbox base directory.
+  // Must use the same ancestor-walking resolver as the target so both sides
+  // come back in the same form: `realpath()` throws for a sandbox that does
+  // not exist yet, which left absSandbox as an 8.3 short name on Windows while
+  // the target was normalised to its long name.
+  const absSandbox = await realpathAllowingMissingAsync(resolve(sandbox));
 
   if (resolved === absSandbox) return resolved;
 
@@ -151,8 +180,7 @@ export async function resolveSafePathAsync(inputPath: string, cwd?: string): Pro
   const real = await realpathAllowingMissingAsync(resolved);
 
   // Sandbox check: path must be inside sandbox directory
-  const sandboxSep = absSandbox.endsWith(sep) ? absSandbox : absSandbox + sep;
-  const isInsideSandbox = real.startsWith(sandboxSep) || real === absSandbox;
+  const isInsideSandbox = isInsideDir(absSandbox, real);
 
   // Drive whitelist: allows specific drives BUT still requires sandbox check
   const allowDrives = (process.env['CODEYANG_ALLOW_DRIVES'] || '')

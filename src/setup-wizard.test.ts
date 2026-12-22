@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { join } from 'node:path';
 import {
   providers,
   validateApiKey,
@@ -42,9 +43,12 @@ describe('setup-wizard / providers', () => {
 
   it('resolves to ~/.codeyang/config.json', () => {
     expect(configDir).toContain('.codeyang');
-    expect(configFile).toBe(
-      `${configDir}\\config.json`.replace('\\\\', '\\').replace(/\//g, process.platform === 'win32' ? '\\' : '/'),
-    );
+    // Build the expectation with path.join, the way setup-wizard does. The
+    // previous version interpolated a literal '\' and then tried to strip it
+    // with replace('\\\\', '\\'), but '\\\\' in a JS string is two backslashes
+    // so it never matched - on POSIX the expectation came out as
+    // '/home/runner/.codeyang\config.json'.
+    expect(configFile).toBe(join(configDir, 'config.json'));
   });
 });
 

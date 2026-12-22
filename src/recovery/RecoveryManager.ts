@@ -224,9 +224,42 @@ export class RecoveryManager {
   async deleteCheckpoint(checkpointId: string): Promise<void> {
     const filePath = join(this.checkpointDir, `${checkpointId}.json`);
 
-    if (existsSync(filePath)) {
-      await unlink(filePath);
-      logger.info(`[Recovery] Deleted checkpoint: ${checkpointId}`);
+    // No existsSync() guard: the check and the unlink are not atomic, so two
+    // concurrent callers can both see the file and then race for it, and the
+    // loser fails the whole operation. This is what broke concurrent
+    // createCheckpoint() calls in CI: each one triggers cleanupOldCheckpoints(),
+    // which lists the same set of files and tries to delete the same victims.
+    //
+    // The loser sees different errno per platform:
+    //   POSIX  - ENOENT, the file is simply gone.
+    //   Windows- EPERM/EBUSY, the file is pending deletion and the handle is
+    //            still held by the winning caller. It disappears once that
+    //            handle closes, so retry briefly rather than failing.
+    // A genuine permission problem still surfaces: the file is still there
+    // after the retries, so the error is rethrown.
+    const maxAttempts = 5;
+
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await unlink(filePath);
+        logger.info(`[Recovery] Deleted checkpoint: ${checkpointId}`);
+        return;
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+
+        if (code === 'ENOENT') return; // already deleted - nothing to do
+
+        if ((code === 'EPERM' || code === 'EBUSY') && attempt < maxAttempts) {
+          await new Promise((resolve) => setTimeout(resolve, attempt * 10));
+          continue;
+        }
+
+        if ((code === 'EPERM' || code === 'EBUSY') && !existsSync(filePath)) {
+          return; // deleted by a racing caller while we waited
+        }
+
+        throw error;
+      }
     }
   }
 

@@ -102,6 +102,36 @@ describe('shared - resolveSafePath', () => {
 
       expect(result).toBe(path.join(testDir, 'non-existent.txt'));
     });
+
+    // Regression: the sandbox base was canonicalised with a bare realpath(),
+    // which throws when the sandbox does not exist yet, leaving absSandbox in
+    // its logical form while the target was normalised through its deepest
+    // existing ancestor. The two forms then never shared a prefix and every
+    // path inside the sandbox was rejected. On Windows this surfaced as an 8.3
+    // short name (RUNNER~1) versus its long name (runneradmin); a symlinked
+    // parent reproduces the same divergence on any platform.
+    it('should accept a path inside a non-existent sandbox reached through a symlinked parent', async () => {
+      const outsideDir = path.join(tmpdir(), `codeyang-shared-outside-${randomUUID()}`);
+      const linkDir = path.join(testDir, 'link-to-outside');
+      await fs.mkdir(outsideDir, { recursive: true });
+
+      try {
+        try {
+          await fs.symlink(outsideDir, linkDir, 'junction');
+        } catch {
+          return; // symlinks unavailable (e.g. unprivileged Windows) - skip
+        }
+
+        const sandboxViaLink = path.join(linkDir, 'not-created-yet');
+        process.env['CODEX_SANDBOX'] = sandboxViaLink;
+
+        const result = resolveSafePath('test.txt', sandboxViaLink);
+
+        expect(result).toBe(path.join(sandboxViaLink, 'test.txt'));
+      } finally {
+        await fs.rm(outsideDir, { recursive: true, force: true });
+      }
+    });
   });
 
   describe('with drive whitelist (Windows)', () => {
@@ -247,6 +277,31 @@ describe('shared - resolveSafePathAsync', () => {
       const result = await resolveSafePathAsync('test.txt', nonExistentSandbox);
 
       expect(result).toBe(path.join(nonExistentSandbox, 'test.txt'));
+    });
+
+    // Regression: same divergence as the synchronous variant above - see the
+    // comment there. This is the one that actually failed on Windows CI.
+    it('should accept a path inside a non-existent sandbox reached through a symlinked parent', async () => {
+      const outsideDir = path.join(tmpdir(), `codeyang-shared-async-outside-${randomUUID()}`);
+      const linkDir = path.join(testDir, 'link-to-outside');
+      await fs.mkdir(outsideDir, { recursive: true });
+
+      try {
+        try {
+          await fs.symlink(outsideDir, linkDir, 'junction');
+        } catch {
+          return; // symlinks unavailable (e.g. unprivileged Windows) - skip
+        }
+
+        const sandboxViaLink = path.join(linkDir, 'not-created-yet');
+        process.env['CODEX_SANDBOX'] = sandboxViaLink;
+
+        const result = await resolveSafePathAsync('test.txt', sandboxViaLink);
+
+        expect(result).toBe(path.join(sandboxViaLink, 'test.txt'));
+      } finally {
+        await fs.rm(outsideDir, { recursive: true, force: true });
+      }
     });
 
     // Regression: the async variant did `try { realpath } catch { use resolved }`

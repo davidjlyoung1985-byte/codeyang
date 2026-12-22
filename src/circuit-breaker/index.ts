@@ -182,7 +182,7 @@ export class CircuitBreaker {
       timeoutMs?: number;
     },
   ): Promise<CircuitBreakerResult<T>> {
-    const t0 = Date.now();
+    const t0 = performance.now();
 
     // ── 状态检查 ──
     if (this.state === 'OPEN') {
@@ -220,7 +220,7 @@ export class CircuitBreaker {
         result = await fn();
       }
 
-      const durationMs = Date.now() - t0;
+      const durationMs = this.elapsedMs(t0);
       this.onSuccess(durationMs);
 
       // 慢调用检测
@@ -237,7 +237,7 @@ export class CircuitBreaker {
 
       return { success: true, data: result, fallback: false, durationMs };
     } catch (err) {
-      const durationMs = Date.now() - t0;
+      const durationMs = this.elapsedMs(t0);
       const errorMsg = err instanceof Error ? err.message : String(err);
       this.onFailure(durationMs, errorMsg);
 
@@ -251,9 +251,25 @@ export class CircuitBreaker {
   }
 
   /**
-   * 检查熔断器状态，不执行操作。
-   * 返回 true 表示"允许调用"（CLOSED 或 HALF_OPEN）。
+   * Elapsed milliseconds since `t0`, rounded up to a whole millisecond.
+   *
+   * Two defects made the old `Date.now() - t0` report 9ms for an operation
+   * that really took 10ms:
+   *
+   *  - `Date.now()` has 1ms resolution and is wall-clock, so NTP adjustments
+   *    could even move it backwards; `performance.now()` is monotonic and
+   *    sub-millisecond.
+   *  - Timers are allowed to fire marginally early, so a `setTimeout(10)` can
+   *    elapse 9.6ms. Truncating that to 9 makes a slow-call threshold of 10ms
+   *    behave differently depending on scheduling luck.
+   *
+   * Rounding up keeps the "at least this long" property that callers and
+   * thresholds actually rely on.
    */
+  private elapsedMs(t0: number): number {
+    return Math.ceil(performance.now() - t0);
+  }
+
   canCall(): boolean {
     if (this.state === 'OPEN') {
       // 检查重置超时

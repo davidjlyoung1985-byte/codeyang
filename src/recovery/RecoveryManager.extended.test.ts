@@ -348,6 +348,28 @@ describe('RecoveryManager - Extended Tests', () => {
       expect(ids).toHaveLength(5);
       expect(new Set(ids).size).toBe(5); // All unique
     });
+
+    // Regression: deleteCheckpoint() guarded unlink() with existsSync(), which
+    // is not atomic - two concurrent callers both saw the file, then raced and
+    // the loser threw ENOENT. Deleting the same checkpoint twice concurrently
+    // reproduces that deterministically and must be a no-op, not an error.
+    it('should tolerate the same checkpoint being deleted concurrently', async () => {
+      const id = await recoveryManager.createCheckpoint({
+        sessionId: 'concurrent-delete',
+        turnIndex: 0,
+        messages: [],
+        toolExecutionState: { completedTools: [], pendingTools: [], failedTools: [] },
+        fileSystemSnapshot: { modifiedFiles: [], createdFiles: [], deletedFiles: [] },
+        context: { cwd: process.cwd(), model: 'test', config: {} },
+        recoveryMetadata: { canResume: true },
+      });
+
+      await expect(
+        Promise.all(Array.from({ length: 5 }, () => recoveryManager.deleteCheckpoint(id))),
+      ).resolves.toBeDefined();
+
+      expect(await recoveryManager.loadCheckpoint(id)).toBeNull();
+    });
   });
 
   describe('Context Preservation', () => {
