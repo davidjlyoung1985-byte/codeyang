@@ -186,7 +186,7 @@ async function fetchCSRFToken() {
 }
 
 /**
- * 调用 CodeYang API
+ * 调用 CodeYang API (SSE 流式响应)
  */
 async function callCodeYangAPI(message, context = '') {
   if (!CONFIG.apiKey) {
@@ -198,6 +198,9 @@ async function callCodeYangAPI(message, context = '') {
     await fetchCSRFToken();
   }
 
+  // 如果有上下文，合并到消息中
+  const fullMessage = context ? `${message}\n\n文档上下文：\n${context}` : message;
+
   const response = await fetch(`${CONFIG.apiBaseUrl}/api/chat`, {
     method: 'POST',
     headers: {
@@ -206,8 +209,7 @@ async function callCodeYangAPI(message, context = '') {
       'X-CSRF-Token': CONFIG.csrfToken,
     },
     body: JSON.stringify({
-      message: message,
-      context: context,
+      message: fullMessage,
     }),
   });
 
@@ -216,8 +218,36 @@ async function callCodeYangAPI(message, context = '') {
     throw new Error(`API 请求失败 (${response.status}): ${errorText}`);
   }
 
-  const data = await response.json();
-  return data.response || data.message || '无响应';
+  // 处理 SSE 流式响应
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let fullResponse = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    const chunk = decoder.decode(value);
+    const lines = chunk.split('\n');
+
+    for (const line of lines) {
+      if (line.startsWith('data: ')) {
+        try {
+          const data = JSON.parse(line.slice(6));
+
+          if (data.type === 'delta') {
+            fullResponse += data.text;
+          } else if (data.type === 'error') {
+            throw new Error(data.text);
+          }
+        } catch (e) {
+          // 忽略解析错误
+        }
+      }
+    }
+  }
+
+  return fullResponse || '无响应';
 }
 
 /**
