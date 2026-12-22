@@ -6,8 +6,9 @@
 // 配置
 const CONFIG = {
   apiBaseUrl: 'http://localhost:3000', // CodeYang API 地址
-  apiKey: '', // 用户 API Key
+  apiKey: '', // 用户 API Key（实际上是 Web API Key）
   model: 'deepseek-chat', // 默认模型
+  csrfToken: '', // CSRF Token
 };
 
 // 初始化
@@ -162,11 +163,39 @@ async function quickAction(action) {
 }
 
 /**
+ * 获取 CSRF Token
+ */
+async function fetchCSRFToken() {
+  if (!CONFIG.apiKey) return;
+
+  try {
+    const response = await fetch(`${CONFIG.apiBaseUrl}/api/csrf-token`, {
+      headers: {
+        'Authorization': `Bearer ${CONFIG.apiKey}`,
+      },
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      CONFIG.csrfToken = data.token;
+      console.log('✅ CSRF Token 已获取');
+    }
+  } catch (error) {
+    console.error('获取 CSRF Token 失败:', error);
+  }
+}
+
+/**
  * 调用 CodeYang API
  */
 async function callCodeYangAPI(message, context = '') {
   if (!CONFIG.apiKey) {
-    throw new Error('请先配置 API Key');
+    throw new Error('请先配置 Web API Key');
+  }
+
+  // 确保有 CSRF Token
+  if (!CONFIG.csrfToken) {
+    await fetchCSRFToken();
   }
 
   const response = await fetch(`${CONFIG.apiBaseUrl}/api/chat`, {
@@ -174,32 +203,21 @@ async function callCodeYangAPI(message, context = '') {
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${CONFIG.apiKey}`,
+      'X-CSRF-Token': CONFIG.csrfToken,
     },
     body: JSON.stringify({
-      model: CONFIG.model,
-      messages: [
-        {
-          role: 'system',
-          content: '你是 CodeYang AI 助手，帮助用户在 WPS Office 中完成各种任务。',
-        },
-        ...(context ? [{
-          role: 'system',
-          content: `当前文档上下文：\n${context}`,
-        }] : []),
-        {
-          role: 'user',
-          content: message,
-        },
-      ],
+      message: message,
+      context: context,
     }),
   });
 
   if (!response.ok) {
-    throw new Error(`API 请求失败: ${response.statusText}`);
+    const errorText = await response.text();
+    throw new Error(`API 请求失败 (${response.status}): ${errorText}`);
   }
 
   const data = await response.json();
-  return data.choices[0].message.content;
+  return data.response || data.message || '无响应';
 }
 
 /**
