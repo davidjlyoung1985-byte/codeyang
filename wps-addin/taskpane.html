@@ -56,6 +56,61 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
 
+        .config-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .config-section h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .config-section.hidden {
+            display: none;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .form-group small a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
         .message {
             margin-bottom: 15px;
             padding: 10px 15px;
@@ -185,6 +240,27 @@
     </div>
 
     <div class="container">
+        <!-- 配置区域 -->
+        <div class="config-section" id="configSection">
+            <h3>⚙️ 配置</h3>
+            <div class="form-group">
+                <label for="apiKeyInput">API Key *</label>
+                <input type="password" id="apiKeyInput" placeholder="输入你的 API Key" />
+                <small>从 <a href="https://platform.deepseek.com" target="_blank">DeepSeek Platform</a> 获取</small>
+            </div>
+            <div class="form-group">
+                <label for="modelSelect">模型</label>
+                <select id="modelSelect">
+                    <option value="deepseek-chat">DeepSeek Chat（推荐）</option>
+                    <option value="deepseek-coder">DeepSeek Coder（代码专用）</option>
+                    <option value="gpt-4">GPT-4</option>
+                    <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                </select>
+            </div>
+            <button onclick="saveConfig()" style="width: 100%;">保存配置</button>
+            <button onclick="toggleConfig()" style="width: 100%; margin-top: 10px; background: #ccc;">隐藏配置</button>
+        </div>
+
         <div class="chat-box" id="chatBox">
             <div class="message system">
                 👋 你好！我是 CodeYang AI 助手。我可以帮你：
@@ -210,6 +286,7 @@
                 <button class="quick-btn" onclick="quickAction('总结内容')">📄 总结内容</button>
                 <button class="quick-btn" onclick="quickAction('翻译')">🌐 翻译</button>
                 <button class="quick-btn" onclick="quickAction('解释')">💡 解释</button>
+                <button class="quick-btn" onclick="toggleConfig()">⚙️ 配置</button>
             </div>
         </div>
     </div>

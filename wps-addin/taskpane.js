@@ -329,6 +329,43 @@ function showError(message) {
 }
 
 /**
+ * 切换配置显示
+ */
+function toggleConfig() {
+  const configSection = document.getElementById('configSection');
+  configSection.classList.toggle('hidden');
+
+  // 加载当前配置
+  if (!configSection.classList.contains('hidden')) {
+    document.getElementById('apiKeyInput').value = CONFIG.apiKey;
+    document.getElementById('modelSelect').value = CONFIG.model;
+  }
+}
+
+/**
+ * 保存配置
+ */
+function saveConfig() {
+  const apiKey = document.getElementById('apiKeyInput').value.trim();
+  const model = document.getElementById('modelSelect').value;
+
+  if (!apiKey) {
+    alert('请输入 API Key');
+    return;
+  }
+
+  CONFIG.apiKey = apiKey;
+  CONFIG.model = model;
+
+  // 保存到 localStorage
+  localStorage.setItem('codeyangApiKey', apiKey);
+  localStorage.setItem('codeyangModel', model);
+
+  addMessage('system', '✅ 配置已保存');
+  toggleConfig();
+}
+
+/**
  * 隐藏错误
  */
 function hideError() {
