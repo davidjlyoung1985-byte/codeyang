@@ -4,7 +4,7 @@
   "description": "CodeYang AI Assistant for WPS Office",
   "main": "taskpane.js",
   "scripts": {
-    "start": "npx http-server . -p 3000 --cors -c-1",
+    "start": "npx http-server . -p 3002 --cors -c-1",
     "package": "node package.js",
     "validate": "office-addin-manifest validate manifest.xml"
   },

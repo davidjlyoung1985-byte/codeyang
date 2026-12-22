@@ -157,8 +157,11 @@
       </bt:Images>
 
       <bt:Urls>
-        <bt:Url id="TaskpaneUrl" DefaultValue="https://localhost:3000/wps-addin/taskpane.html" />
-        <bt:Url id="FunctionFile" DefaultValue="https://localhost:3000/wps-addin/functions.html" />
+        <!-- 静态页面由 http-server 在 3002 上提供；3000 留给 codeyang 的 API 服务
+             （web-server 的 POST /api/chat）。两者共用 3000 时 POST 会落到
+             http-server 上，它只接受 GET/HEAD，于是返回 405。 -->
+        <bt:Url id="TaskpaneUrl" DefaultValue="http://localhost:3002/taskpane.html" />
+        <bt:Url id="FunctionFile" DefaultValue="http://localhost:3002/functions.html" />
       </bt:Urls>
 
       <bt:ShortStrings>
