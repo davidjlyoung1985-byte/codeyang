@@ -1,0 +1,24 @@
+{
+  "name": "codeyang-wps-addin",
+  "version": "1.0.0",
+  "description": "CodeYang AI Assistant for WPS Office",
+  "main": "taskpane.js",
+  "scripts": {
+    "start": "npx http-server . -p 3000 --cors -c-1",
+    "package": "node package.js",
+    "validate": "office-addin-manifest validate manifest.xml"
+  },
+  "keywords": [
+    "wps",
+    "office",
+    "addin",
+    "ai",
+    "codeyang"
+  ],
+  "author": "CodeYang",
+  "license": "MIT",
+  "devDependencies": {
+    "archiver": "^5.3.1",
+    "http-server": "^14.1.1"
+  }
+}

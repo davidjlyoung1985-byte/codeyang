@@ -1,26 +1,176 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<WpsAddin>
-  <Id>CodeYangAI</Id>
-  <Version>1.0.0</Version>
-  <DisplayName>CodeYang AI</DisplayName>
-  <Description>AI 编程助手</Description>
-  <Type>TaskPane</Type>
-  
-  <Icons>
-    <Icon>file:///C:\Users\Ehua\codeyang\wps-addin\icon.png</Icon>
-  </Icons>
-  
-  <Pages>
-    <Page Name="main">
-      <Title>CodeYang AI</Title>
-      <Url>file:///C:\Users\Ehua\codeyang\wps-addin\panel.html</Url>
-  <RuntimeType>local</RuntimeType>
-    </Page>
-  </Pages>
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:type="TaskPaneApp">
 
+  <!-- 基本信息 -->
+  <Id>codeyang-wps-addin-v1.0</Id>
+  <Version>1.0.0</Version>
+  <ProviderName>CodeYang</ProviderName>
+  <DefaultLocale>zh-CN</DefaultLocale>
+  <DisplayName DefaultValue="CodeYang AI 助手" />
+  <Description DefaultValue="在 WPS 中使用 CodeYang AI 编码助手，支持代码生成、文档写作、智能分析" />
+  <IconUrl DefaultValue="https://codeyang.example.com/icon-32.png" />
+  <HighResolutionIconUrl DefaultValue="https://codeyang.example.com/icon-64.png" />
+  <SupportUrl DefaultValue="https://github.com/davidjlyoung1985-byte/codeyang" />
+
+  <!-- 支持的 Office 应用 -->
   <Hosts>
-    <Host Name="wps" />
-    <Host Name="et" />
-    <Host Name="wpp" />
+    <!-- WPS 文字 -->
+    <Host Name="Document" />
+    <!-- WPS 表格 -->
+    <Host Name="Workbook" />
+    <!-- WPS 演示 -->
+    <Host Name="Presentation" />
   </Hosts>
-</WpsAddin>
+
+  <!-- 权限 -->
+  <Permissions>ReadWriteDocument</Permissions>
+
+  <!-- 默认设置 -->
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://localhost:3000/wps-addin/taskpane.html" />
+    <RequestedWidth>350</RequestedWidth>
+    <RequestedHeight>600</RequestedHeight>
+  </DefaultSettings>
+
+  <!-- 功能区按钮 -->
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <!-- WPS 文字 -->
+      <Host xsi:type="Document">
+        <DesktopFormFactor>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="CodeYangGroup">
+                <Label resid="CodeYangGroupLabel" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon16" />
+                  <bt:Image size="32" resid="Icon32" />
+                  <bt:Image size="80" resid="Icon80" />
+                </Icon>
+
+                <!-- 打开任务窗格按钮 -->
+                <Control xsi:type="Button" id="OpenPaneButton">
+                  <Label resid="OpenPaneButtonLabel" />
+                  <Supertip>
+                    <Title resid="OpenPaneButtonLabel" />
+                    <Description resid="OpenPaneButtonTooltip" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon16" />
+                    <bt:Image size="32" resid="Icon32" />
+                    <bt:Image size="80" resid="Icon80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>CodeYangPane</TaskpaneId>
+                    <SourceLocation resid="TaskpaneUrl" />
+                  </Action>
+                </Control>
+
+                <!-- AI 生成按钮 -->
+                <Control xsi:type="Button" id="GenerateButton">
+                  <Label resid="GenerateButtonLabel" />
+                  <Supertip>
+                    <Title resid="GenerateButtonLabel" />
+                    <Description resid="GenerateButtonTooltip" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon16" />
+                    <bt:Image size="32" resid="Icon32" />
+                    <bt:Image size="80" resid="Icon80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>generateContent</FunctionName>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+
+          <!-- 右键菜单 -->
+          <ExtensionPoint xsi:type="ContextMenu">
+            <OfficeMenu id="ContextMenuText">
+              <Control xsi:type="Button" id="ContextGenerateButton">
+                <Label resid="GenerateButtonLabel" />
+                <Supertip>
+                  <Title resid="GenerateButtonLabel" />
+                  <Description resid="GenerateButtonTooltip" />
+                </Supertip>
+                <Icon>
+                  <bt:Image size="16" resid="Icon16" />
+                  <bt:Image size="32" resid="Icon32" />
+                  <bt:Image size="80" resid="Icon80" />
+                </Icon>
+                <Action xsi:type="ExecuteFunction">
+                  <FunctionName>generateFromSelection</FunctionName>
+                </Action>
+              </Control>
+            </OfficeMenu>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+
+      <!-- WPS 表格 -->
+      <Host xsi:type="Workbook">
+        <DesktopFormFactor>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="CodeYangGroup">
+                <Label resid="CodeYangGroupLabel" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon16" />
+                  <bt:Image size="32" resid="Icon32" />
+                  <bt:Image size="80" resid="Icon80" />
+                </Icon>
+
+                <Control xsi:type="Button" id="OpenPaneButton">
+                  <Label resid="OpenPaneButtonLabel" />
+                  <Supertip>
+                    <Title resid="OpenPaneButtonLabel" />
+                    <Description resid="OpenPaneButtonTooltip" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon16" />
+                    <bt:Image size="32" resid="Icon32" />
+                    <bt:Image size="80" resid="Icon80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>CodeYangPane</TaskpaneId>
+                    <SourceLocation resid="TaskpaneUrl" />
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+
+    <!-- 资源 -->
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon16" DefaultValue="https://localhost:3000/assets/icon-16.png" />
+        <bt:Image id="Icon32" DefaultValue="https://localhost:3000/assets/icon-32.png" />
+        <bt:Image id="Icon80" DefaultValue="https://localhost:3000/assets/icon-80.png" />
+      </bt:Images>
+
+      <bt:Urls>
+        <bt:Url id="TaskpaneUrl" DefaultValue="https://localhost:3000/wps-addin/taskpane.html" />
+        <bt:Url id="FunctionFile" DefaultValue="https://localhost:3000/wps-addin/functions.html" />
+      </bt:Urls>
+
+      <bt:ShortStrings>
+        <bt:String id="CodeYangGroupLabel" DefaultValue="CodeYang AI" />
+        <bt:String id="OpenPaneButtonLabel" DefaultValue="打开助手" />
+        <bt:String id="GenerateButtonLabel" DefaultValue="AI 生成" />
+      </bt:ShortStrings>
+
+      <bt:LongStrings>
+        <bt:String id="OpenPaneButtonTooltip" DefaultValue="打开 CodeYang AI 助手面板" />
+        <bt:String id="GenerateButtonTooltip" DefaultValue="使用 AI 生成内容" />
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

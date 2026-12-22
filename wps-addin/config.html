@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeYang 配置</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .config-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .success.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="config-panel">
+        <h2>⚙️ CodeYang 配置</h2>
+
+        <div class="success" id="successMsg">✅ 配置已保存</div>
+
+        <div class="form-group">
+            <label for="apiKey">API Key *</label>
+            <input type="password" id="apiKey" placeholder="输入你的 API Key" />
+            <div class="help-text">
+                获取 API Key：<a href="https://platform.deepseek.com" target="_blank">DeepSeek Platform</a>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="apiUrl">API 地址</label>
+            <input type="text" id="apiUrl" value="http://localhost:3000" />
+            <div class="help-text">
+                本地运行：http://localhost:3000<br>
+                服务器部署：https://your-server.com
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="model">模型选择</label>
+            <select id="model">
+                <option value="deepseek-chat">DeepSeek Chat（推荐）</option>
+                <option value="deepseek-coder">DeepSeek Coder（代码专用）</option>
+                <option value="gpt-4">GPT-4</option>
+                <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                <option value="claude-3-sonnet">Claude 3 Sonnet</option>
+            </select>
+        </div>
+
+        <button onclick="saveConfig()">保存配置</button>
+    </div>
+
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    <script src="config.js"></script>
+</body>
+</html>
