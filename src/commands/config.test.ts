@@ -3,7 +3,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { cmdModel, cmdConfig, cmdReload, cmdMcp } from './config.js';
+import { cmdModel, cmdConfig, cmdReload, cmdMcp, cmdMcpAdd, cmdMcpRemove } from './config.js';
 import type { CommandContext } from './types.js';
 import * as agentConfig from '../agent/config.js';
 
@@ -187,6 +187,85 @@ describe('Configuration Commands', () => {
       expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('simple'));
       expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('mcp-server'));
       expect(result.handled).toBe(true);
+    });
+  });
+
+  describe('cmdMcpAdd / cmdMcpRemove', () => {
+    it('adds the claude-mem preset and saves it', async () => {
+      vi.spyOn(agentConfig, 'getMcpServers').mockReturnValue({});
+      const save = vi.spyOn(agentConfig, 'saveMcpServers').mockResolvedValue();
+
+      const result = await cmdMcpAdd('claude-mem', mockCtx);
+
+      expect(save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          'claude-mem': expect.objectContaining({ transport: 'stdio' }),
+        }),
+      );
+      expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('Added MCP server claude-mem'));
+      expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('Apache-2.0'));
+      expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('Bun'));
+      expect(result.handled).toBe(true);
+    });
+
+    it('adds a named alternative when one is given', async () => {
+      vi.spyOn(agentConfig, 'getMcpServers').mockReturnValue({});
+      const save = vi.spyOn(agentConfig, 'saveMcpServers').mockResolvedValue();
+
+      await cmdMcpAdd('claude-mem bunx', mockCtx);
+
+      expect(save).toHaveBeenCalledWith(
+        expect.objectContaining({ 'claude-mem': expect.objectContaining({ command: 'bunx' }) }),
+      );
+    });
+
+    it('lists the presets when no name is given', async () => {
+      await cmdMcpAdd('', mockCtx);
+      expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('Usage: /mcp add <preset>'));
+      expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('claude-mem'));
+    });
+
+    it('refuses an unknown preset without saving anything', async () => {
+      const save = vi.spyOn(agentConfig, 'saveMcpServers').mockResolvedValue();
+      await cmdMcpAdd('nope', mockCtx);
+      expect(save).not.toHaveBeenCalled();
+      expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('Unknown preset: nope'));
+    });
+
+    it('refuses an unknown alternative without saving anything', async () => {
+      const save = vi.spyOn(agentConfig, 'saveMcpServers').mockResolvedValue();
+      await cmdMcpAdd('claude-mem nope', mockCtx);
+      expect(save).not.toHaveBeenCalled();
+      expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('Unknown alternative'));
+    });
+
+    it('refuses to overwrite a server that is already configured', async () => {
+      vi.spyOn(agentConfig, 'getMcpServers').mockReturnValue({ 'claude-mem': { command: 'x' } } as any);
+      const save = vi.spyOn(agentConfig, 'saveMcpServers').mockResolvedValue();
+      await cmdMcpAdd('claude-mem', mockCtx);
+      expect(save).not.toHaveBeenCalled();
+      expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('already configured'));
+    });
+
+    it('removes a configured server', async () => {
+      vi.spyOn(agentConfig, 'getMcpServers').mockReturnValue({
+        'claude-mem': { command: 'npx' },
+        other: { command: 'y' },
+      } as any);
+      const save = vi.spyOn(agentConfig, 'saveMcpServers').mockResolvedValue();
+
+      await cmdMcpRemove('claude-mem', mockCtx);
+
+      expect(save).toHaveBeenCalledWith({ other: { command: 'y' } });
+      expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('Removed MCP server claude-mem'));
+    });
+
+    it('says so when the server to remove is not configured', async () => {
+      vi.spyOn(agentConfig, 'getMcpServers').mockReturnValue({});
+      const save = vi.spyOn(agentConfig, 'saveMcpServers').mockResolvedValue();
+      await cmdMcpRemove('nope', mockCtx);
+      expect(save).not.toHaveBeenCalled();
+      expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('No MCP server named nope'));
     });
   });
 });

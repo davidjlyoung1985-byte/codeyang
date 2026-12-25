@@ -8,7 +8,7 @@ import { saveSession } from '../utils/sessionStore.js';
 import { cmdClear, cmdRewind, cmdTag, cmdCtxViz, cmdPlan } from './session.js';
 import { cmdSessions, cmdTools, cmdStats, cmdTasks, cmdStatus } from './info.js';
 import { cmdDiff, cmdCommit, cmdBranch, cmdGenCommit } from './git.js';
-import { cmdModel, cmdConfig, cmdReload, cmdMcp } from './config.js';
+import { cmdModel, cmdConfig, cmdReload, cmdMcp, cmdMcpAdd, cmdMcpRemove } from './config.js';
 import { cmdUndo, cmdRedo, cmdHistory } from './edit.js';
 import { cmdPonytail } from './ponytail.js';
 import { cmdReview, cmdFix } from './quality.js';
@@ -60,6 +60,10 @@ export async function dispatch(line: string, ctx: CommandContext): Promise<Dispa
   if (lower === '/config') return cmdConfig(ctx);
   if (lower === '/reload') return await cmdReload(ctx);
   if (lower === '/mcp') return cmdMcp(ctx);
+  if (lower === '/mcp preset' || lower.startsWith('/mcp preset '))
+    return await cmdMcpAdd(line.slice('/mcp preset'.length), ctx);
+  if (lower.startsWith('/mcp add ')) return await cmdMcpAdd(line.slice('/mcp add'.length), ctx);
+  if (lower.startsWith('/mcp remove ')) return await cmdMcpRemove(line.slice('/mcp remove'.length), ctx);
 
   // Edit history
   if (lower === '/undo') return await cmdUndo(ctx);

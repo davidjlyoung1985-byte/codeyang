@@ -158,6 +158,9 @@ Interactive Commands:
   /model           Show current model
   /model <name>    Switch model
   /mcp             Show MCP server status
+  /mcp add <preset> [alt]  Register a known MCP server (e.g. claude-mem)
+  /mcp preset      List the known MCP server presets
+  /mcp remove <name>       Remove a configured MCP server
   /config          Show current configuration
   /undo            Undo the last file edit
   /redo            Redo the last undone file edit
