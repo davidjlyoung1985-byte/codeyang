@@ -7,6 +7,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-26
+
+### Added
+
+#### VS Code extension 1.0.1
+
+- **Sub-agent support** (`vscode-extension/extension.js`) - the webview can now dispatch
+  sub-agents the same way the CLI's `Task` tool does. `Question` and `Task` are blocked
+  inside a sub-agent so it cannot recurse, each subtask runs with its own turn cap and
+  timeout, and multiple subtasks run in parallel.
+- **Extension webview rewrite** (`vscode-extension/chat.html`) - expanded from ~13 KB to
+  ~20 KB with the toggle handling and rendering fixes described in the new
+  `TOGGLE_TROUBLESHOOTING.md`.
+- **Docs** - added `FEATURES.md` (feature tour), `CACHE_ISSUE.md` (webview caching
+  workaround) and `test-toggle.html` (standalone harness for the toggle bug).
+- The repository extension had drifted behind the build that was installed locally; it is
+  now in sync (0.3.1 → 1.0.0 in the sync commit, bumped to 1.0.1 here). `tools.cjs` remains
+  a generated artifact — run `npm run build` before packaging a VSIX.
+
+#### WPS Office add-in (`wps-addin/`)
+
+- **New WPS add-in integration** - taskpane with inline configuration UI, talking to the
+  CodeYang web-server.
+- **SSE streaming** - `/api/chat` responses are now read as a server-sent event stream
+  instead of a single JSON body, so long answers arrive incrementally.
+- **API paths corrected** - aligned with the CodeYang web-server routes.
+- **Packaging** - the add-in ships as a `.tdm` (not `.dtm`), with the XML manifest written
+  in the format WPS expects, plus installation guides and startup scripts.
+
+#### Domain core & MCP
+
+- **dsh-superagent domain core ported**, and a **`claude-mem` MCP preset** added.
+- **Skills** - `find-skills` adapted for codeyang; added `self-improving` 1.2.16, with its
+  memory routing wired into `AGENTS.md`.
+
+#### Docs
+
+- **`AGENTS.md`** - verification scope for AI agents working in this repository.
+
+### Fixed
+
+- **`LRUCache` import casing** in its test (`src/utils/`), which broke on case-sensitive
+  filesystems.
+- **`vscode-extension` `compile` script** was missing, so the CI job for the extension had
+  nothing to run.
+
 ## [2.0.2] - 2026-12-22
 
 ### Fixed
@@ -382,5 +428,6 @@ All 6 quick-win improvement projects completed (100%):
 
 ---
 
+[2.1.0]: https://github.com/davidjlyoung1985-byte/codeyang/compare/v2.0.2...v2.1.0
 [1.1.0]: https://github.com/davidjlyoung1985-byte/codeyang/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/davidjlyoung1985-byte/codeyang/releases/tag/v1.0.0
