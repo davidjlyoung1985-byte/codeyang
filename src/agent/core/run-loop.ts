@@ -38,6 +38,7 @@ import {
 } from './tool-execution.js';
 import { runAutoVerify, runReflexion, runSelfCritique } from './verification.js';
 import { prepareContext } from './context.js';
+import { userInputText, type UserInput } from '../AgentUtils.js';
 import { logger } from '../../utils/logger.js';
 import { withRetry } from '../../utils/retry.js';
 import { runConsolidation } from '../../experimental/continual-learning/MemoryManager.js';
@@ -45,13 +46,18 @@ import { CodeYangError, ErrorCode } from '../../errors/index.js';
 
 /**
  * Main agent run loop handling LLM streaming, tool execution, and feedback cycles.
+ *
+ * `userMsg` is either plain text or content blocks (text + images); everything
+ * that treats the request as text reads it through `userInputText()`.
  */
-export async function runLoop(state: AgentState, userMsg: string, qtContext?: QtContext | string): Promise<void> {
+export async function runLoop(state: AgentState, userMsg: UserInput, qtContext?: QtContext | string): Promise<void> {
+  const text = userInputText(userMsg);
+
   // Gateway (L1) - Check access before proceeding
   const gatewayRequest = state.gateway.createRequest({
     source: 'cli',
     operation: 'agent.run',
-    payload: { prompt: userMsg.slice(0, 200) },
+    payload: { prompt: text.slice(0, 200) },
     auth: { apiKey: config.apiKey },
   });
   const gatewayResponse = await state.gateway.handle(gatewayRequest);
@@ -66,7 +72,7 @@ export async function runLoop(state: AgentState, userMsg: string, qtContext?: Qt
   const messages = await prepareContext(state, userMsg, typeof qtContext === 'string' ? qtContext : undefined);
 
   const traceId = state.tracer.startTrace({
-    name: userMsg.slice(0, 60),
+    name: text.slice(0, 60),
     source: 'cli',
     rootOperation: 'agent.run',
   });

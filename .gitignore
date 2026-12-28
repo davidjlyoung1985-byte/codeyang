@@ -19,6 +19,10 @@ vscode-extension/tools.cjs
 *.tar.gz
 *.tgz
 *.zip
+# npm pack 校验产物（核对 files 字段时解包出来的目录/备份）
+.packcheck/
+.pkg.bak
+.pack*.json
 
 # ── 测试与覆盖率产物 ──
 coverage/

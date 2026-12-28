@@ -1,4 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import { rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import * as lib from './lib.js';
 
 /**
@@ -76,6 +79,29 @@ describe('lib / public API', () => {
   it('exports path guard helpers', () => {
     expect(typeof lib.findPathViolations).toBe('function');
     expect(typeof lib.formatPathViolations).toBe('function');
+  });
+
+  it('exports the proactive orchestrator and its codeyang worker adapter', async () => {
+    // The ported superagent core used to be an orphan module: fully tested,
+    // never reachable. Reaching it through the library entry is the point of
+    // exporting it, so this asserts both that it is exported and that a
+    // Runtime can actually be built and shut down from outside the package.
+    expect(typeof lib.Runtime).toBe('function');
+    expect(typeof lib.AgentWorker).toBe('function');
+
+    const stateDir = join(tmpdir(), `codeyang-test-superagent-${process.pid}-${Date.now()}`);
+    const runtime = new lib.Runtime({ stateDir, passIntervalMs: 60_000 });
+    try {
+      // A pass is the orchestrator's unit of work; an empty state must be a no-op, not a throw.
+      await expect(runtime.pass()).resolves.toBeUndefined();
+      expect(runtime.forPeople()).toBeDefined();
+      // Default policy is inert: not paused, evaluating off until the caller configures it.
+      expect(runtime.currentSettings.paused).toBe(false);
+      expect(runtime.currentSettings.eval.mode).toBe('off');
+    } finally {
+      await runtime.stop();
+      await rm(stateDir, { recursive: true, force: true });
+    }
   });
 });
 

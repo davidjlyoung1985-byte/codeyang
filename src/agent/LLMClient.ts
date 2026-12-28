@@ -66,12 +66,33 @@ export interface StreamEvent {
   cacheCreationTokens?: number;
 }
 
+/**
+ * An inline image attached to a user message.
+ *
+ * Only base64 is supported on purpose: the agent never fetches a remote image
+ * on the caller's behalf, so anything the model sees is something the user
+ * actually attached. Each provider adapter translates this block into its own
+ * wire shape (Anthropic passes `source` through; OpenAI becomes an
+ * `image_url` data URI) — see conversion-fns.ts.
+ */
+export interface ImageContentBlock {
+  type: 'image';
+  source: {
+    type: 'base64';
+    media_type: string;
+    data: string;
+  };
+}
+
+/** One block of a multimodal message body. */
+export type LLMContentBlock = NonNullable<Exclude<LLMMessage['content'], string>>[number];
+
 export interface LLMMessage {
   role: 'user' | 'assistant';
   content:
     | string
     | Array<{
-        type: 'text' | 'tool_use' | 'tool_result';
+        type: 'text' | 'tool_use' | 'tool_result' | 'image';
         text?: string;
         id?: string;
         name?: string;
@@ -79,6 +100,8 @@ export interface LLMMessage {
         tool_use_id?: string;
         content?: string;
         is_error?: boolean;
+        /** Present on `image` blocks only. */
+        source?: ImageContentBlock['source'];
         /**
          * Prompt-cache breakpoint. Only meaningful for Anthropic-provider
          * requests; other providers ignore it (see prompt-cache.ts).
@@ -361,60 +384,14 @@ class OpenAICompatClient implements LLMClient {
   async *stream(params: StreamParams): AsyncIterable<StreamEvent> {
     // OpenAI-compatible endpoints cache stable prefixes automatically; there is
     // no cache_control field to send, so `params.cache` is intentionally unused.
-    const openaiMessages: OpenAI.Chat.ChatCompletionMessageParam[] = [{ role: 'system', content: params.system }];
-
-    for (const msg of params.messages) {
-      if (typeof msg.content === 'string') {
-        // Plain text message — push as-is
-        openaiMessages.push({ role: msg.role, content: msg.content });
-        continue;
-      }
-
-      const textBlocks = msg.content.filter((b): b is { type: 'text'; text: string } => b.type === 'text');
-      const toolUseBlocks = msg.content.filter((b: { type: string }) => b.type === 'tool_use');
-      const toolResultBlocks = msg.content.filter((b: { type: string }) => b.type === 'tool_result');
-
-      // Assistant with tool_use → OpenAI tool_calls format
-      if (msg.role === 'assistant' && toolUseBlocks.length > 0) {
-        openaiMessages.push({
-          role: 'assistant',
-          content: textBlocks.map((b) => b.text).join('\n') || null,
-          tool_calls: toolUseBlocks.map((tc) => ({
-            id: tc.id!,
-            type: 'function' as const,
-            function: { name: tc.name!, arguments: JSON.stringify(tc.input || {}) },
-          })),
-        });
-        continue;
-      }
-
-      // User with tool_result → OpenAI tool role messages
-      // IMPORTANT: tool role messages MUST immediately follow the assistant
-      // that declared the tool_calls. Never insert a user message between them.
-      if (toolResultBlocks.length > 0) {
-        for (const tr of toolResultBlocks) {
-          openaiMessages.push({
-            role: 'tool',
-            tool_call_id: tr.tool_use_id!,
-            content: tr.content || '',
-          });
-        }
-        // Any text blocks in the same user message are auxiliary (system notices).
-        // They should NOT be pushed as a separate user message here, because
-        // that would break the assistant(tool_calls) → tool(results) ordering.
-        // If there's meaningful text content, emit it as a user message after
-        // all tool results.
-        if (textBlocks.length > 0 && toolResultBlocks.length === 0) {
-          openaiMessages.push({ role: 'user', content: textBlocks.map((b) => b.text).join('\n') });
-        }
-        continue;
-      }
-
-      // Plain user/assistant with text only
-      if (textBlocks.length > 0) {
-        openaiMessages.push({ role: msg.role, content: textBlocks.map((b) => b.text).join('\n') });
-      }
-    }
+    //
+    // The message list goes through the shared converter rather than a local
+    // copy: the two drifted (this one dropped the auxiliary text that arrives
+    // alongside tool results, and neither knew about image blocks).
+    const openaiMessages: OpenAI.Chat.ChatCompletionMessageParam[] = [
+      { role: 'system', content: params.system },
+      ...convertToOpenAIMessages(params.messages),
+    ];
 
     const stream = await withLLMRetry(
       () =>

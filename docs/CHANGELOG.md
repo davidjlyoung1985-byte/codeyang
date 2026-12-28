@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Multimodal input** — `@image:path` finally reaches the model. `Agent.run()`
+  now accepts content blocks as well as text, `LLMMessage` carries `image`
+  blocks, and both provider adapters translate them (Anthropic passes the base64
+  `source` through; OpenAI converts it to an `image_url` data URI). Previously
+  `parseImageInput()` read and base64-encoded the file and then `src/index.ts`
+  replaced the whole thing with the text `[附带 N 张图片]`, so the model never
+  saw the image while the CLI printed "✓ Loaded image".
+- **`Runtime` and `AgentWorker` on the library surface** — the ported
+  dsh-superagent orchestrator (`src/superagent/`, 8.5k lines, 208 tests) had no
+  caller; the dead-code guard caught it. Both are now exported from `src/lib.ts`.
+- `userInputText()` and `IMAGE_TOKEN_ESTIMATE` in `src/agent/AgentUtils.ts` —
+  the text stand-in for block-carrying requests, and a fixed per-image token
+  cost so an attached image no longer makes the context manager drop history.
+- `newMessageId()` / `newTaskId()` in `src/bridge/server.ts`, injectable and
+  tested; the old inline IDs used a 4-char random suffix.
+
+### Fixed
+
+- **Flaky bridge test** — `should generate unique message IDs` generated its
+  IDs with an inline `Math.random().toString(36).slice(2, 6)`, a 4-char suffix
+  that collides in ~0.3% of 100-sample runs (and ~7% of real 100-message
+  bursts). The test also never imported the production code it claimed to test.
+  Both the ID width (4 → 8 hex chars) and the test are fixed.
+- `OpenAICompatClient.stream()` had its own copy of the message conversion
+  loop that had drifted from `convertToOpenAIMessages()`: it dropped the text
+  that arrives alongside tool results, and neither copy knew about images. The
+  stream path now calls the shared converter.
+
+### Changed
+
+- Coverage thresholds raised to 81.6% statements / 81.4% branches / 87.8%
+  functions / 81.6% lines (measured: 81.93 / 81.77 / 88.11 / 81.93).
+- `docs/STATUS.md` metrics resynced; the "multimodal not implemented" gap is
+  closed and removed from the known-shortfalls table.
+
+
+
 ## [2.1.0] - 2026-12-26
 
 ### Added

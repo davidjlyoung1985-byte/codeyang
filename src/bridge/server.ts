@@ -102,7 +102,7 @@ function createTask(params: {
 }): BridgeTask {
   const now = new Date().toISOString();
   const task: BridgeTask = {
-    id: `task_${Date.now().toString(36)}_${randomUUID().slice(0, 6)}`,
+    id: newTaskId(),
     from: params.from,
     to: params.to,
     title: params.title,
@@ -136,9 +136,26 @@ function getPendingTasksFor(agent: AgentId): BridgeTask[] {
 
 // ── Message helpers ──────────────────────────────────────────────
 
+/**
+ * A message ID: `<ms in base36>_<8 random hex chars>`.
+ *
+ * The timestamp alone is not enough of a discriminator: messages are created in
+ * a burst (one per recipient inside a broadcast loop), so many of them share a
+ * millisecond. The suffix is what keeps them apart, and 4 hex chars — the
+ * original width — collide about 7% of the time in a 100-message burst.
+ */
+export function newMessageId(now: number = Date.now(), rand: () => string = randomUUID): string {
+  return `msg_${now.toString(36)}_${rand().replace(/-/g, '').slice(0, 8)}`;
+}
+
+/** A task ID: `<ms in base36>_<6 random hex chars>`. */
+export function newTaskId(now: number = Date.now(), rand: () => string = randomUUID): string {
+  return `task_${now.toString(36)}_${rand().replace(/-/g, '').slice(0, 6)}`;
+}
+
 function addMessage(msg: Omit<BridgeMessage, 'id' | 'timestamp'>): BridgeMessage {
   const full: BridgeMessage = {
-    id: `msg_${Date.now().toString(36)}_${randomUUID().slice(0, 4)}`,
+    id: newMessageId(),
     timestamp: new Date().toISOString(),
     ...msg,
   };

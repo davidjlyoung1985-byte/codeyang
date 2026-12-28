@@ -56,5 +56,25 @@ export { CodeYangError, ErrorCode } from './errors/index.js';
 // ── Types ──────────────────────────────────────────────────────────────
 export type { Message, ToolCall, ToolResult, ToolDefinition } from './types.js';
 
+// ── Proactive orchestrator (ported dsh-superagent domain core) ─────────
+//
+// `src/superagent/` is a ports-and-adapters orchestrator: Trigger → Eval →
+// Ticket → worker turns. Its `core/` is pure (no I/O), and everything that
+// touches the outside world goes through the `Runtime`'s injected ports.
+//
+// It shipped with tests but no caller, which the dead-code guard caught. The
+// caller is this surface: `Runtime` is the composition root you construct, and
+// `AgentWorker` is the codeyang-side `TicketWorker` that runs a Ticket's turns
+// on a real `Agent`. Constructing a `Runtime` writes only under its own
+// `stateDir` (default `<codeyang home>/superagent`); importing it does nothing.
+//
+// See src/superagent/ATTRIBUTION.md — the core is a port of
+// deepseek-ai/dsh-superagent-prototype (MIT), kept diff-identical apart from
+// import specifiers.
+export { Runtime } from './superagent/runtime/Runtime.js';
+export type { RuntimeOptions } from './superagent/runtime/Runtime.js';
+export { AgentWorker } from './superagent/adapters/AgentWorker.js';
+export type { AgentWorkerOptions } from './superagent/adapters/AgentWorker.js';
+
 // ── Version ────────────────────────────────────────────────────────────
 export { VERSION } from './version.js';

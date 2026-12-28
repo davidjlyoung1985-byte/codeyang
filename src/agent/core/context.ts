@@ -43,19 +43,28 @@ import type { LLMMessage } from '../LLMClient.js';
 import type { AgentState } from './types.js';
 import { config } from '../config.js';
 import { logger } from '../../utils/logger.js';
-import { jsonClone } from '../AgentUtils.js';
+import { jsonClone, userInputText, type UserInput } from '../AgentUtils.js';
 import { CodeYangError, ErrorCode } from '../../errors/index.js';
 
-export async function prepareContext(state: AgentState, userMsg: string, _qtContext?: string): Promise<LLMMessage[]> {
+export async function prepareContext(
+  state: AgentState,
+  userMsg: UserInput,
+  _qtContext?: string,
+): Promise<LLMMessage[]> {
   const messages = jsonClone(state.conversationManager.getHistory());
 
-  const isComplex =
-    userMsg.length > 200 || (userMsg.match(/[。；;.!?？]/g) || []).length >= 2 || userMsg.includes('\n');
+  // Text drives every heuristic below (complexity, ToT, Planner); the message
+  // that actually reaches the model keeps its image blocks.
+  const text = userInputText(userMsg);
+
+  const isComplex = text.length > 200 || (text.match(/[。；;.!?？]/g) || []).length >= 2 || text.includes('\n');
   const prompt = isComplex
-    ? `Task: ${userMsg}\n\nFirst: briefly outline your approach (what you'll do step by step).\nThen: execute.`
-    : userMsg;
-  messages.push({ role: 'user', content: prompt });
-  state.cbs.onUserMessage?.(userMsg);
+    ? `Task: ${text}\n\nFirst: briefly outline your approach (what you'll do step by step).\nThen: execute.`
+    : text;
+  // Keep the caller's blocks when they carry images; only a plain-text request
+  // can be rewritten with the planning prefix.
+  messages.push({ role: 'user', content: typeof userMsg === 'string' ? prompt : userMsg });
+  state.cbs.onUserMessage?.(text);
 
   // Context summarization (rule-based)
   const summarized = state.ctxManager.summarizeContext(messages);
@@ -81,21 +90,21 @@ export async function prepareContext(state: AgentState, userMsg: string, _qtCont
 
   if (messages.length === 0) {
     logger.error(
-      `[run] messages is empty! history.length=${state.conversationManager.getHistoryLength()}, prompt="${userMsg}"`,
+      `[run] messages is empty! history.length=${state.conversationManager.getHistoryLength()}, prompt="${text}"`,
     );
     throw new CodeYangError('上下文摘要后消息数组为空', ErrorCode.INTERNAL_ERROR, {
       context: {
         historyLength: state.conversationManager.getHistoryLength(),
-        userMsg: userMsg.slice(0, 100),
+        userMsg: text.slice(0, 100),
       },
       recoverable: false,
     });
   }
 
   // Tree-of-Thoughts
-  if (state.treeOfThoughts.shouldUseToT(userMsg)) {
+  if (state.treeOfThoughts.shouldUseToT(text)) {
     state.cbs.onAgentDelta?.('\n\n_[🌳 Tree-of-Thoughts: exploring alternative approaches...]_');
-    const totResult = await state.treeOfThoughts.explore(state.client, config.model, config.maxTokens, userMsg);
+    const totResult = await state.treeOfThoughts.explore(state.client, config.model, config.maxTokens, text);
     if (totResult.selected && totResult.selected.steps.length > 0) {
       messages.push({ role: 'user', content: totResult.summary });
       state.cbs.onToolResult?.(
@@ -107,9 +116,9 @@ export async function prepareContext(state: AgentState, userMsg: string, _qtCont
   }
 
   // Planner
-  if (config.planner.enabled && state.planner.shouldPlan(userMsg)) {
+  if (config.planner.enabled && state.planner.shouldPlan(text)) {
     state.cbs.onAgentDelta?.('\n\n_[Planning: breaking down complex task...]_');
-    const plan = await state.planner.generatePlan(state.client, config.model, config.maxTokens, userMsg);
+    const plan = await state.planner.generatePlan(state.client, config.model, config.maxTokens, text);
     if (plan && plan.steps.length > 0) {
       const planNotice = [
         '## Generated Plan',

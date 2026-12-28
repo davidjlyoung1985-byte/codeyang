@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import { existsSync } from 'node:fs';
 import picocolors from 'picocolors';
+import type { LLMContentBlock } from '../agent/LLMClient.js';
 
 const c = picocolors;
 
@@ -109,34 +110,20 @@ export async function parseImageInput(input: string): Promise<ParsedInput> {
 }
 
 /**
- * Convert parsed input to LLM message content format
+ * Convert parsed input to LLM message content format.
+ *
+ * The return value is what `Agent.run()` takes: a plain string when there are
+ * no images (so callers that only type text never see the block array), or
+ * text + image blocks when the message carries images.
  */
-export function buildImageMessageContent(parsed: ParsedInput):
-  | string
-  | Array<{
-      type: 'text' | 'image';
-      text?: string;
-      source?: {
-        type: 'base64';
-        media_type: string;
-        data: string;
-      };
-    }> {
+export function buildImageMessageContent(parsed: ParsedInput): string | LLMContentBlock[] {
   // If no images, return simple text
   if (parsed.images.length === 0) {
     return parsed.text;
   }
 
   // Build multimodal content array
-  const content: Array<{
-    type: 'text' | 'image';
-    text?: string;
-    source?: {
-      type: 'base64';
-      media_type: string;
-      data: string;
-    };
-  }> = [];
+  const content: LLMContentBlock[] = [];
 
   // Add text first (if not empty)
   if (parsed.text.trim()) {

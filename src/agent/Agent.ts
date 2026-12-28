@@ -40,6 +40,7 @@ import { StateManager } from './managers/StateManager.js';
 import { ConversationManager } from './managers/ConversationManager.js';
 import { runLoop } from './core/run-loop.js';
 import type { AgentState, AssistantContentBlock, ToolResultBlock, AgentCallbacks } from './core/types.js';
+import type { UserInput } from './AgentUtils.js';
 
 export type { AgentCallbacks };
 
@@ -228,8 +229,15 @@ export class Agent {
     // ReflexionEngine and FeedbackInjector don't have reset methods
   }
 
-  /** Main entry point: run a user message through the agent loop. */
-  async run(userMsg: string): Promise<void> {
+  /**
+   * Main entry point: run a user message through the agent loop.
+   *
+   * Accepts plain text or content blocks. Blocks are how images reach the
+   * model: `[{ type: 'text', text: '…' }, { type: 'image', source: {…} }]`.
+   * `buildImageMessageContent()` in `utils/imageInput.ts` builds that shape
+   * from `@image:path` CLI syntax.
+   */
+  async run(userMsg: UserInput): Promise<void> {
     await runLoop(this.state, userMsg, this.qtContext);
   }
 

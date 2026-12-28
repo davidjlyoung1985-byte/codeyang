@@ -37,7 +37,7 @@ import { WatcherSystem, VerificationPipeline } from './closed-loop/index.js';
 import { Gateway } from './gateway/index.js';
 import { Tracer } from './tracing/index.js';
 import { RecoveryManager, RecoveryIntegration } from './recovery/index.js';
-import { parseImageInput } from './utils/imageInput.js';
+import { parseImageInput, buildImageMessageContent } from './utils/imageInput.js';
 
 async function promptForApiKey(): Promise<string> {
   return new Promise((resolve) => {
@@ -453,11 +453,8 @@ Keys entered interactively can be saved to ~/.codeyang/config.json`);
       ui.startSpinner('thinking');
 
       try {
-        // For now, convert to text message with image indicator
-        // TODO: Full multimodal support requires extending Agent.run()
-        const textMessage = parsed.text + (parsed.images.length > 0 ? ` [附带 ${parsed.images.length} 张图片]` : '');
-
-        await agent.run(textMessage);
+        // Images ride along as content blocks, so the model actually sees them.
+        await agent.run(buildImageMessageContent(parsed));
         // Inject project name into session title for grouping
         const messages = agent.exportMessages();
         const projectName = path.basename(process.cwd());

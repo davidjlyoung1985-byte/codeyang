@@ -450,4 +450,92 @@ describe('conversion-fns', () => {
       expect(result[0].tool_calls[0].function.arguments).toBe('{}');
     });
   });
+
+  // Images are the one block type whose wire shape differs per provider, and
+  // getting it wrong is silent: the request either 400s or the model replies
+  // about a picture it never received.
+  describe('image blocks', () => {
+    const image = {
+      type: 'image' as const,
+      source: { type: 'base64' as const, media_type: 'image/png', data: 'iVBORw0KGgo=' },
+    };
+
+    describe('convertToAnthropicMessages', () => {
+      it('passes the base64 source through untouched', () => {
+        const result = convertToAnthropicMessages([{ role: 'user', content: [image] }]);
+
+        expect(result[0]).toEqual({ role: 'user', content: [image] });
+      });
+
+      it('keeps text before the image in the same message', () => {
+        const result = convertToAnthropicMessages([
+          { role: 'user', content: [{ type: 'text', text: 'what is this?' }, image] },
+        ]);
+
+        expect(result[0].content).toEqual([
+          { type: 'text', text: 'what is this?' },
+          { type: 'image', source: image.source },
+        ]);
+      });
+
+      it('degrades an image block with no payload to empty text', () => {
+        const result = convertToAnthropicMessages([{ role: 'user', content: [{ type: 'image' }] }]);
+
+        expect(result[0]).toEqual({ role: 'user', content: [{ type: 'text', text: '' }] });
+      });
+    });
+
+    describe('convertToOpenAIMessages', () => {
+      it('encodes the image as a data URI image_url part', () => {
+        const result = convertToOpenAIMessages([{ role: 'user', content: [image] }]);
+
+        expect(result).toHaveLength(1);
+        expect(result[0]).toMatchObject({
+          role: 'user',
+          content: [{ type: 'image_url', image_url: { url: 'data:image/png;base64,iVBORw0KGgo=' } }],
+        });
+      });
+
+      it('emits a text part before the image part', () => {
+        const result = convertToOpenAIMessages([
+          { role: 'user', content: [{ type: 'text', text: 'describe' }, image] },
+        ]);
+
+        expect(result[0].content).toEqual([
+          { type: 'text', text: 'describe' },
+          { type: 'image_url', image_url: { url: 'data:image/png;base64,iVBORw0KGgo=' } },
+        ]);
+      });
+
+      it('leaves text-only user messages as a plain string', () => {
+        // The part array is only needed once an image is present; endpoints and
+        // every existing expectation rely on the string form.
+        const result = convertToOpenAIMessages([{ role: 'user', content: [{ type: 'text', text: 'just text' }] }]);
+
+        expect(result[0]).toEqual({ role: 'user', content: 'just text' });
+      });
+
+      it('keeps an image attached to a tool_result turn after the tool messages', () => {
+        const result = convertToOpenAIMessages([
+          {
+            role: 'user',
+            content: [{ type: 'tool_result', tool_use_id: 'call_1', content: 'ok' }, image],
+          },
+        ]);
+
+        expect(result).toHaveLength(2);
+        expect(result[0]).toEqual({ role: 'tool', tool_call_id: 'call_1', content: 'ok' });
+        expect(result[1]).toMatchObject({
+          role: 'user',
+          content: [{ type: 'image_url', image_url: { url: 'data:image/png;base64,iVBORw0KGgo=' } }],
+        });
+      });
+
+      it('drops an image block with no payload instead of emitting an empty part', () => {
+        const result = convertToOpenAIMessages([{ role: 'user', content: [{ type: 'image' }] }]);
+
+        expect(result).toEqual([]);
+      });
+    });
+  });
 });

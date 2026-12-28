@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { parseImageInput } from './imageInput.js';
+import { parseImageInput, buildImageMessageContent } from './imageInput.js';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { existsSync } from 'node:fs';
@@ -140,5 +140,46 @@ describe('imageInput', () => {
     const result = await parseImageInput(`@image:${imagePath}`);
 
     expect(result.images[0].mediaType).toBe('image/png');
+  });
+});
+
+describe('buildImageMessageContent', () => {
+  // This is the handoff to Agent.run(): a string when there is nothing to see,
+  // blocks when there is. Returning the wrong one used to mean images were
+  // silently replaced by a text marker, so both shapes are pinned here.
+  const parsedWith = (count: number, text: string) => ({
+    text,
+    images: Array.from({ length: count }, (_, i) => ({
+      path: `img${i}.png`,
+      base64: 'iVBORw0KGgo=',
+      mediaType: 'image/png',
+    })),
+  });
+
+  test('returns a plain string when there are no images', () => {
+    expect(buildImageMessageContent(parsedWith(0, 'just text'))).toBe('just text');
+  });
+
+  test('returns text and image blocks when images are attached', () => {
+    const content = buildImageMessageContent(parsedWith(1, 'look at this'));
+
+    expect(content).toEqual([
+      { type: 'text', text: 'look at this' },
+      { type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'iVBORw0KGgo=' } },
+    ]);
+  });
+
+  test('omits the text block when the message is only an image', () => {
+    const content = buildImageMessageContent(parsedWith(1, '   '));
+
+    expect(content).toEqual([
+      { type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'iVBORw0KGgo=' } },
+    ]);
+  });
+
+  test('keeps every image in order', () => {
+    const content = buildImageMessageContent(parsedWith(2, 'compare'));
+
+    expect(Array.isArray(content) && content.filter((b) => b.type === 'image')).toHaveLength(2);
   });
 });

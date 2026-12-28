@@ -260,6 +260,56 @@ describe('Agent', () => {
     });
   });
 
+  // The CLI builds `@image:path` requests as content blocks. Before this was
+  // wired up they were flattened to a "[1 张图片]" text marker, so the model
+  // never received the image while the UI reported it as loaded.
+  describe('run — multimodal input', () => {
+    const imageBlock = {
+      type: 'image' as const,
+      source: { type: 'base64' as const, media_type: 'image/png', data: 'iVBORw0KGgo=' },
+    };
+
+    /** The messages array is mutated in place, so read the user turn by role. */
+    const userTurnOf = (call: unknown[]): { role: string; content: unknown } => {
+      const sent = (call[0] as { messages: Array<{ role: string; content: unknown }> }).messages;
+      const turn = sent.find((m) => m.role === 'user');
+      if (!turn) throw new Error('no user message reached the LLM client');
+      return turn;
+    };
+
+    it('passes image blocks through to the LLM client untouched', async () => {
+      mockStream.mockReturnValue(makeStream(textDelta('A pixel.')));
+
+      await agent.run([{ type: 'text', text: 'what is this?' }, imageBlock]);
+
+      expect(userTurnOf(mockStream.mock.calls[0]).content).toEqual([
+        { type: 'text', text: 'what is this?' },
+        imageBlock,
+      ]);
+    });
+
+    it('accepts an image-only request without losing the turn', async () => {
+      mockStream.mockReturnValue(makeStream(textDelta('A pixel.')));
+      const onUserMessage = vi.fn();
+      agent.setCallbacks({ onUserMessage });
+
+      await agent.run([imageBlock]);
+
+      // The Gateway payload, trace name and complexity heuristics all read text,
+      // so an image-only turn needs a readable stand-in rather than "".
+      expect(onUserMessage).toHaveBeenCalledWith('[1 image attached]');
+      expect(userTurnOf(mockStream.mock.calls[0]).content).toEqual([imageBlock]);
+    });
+
+    it('leaves a plain-text request as a string message', async () => {
+      mockStream.mockReturnValue(makeStream(textDelta('ok')));
+
+      await agent.run('just text');
+
+      expect(userTurnOf(mockStream.mock.calls[0]).content).toBe('just text');
+    });
+  });
+
   describe('run — tool calls', () => {
     it('executes tool calls from LLM and sends results back', async () => {
       const toolCallsExecuted: string[] = [];

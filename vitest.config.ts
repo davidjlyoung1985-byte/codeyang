@@ -46,17 +46,17 @@ export default defineConfig({
         'src/utils/testHelpers.ts',
       ],
       // Measured over ALL of src/ (including qt and experimental):
-      //   As of 2024-12-18 (3200 tests):
-      //   statements: 80.63%, branches: 80.41%, functions: 87.04%, lines: 80.63%
+      //   As of 2026-12-28 (3453 tests):
+      //   statements: 81.93%, branches: 81.77%, functions: 88.11%, lines: 81.93%
       //
-      // Thresholds set to actual measured values (rounded down to nearest 0.1%)
-      // to prevent silent regressions. Do NOT lower these without fixing the
-      // actual coverage gap first.
+      // Thresholds are the measured values floored with ~0.3pp of headroom, so a
+      // genuinely random fluctuation does not red the build but a regression does.
+      // Do NOT lower these without fixing the actual coverage gap first.
       thresholds: {
-        statements: 80.6,
-        branches: 80.4,
-        functions: 87.0,
-        lines: 80.6,
+        statements: 81.6,
+        branches: 81.4,
+        functions: 87.8,
+        lines: 81.6,
       },
       // Fail CI if thresholds not met
       reportOnFailure: true,

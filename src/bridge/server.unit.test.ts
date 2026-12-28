@@ -5,6 +5,7 @@
  * These tests focus on the testable utility functions and logic.
  */
 import { describe, it, expect } from 'vitest';
+import { newMessageId, newTaskId } from './server.js';
 
 describe('Bridge Server - Unit Tests', () => {
   describe('Task Management Logic', () => {
@@ -32,17 +33,16 @@ describe('Bridge Server - Unit Tests', () => {
     it('should generate unique task IDs', () => {
       const ids = new Set<string>();
 
+      // One shared timestamp: the timestamp is not what keeps IDs apart.
       for (let i = 0; i < 100; i++) {
-        const id = `task_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-        ids.add(id);
+        ids.add(newTaskId());
       }
 
-      // All IDs should be unique
       expect(ids.size).toBe(100);
     });
 
     it('should format task ID with correct pattern', () => {
-      const id = `task_${Date.now().toString(36)}_abc123`;
+      const id = newTaskId();
 
       expect(id).toMatch(/^task_[a-z0-9]+_[a-z0-9]+$/);
       expect(id.startsWith('task_')).toBe(true);
@@ -50,20 +50,28 @@ describe('Bridge Server - Unit Tests', () => {
   });
 
   describe('Message Management Logic', () => {
-    it('should generate unique message IDs', () => {
+    it('should generate unique message IDs within a single millisecond', () => {
       const ids = new Set<string>();
 
+      // Messages are created in bursts inside a broadcast loop, so the suffix
+      // has to carry the uniqueness. A 4-char suffix collided here ~0.3% of
+      // runs with 100 samples, and ~7% of real 100-message bursts.
       for (let i = 0; i < 100; i++) {
-        const id = `msg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-        ids.add(id);
+        ids.add(newMessageId());
       }
 
-      // All IDs should be unique
       expect(ids.size).toBe(100);
     });
 
+    it('derives the id from the supplied clock, not the wall clock', () => {
+      // Injectable clock: the id must be reproducible instead of racing Date.now().
+      const id = newMessageId(1700000000000, () => 'abcdef12-3456-7890-abcd-ef1234567890');
+
+      expect(id).toBe(`msg_${(1700000000000).toString(36)}_abcdef12`);
+    });
+
     it('should format message ID with correct pattern', () => {
-      const id = `msg_${Date.now().toString(36)}_abcd`;
+      const id = newMessageId();
 
       expect(id).toMatch(/^msg_[a-z0-9]+_[a-z0-9]+$/);
       expect(id.startsWith('msg_')).toBe(true);

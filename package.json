@@ -6,10 +6,10 @@
     "main": "./dist/lib.js",
     "types": "./dist/lib.d.ts",
     "bin": {
-        "codeyang": "./dist/index.js",
-        "codeyangx": "./dist/codeyangx.js",
-        "codeyang-web": "./dist/web-server.js",
-        "codeyang-setup": "./dist/setup-wizard.js"
+        "codeyang": "dist/index.js",
+        "codeyangx": "dist/codeyangx.js",
+        "codeyang-web": "dist/web-server.js",
+        "codeyang-setup": "dist/setup-wizard.js"
     },
     "files": [
         "dist",

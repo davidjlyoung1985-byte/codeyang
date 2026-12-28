@@ -1,7 +1,7 @@
 /**
  * Agent utilities — pure helper functions used by the Agent.
  */
-import type { LLMMessage } from './LLMClient.js';
+import type { LLMContentBlock, LLMMessage } from './LLMClient.js';
 import { logger } from '../utils/logger.js';
 import { CodeYangError, ErrorCode } from '../errors/index.js';
 import { envBoolOr } from '../config/envReader.js';
@@ -11,6 +11,42 @@ import { envBoolOr } from '../config/envReader.js';
 export const SIMILARITY_PREFIX_LEN = 100;
 export const MAX_RETRY_DELAY_MS = 30_000;
 export const MAX_SAFE_CLONE_SIZE = 100 * 1024 * 1024; // 100MB
+
+/**
+ * Tokens a single image costs, regardless of its pixel size.
+ *
+ * Providers downscale before tokenizing, so the real cost is bounded and does
+ * not track the base64 length: a 4 MB PNG and a 200 KB PNG both land in the
+ * low thousands. Estimating from `data.length` would over-count by ~500x and
+ * make the context manager drop history on every image. 1,600 is Anthropic's
+ * ceiling for a max-size image, so this errs high rather than low.
+ */
+export const IMAGE_TOKEN_ESTIMATE = 1600;
+
+// ── Multimodal input ───────────────────────────────────────
+
+/** What a caller can hand to `Agent.run()`: plain text, or blocks (text + images). */
+export type UserInput = string | LLMContentBlock[];
+
+/**
+ * The plain-text part of user input.
+ *
+ * Everything that reasons about a request as text — Gateway payloads, trace
+ * names, complexity detection, Tree-of-Thoughts, the Planner — goes through
+ * this, so an image-only message still has a readable stand-in ("[2 images]")
+ * instead of an empty string that would read as "no task".
+ */
+export function userInputText(input: UserInput): string {
+  if (typeof input === 'string') return input;
+  const parts: string[] = [];
+  let images = 0;
+  for (const block of input) {
+    if (block.type === 'text' && block.text) parts.push(block.text);
+    else if (block.type === 'image') images++;
+  }
+  if (images > 0) parts.push(`[${images} image${images === 1 ? '' : 's'} attached]`);
+  return parts.join('\n').trim();
+}
 
 // ── Error sanitization ─────────────────────────────────────
 
@@ -250,6 +286,9 @@ export function estimateMessageTokens(messages: LLMMessage[]): number {
         if ('text' in b && typeof b.text === 'string') estimateString(b.text);
         if ('content' in b && typeof b.content === 'string') estimateString(b.content);
         if ('input' in b && typeof b.input === 'object') estimateString(JSON.stringify(b.input));
+        // Image payloads are base64 and are tokenized by pixel area, not by
+        // character count — see IMAGE_TOKEN_ESTIMATE.
+        if (b.type === 'image') total += IMAGE_TOKEN_ESTIMATE;
       }
     }
   }
