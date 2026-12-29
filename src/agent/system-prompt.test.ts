@@ -1,37 +1,25 @@
 import { describe, test, expect, beforeEach, afterEach } from 'vitest';
 import { buildBaseSystemPrompt } from './system-prompt.js';
-import { writeFileSync, unlinkSync, existsSync, mkdirSync } from 'node:fs';
+import { writeFileSync, unlinkSync, rmSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 describe('buildBaseSystemPrompt', () => {
-  const testDir = join(process.cwd(), '.test-system-prompt');
+  // 绝不能指向仓库根目录：测试会在这里写 AGENTS.md / CODEYANG.md / CLAUDE.md，
+  // 早先的版本把原始 cwd 当清理目标，跑一次全量测试就把仓库自己的
+  // AGENTS.md 删掉了。整棵测试目录树都放在系统临时目录里。
+  const testRoot = mkdtempSync(join(tmpdir(), 'codeyang-system-prompt-'));
+  const testDir = join(testRoot, 'project');
   const originalCwd = process.cwd();
 
   beforeEach(() => {
-    if (!existsSync(testDir)) {
-      mkdirSync(testDir, { recursive: true });
-    }
+    mkdirSync(testDir, { recursive: true });
     process.chdir(testDir);
   });
 
   afterEach(() => {
     process.chdir(originalCwd);
-    // Cleanup test files in test dir
-    ['AGENTS.md', 'CODEYANG.md', 'CLAUDE.md'].forEach((name) => {
-      const path = join(testDir, name);
-      if (existsSync(path)) unlinkSync(path);
-    });
-    // Also cleanup in original cwd (in case test leaked)
-    ['AGENTS.md', 'CODEYANG.md', 'CLAUDE.md'].forEach((name) => {
-      const path = join(originalCwd, name);
-      if (existsSync(path)) {
-        try {
-          unlinkSync(path);
-        } catch {
-          // Ignore if file doesn't exist or can't be deleted
-        }
-      }
-    });
+    rmSync(testRoot, { recursive: true, force: true });
   });
 
   test('should include base system prompt', () => {
