@@ -1,12 +1,17 @@
 /**
- * Tests for the web bridge's authentication gate.
+ * Tests for the web console server: authentication gate, static hosting and
+ * the WebSocket protocol.
  *
  * The server used to accept any WebSocket connection and run whatever prompt
  * arrived, so anyone who could reach the port could execute local commands.
- * These tests pin the two invariants that closed it:
+ * These tests pin the invariants that closed it:
  *
- *   1. the handshake is rejected without a valid token;
- *   2. the default bind address is loopback.
+ *   1. the WebSocket handshake is rejected without a valid token;
+ *   2. the default bind address is loopback;
+ *   3. static assets are served (they contain no secrets), while non-static
+ *      HTTP paths still demand a token;
+ *   4. protocol messages (list_sessions, reset, answer, unknown types, …)
+ *      behave as documented.
  *
  * The suite starts the real server as a child process rather than importing it,
  * because the module reads its token at import time and calls `listen()` on
@@ -15,6 +20,9 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createServer } from 'node:net';
 import WebSocket from 'ws';
 
@@ -34,8 +42,14 @@ async function freePort(): Promise<number> {
 let child: ChildProcess;
 let port: number;
 const TOKEN = `test-token-${randomUUID()}`;
+const TEST_HOME = mkdtempSync(join(tmpdir(), 'cy-web-home-'));
+const CLIENT_DIR = mkdtempSync(join(tmpdir(), 'cy-web-client-'));
 
 beforeAll(async () => {
+  mkdirSync(join(CLIENT_DIR, 'assets'), { recursive: true });
+  writeFileSync(join(CLIENT_DIR, 'index.html'), '<!doctype html><title>CodeYang Test App</title><div id="root"></div>');
+  writeFileSync(join(CLIENT_DIR, 'assets', 'app.js'), 'console.log("app");');
+
   port = await freePort();
 
   child = spawn(process.execPath, ['--import', 'tsx', 'web/server/index.ts'], {
@@ -46,6 +60,8 @@ beforeAll(async () => {
       CODEYANG_WEB_TOKEN: TOKEN,
       // Any non-empty value satisfies the startup check; no request is made.
       CODEYANG_API_KEY: 'test-key-not-used',
+      CODEYANG_HOME: TEST_HOME,
+      CODEYANG_WEB_CLIENT_DIR: CLIENT_DIR,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -69,6 +85,8 @@ beforeAll(async () => {
 
 afterAll(() => {
   child?.kill();
+  rmSync(TEST_HOME, { recursive: true, force: true });
+  rmSync(CLIENT_DIR, { recursive: true, force: true });
 });
 
 /** Resolve with the upgrade outcome instead of throwing. */
@@ -107,21 +125,196 @@ describe('web server authentication', () => {
   });
 
   it('accepts a WebSocket handshake with the right token', async () => {
-    const result = await attemptWs(`ws://127.0.0.1:${port}?token=${TOKEN}`);
+    const result = await attemptWs(`ws://127.0.0.1:${port}/ws?token=${TOKEN}`);
 
     expect(result.ok).toBe(true);
   });
 
-  it('rejects an unauthenticated HTTP request', async () => {
-    const res = await fetch(`http://127.0.0.1:${port}/`);
+  it('rejects unauthenticated non-static HTTP paths', async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/api/unknown`);
 
     expect(res.status).toBe(401);
   });
 
-  it('serves the banner once authenticated', async () => {
-    const res = await fetch(`http://127.0.0.1:${port}/?token=${TOKEN}`);
+  it('serves the static app shell without a token', async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/`);
 
     expect(res.status).toBe(200);
-    expect(await res.text()).toContain('CodeYang Web Server');
+    expect(res.headers.get('content-type')).toContain('text/html');
+    const html = await res.text();
+    expect(html).toContain('CodeYang Test App');
+    expect(html).not.toContain(TOKEN);
+  });
+
+  it('serves static assets without a token', async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/assets/app.js`);
+
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe('console.log("app");');
+  });
+
+  it('does not let static paths escape the client directory', async () => {
+    // Encoded traversal must not reach package.json outside CLIENT_DIR.
+    const res = await fetch(`http://127.0.0.1:${port}/%2e%2e/%2e%2e/package.json`);
+
+    expect(res.status).not.toBe(200);
+    expect(await res.text()).not.toContain('"codeyang"');
+  });
+
+  it('answers the unauthenticated health probe', async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/api/health`);
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: 'ok' });
+  });
+
+  it('returns 404 (not 401) for unknown API paths once authenticated', async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/api/unknown?token=${TOKEN}`);
+
+    expect(res.status).toBe(404);
+  });
+});
+
+// ── WebSocket protocol ────────────────────────────────────────────
+
+interface WsHarness {
+  ws: WebSocket;
+  messages: Array<Record<string, unknown>>;
+  waitFor(predicate: (msg: Record<string, unknown>) => boolean, timeoutMs?: number): Promise<Record<string, unknown>>;
+  send(message: unknown): void;
+  close(): Promise<void>;
+}
+
+async function connectWs(): Promise<WsHarness> {
+  const ws = new WebSocket(`ws://127.0.0.1:${port}/ws?token=${TOKEN}`);
+  const messages: Array<Record<string, unknown>> = [];
+  const waiters: Array<{
+    predicate: (msg: Record<string, unknown>) => boolean;
+    resolve: (msg: Record<string, unknown>) => void;
+    timer: NodeJS.Timeout;
+  }> = [];
+
+  ws.on('message', (raw) => {
+    let parsed: Record<string, unknown>;
+    try {
+      parsed = JSON.parse(raw.toString()) as Record<string, unknown>;
+    } catch {
+      return;
+    }
+    messages.push(parsed);
+    for (let i = 0; i < waiters.length; i++) {
+      const waiter = waiters[i];
+      if (waiter.predicate(parsed)) {
+        clearTimeout(waiter.timer);
+        waiters.splice(i, 1);
+        waiter.resolve(parsed);
+        return;
+      }
+    }
+  });
+
+  await new Promise<void>((resolve, reject) => {
+    ws.once('open', () => resolve());
+    ws.once('error', reject);
+  });
+
+  return {
+    ws,
+    messages,
+    send: (message) => ws.send(JSON.stringify(message)),
+    waitFor: (predicate, timeoutMs = 3000) => {
+      const existing = messages.find(predicate);
+      if (existing) return Promise.resolve(existing);
+      return new Promise((resolve, reject) => {
+        const waiter = {
+          predicate,
+          resolve,
+          timer: setTimeout(() => {
+            const idx = waiters.indexOf(waiter);
+            if (idx >= 0) waiters.splice(idx, 1);
+            reject(new Error('Timed out waiting for WS message'));
+          }, timeoutMs),
+        };
+        waiters.push(waiter);
+      });
+    },
+    close: () =>
+      new Promise<void>((resolve) => {
+        if (ws.readyState === WebSocket.CLOSED) {
+          resolve();
+          return;
+        }
+        ws.once('close', () => resolve());
+        ws.close();
+      }),
+  };
+}
+
+describe('web server WebSocket protocol', () => {
+  it('sends a connected banner on connect', async () => {
+    const client = await connectWs();
+    try {
+      const msg = await client.waitFor((m) => m['type'] === 'connected');
+      expect(msg['type']).toBe('connected');
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('lists sessions and reports a missing session on load_session', async () => {
+    const client = await connectWs();
+    try {
+      client.send({ type: 'list_sessions' });
+      const listed = await client.waitFor((m) => m['type'] === 'sessions');
+      expect(Array.isArray(listed['sessions'])).toBe(true);
+
+      client.send({ type: 'load_session', id: 'session-that-does-not-exist' });
+      const error = await client.waitFor((m) => m['type'] === 'error');
+      expect(String(error['error'])).toContain('Session not found');
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('rejects invalid prompts and unknown message types', async () => {
+    const client = await connectWs();
+    try {
+      client.send({ type: 'prompt', prompt: '   ' });
+      expect(String((await client.waitFor((m) => m['type'] === 'error'))['error'])).toContain('Invalid prompt');
+
+      client.send({ type: 'not-a-real-type' });
+      const unknown = await client.waitFor(
+        (m) => m['type'] === 'error' && String(m['error']).includes('Unknown message type'),
+      );
+      expect(String(unknown['error'])).toContain('Unknown message type');
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('acknowledges answer and reset with status messages', async () => {
+    const client = await connectWs();
+    try {
+      client.send({ type: 'answer', answer: 'yes' });
+      const answered = await client.waitFor((m) => m['type'] === 'status' && m['status'] === 'answered');
+      expect(answered['status']).toBe('answered');
+
+      client.send({ type: 'reset' });
+      const reset = await client.waitFor((m) => m['type'] === 'status' && m['status'] === 'reset');
+      expect(reset['status']).toBe('reset');
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('answers malformed JSON with an error instead of crashing', async () => {
+    const client = await connectWs();
+    try {
+      client.ws.send('{not valid json');
+      const error = await client.waitFor((m) => m['type'] === 'error');
+      expect(String(error['error'])).toContain('Failed');
+    } finally {
+      await client.close();
+    }
   });
 });

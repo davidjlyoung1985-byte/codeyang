@@ -1,5 +1,6 @@
 /**
- * CodeYang Web Server — WebSocket bridge to a local Agent.
+ * CodeYang Web Server — WebSocket bridge to a local Agent, plus static host
+ * for the built web console (`dist-web/client`).
  *
  * ── SECURITY MODEL ──
  * This process can execute arbitrary local commands through the agent's tools,
@@ -9,20 +10,30 @@
  *      put an unauthenticated remote-code-execution endpoint on the LAN. The
  *      default host is now 127.0.0.1; exposing it elsewhere is an explicit
  *      opt-in via `CODEYANG_WEB_HOST`.
- *   2. **Token required on every request.** Both the HTTP handler and the
- *      WebSocket handshake demand a shared secret (constant-time compared).
- *      When `CODEYANG_WEB_TOKEN` is unset an ephemeral token is generated and
- *      printed once at startup — binding to loopback is what makes that safe,
- *      and generating one keeps `npm run web:server` usable out of the box.
- *   3. **Bounded input and concurrency.** `maxPayload` caps a single frame, and
+ *   2. **Token required on the WebSocket handshake.** The socket is the only
+ *      path that can run prompts; it demands a shared secret (constant-time
+ *      compared). When `CODEYANG_WEB_TOKEN` is unset an ephemeral token is
+ *      generated and printed once at startup.
+ *   3. **Static assets are public.** The built SPA (`index.html`, JS/CSS under
+ *      `/assets/`) contains no secrets and is served without a token so the
+ *      browser can load it and ask for the token itself. Every other HTTP
+ *      path still requires the token (or is a 404 / 401).
+ *   4. **Bounded input and concurrency.** `maxPayload` caps a single frame, and
  *      the session table is capped so one peer cannot exhaust memory by opening
  *      connections in a loop.
  */
 import { WebSocketServer, WebSocket } from 'ws';
 import { createServer, type IncomingMessage } from 'node:http';
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Agent } from '../../src/agent/Agent.js';
 import { config, loadLocalConfig, setSessionApiKey } from '../../src/agent/config.js';
+import { listSessions, loadSession, saveSession } from '../../src/utils/sessionStore.js';
+import { setConfirmer, type ConfirmationDecision } from '../../src/permission/confirmation.js';
+import type { BridgeMessageLike } from './protocol.js';
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3001;
 
@@ -36,8 +47,30 @@ const MAX_WS_PAYLOAD = 1 << 20;
 const MAX_SESSIONS = 8;
 
 /**
- * Shared secret for every request. Generated when the env var is absent, and
- * printed to the console so the operator can copy it into the client.
+ * Static files for the web console. `npm run web:build` writes them here;
+ * `CODEYANG_WEB_CLIENT_DIR` overrides the location (used by tests).
+ */
+const SERVER_DIR = fileURLToPath(new URL('.', import.meta.url));
+const CLIENT_DIR = resolve(
+  process.env['CODEYANG_WEB_CLIENT_DIR'] || join(SERVER_DIR, '..', '..', 'dist-web', 'client'),
+);
+
+const MIME_TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+  '.map': 'application/json; charset=utf-8',
+};
+
+/**
+ * Shared secret for the WebSocket handshake. Generated when the env var is
+ * absent, and printed to the console so the operator can copy it into the
+ * client.
  */
 const AUTH_TOKEN = (() => {
   const fromEnv = (process.env['CODEYANG_WEB_TOKEN'] || '').trim();
@@ -73,30 +106,88 @@ function extractToken(req: IncomingMessage): string {
   }
 }
 
+/** Serve a file from the built client directory; refuses to escape CLIENT_DIR. */
+function readStaticAsset(pathname: string): { data: Buffer; type: string } | null {
+  const rel = pathname === '/' || pathname === '/index.html' ? 'index.html' : pathname.replace(/^\/+/, '');
+  const abs = resolve(CLIENT_DIR, rel);
+  if (abs !== CLIENT_DIR && !abs.startsWith(CLIENT_DIR + sep)) return null;
+  if (!existsSync(abs)) return null;
+  try {
+    if (!statSync(abs).isFile()) return null;
+    return { data: readFileSync(abs), type: MIME_TYPES[extname(abs).toLowerCase()] ?? 'application/octet-stream' };
+  } catch {
+    return null;
+  }
+}
+
+/** Shown when the SPA has not been built yet (`npm run web:build`). */
+function fallbackHtml(): string {
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+  <head><meta charset="utf-8"><title>CodeYang Web</title></head>
+  <body style="font-family: system-ui, sans-serif; max-width: 640px; margin: 3rem auto; line-height: 1.7">
+    <h1>CodeYang Web Server</h1>
+    <p>WebSocket server running on ${HOST}:${PORT}.</p>
+    <p>前端尚未构建。运行 <code>npm run web:build</code> 后刷新，或使用 <code>npm run web:dev</code> 启动开发模式。</p>
+    <p>连接地址：<code>ws://${HOST}:${PORT}/ws?token=&lt;token&gt;</code></p>
+  </body>
+</html>`;
+}
+
 const httpServer = createServer((req, res) => {
-  // The handler used to answer every request with 200 and a banner, which
-  // confirmed the endpoint's existence before any authentication happened.
+  let pathname = '/';
+  try {
+    pathname = decodeURIComponent(new URL(req.url ?? '/', `http://${HOST}:${PORT}`).pathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Bad request\n');
+    return;
+  }
+
+  if (req.method === 'GET' && pathname === '/api/health') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ status: 'ok' }));
+    return;
+  }
+
+  // Static SPA assets are public — they contain no secrets (SECURITY MODEL note 3).
+  if (req.method === 'GET' && !pathname.startsWith('/api/')) {
+    if (pathname === '/favicon.ico') {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+    const asset = readStaticAsset(pathname);
+    if (asset) {
+      res.writeHead(200, {
+        'Content-Type': asset.type,
+        'Cache-Control': pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
+      });
+      res.end(asset.data);
+      return;
+    }
+    // SPA fallback: extension-less paths render the app shell.
+    if (extname(pathname) === '') {
+      const index = readStaticAsset('/');
+      if (index) {
+        res.writeHead(200, { 'Content-Type': index.type, 'Cache-Control': 'no-cache' });
+        res.end(index.data);
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(fallbackHtml());
+      return;
+    }
+  }
+
   if (!tokenMatches(extractToken(req))) {
     res.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('401 Unauthorized — a valid token is required (?token=… or Authorization: Bearer …).\n');
     return;
   }
 
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end(`
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <title>CodeYang Web</title>
-        <meta charset="utf-8">
-      </head>
-      <body>
-        <h1>CodeYang Web Server</h1>
-        <p>WebSocket server running on ${HOST}:${PORT}</p>
-        <p>Connect your client to: ws://${HOST}:${PORT}?token=&lt;token&gt;</p>
-      </body>
-    </html>
-  `);
+  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.end('Not found\n');
 });
 
 const wss = new WebSocketServer({
@@ -112,14 +203,80 @@ const wss = new WebSocketServer({
   },
 });
 
+// ── Permission confirmation bridge ────────────────────────────────
+//
+// `requestConfirmation()` in src/permission is a process-wide hook. We map its
+// prompt onto the WebSocket of the session whose prompt is currently running,
+// tracked with AsyncLocalStorage, and resolve when the browser answers.
+// Fail closed: a closed socket or an expired prompt resolves to "deny".
+
+interface PendingPermission {
+  ws: WebSocket;
+  settle: (decision: ConfirmationDecision) => void;
+}
+
+const pendingPermissions = new Map<string, PendingPermission>();
+const runContext = new AsyncLocalStorage<WebSocket>();
+
+setConfirmer((question, timeoutMs) => {
+  const ws = runContext.getStore();
+  if (!ws) return Promise.resolve<ConfirmationDecision>('deny');
+
+  return new Promise<ConfirmationDecision>((resolve) => {
+    const id = randomUUID();
+    const timer = setTimeout(() => {
+      pendingPermissions.delete(id);
+      resolve('deny');
+    }, timeoutMs);
+    // Do not let a pending prompt keep the process alive on shutdown.
+    if (typeof timer.unref === 'function') timer.unref();
+
+    pendingPermissions.set(id, {
+      ws,
+      settle: (decision) => {
+        clearTimeout(timer);
+        pendingPermissions.delete(id);
+        resolve(decision === 'allow' || decision === 'allow-session' ? decision : 'deny');
+      },
+    });
+    safeSend(ws, { type: 'permission_request', id, question, timeoutMs });
+  });
+});
+
+function denyPermissionsFor(ws: WebSocket): void {
+  for (const pending of pendingPermissions.values()) {
+    if (pending.ws === ws) pending.settle('deny');
+  }
+}
+
+// ── Sessions ─────────────────────────────────────────────────────
+
 interface ClientSession {
   agent: Agent;
   ws: WebSocket;
   /** True while `agent.run()` is in flight — one prompt at a time per socket. */
   busy: boolean;
+  /** Persistent session id from sessionStore, set after the first saved turn. */
+  sessionId?: string;
 }
 
 const sessions = new Map<WebSocket, ClientSession>();
+
+function sessionSummary(session: {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  messages: unknown[];
+}) {
+  return {
+    id: session.id,
+    title: session.title,
+    createdAt: session.createdAt,
+    updatedAt: session.updatedAt,
+    messageCount: session.messages.length,
+  };
+}
 
 wss.on('connection', (ws: WebSocket) => {
   if (sessions.size >= MAX_SESSIONS) {
@@ -139,6 +296,9 @@ wss.on('connection', (ws: WebSocket) => {
     },
     onAgentDelta(text) {
       safeSend(ws, { type: 'assistant_delta', text });
+    },
+    onThinkingDelta(text) {
+      safeSend(ws, { type: 'thinking_delta', text });
     },
     onToolBatch(total) {
       safeSend(ws, { type: 'tool_batch', total });
@@ -160,7 +320,11 @@ wss.on('connection', (ws: WebSocket) => {
 
   sessions.set(ws, session);
 
-  safeSend(ws, { type: 'connected', message: 'Connected to CodeYang Web Server' });
+  safeSend(ws, {
+    type: 'connected',
+    message: 'Connected to CodeYang Web Server',
+    sessionId: session.sessionId ?? null,
+  });
 
   ws.on('message', async (data: Buffer | string) => {
     try {
@@ -170,7 +334,7 @@ wss.on('connection', (ws: WebSocket) => {
         return;
       }
 
-      const message = JSON.parse(raw);
+      const message = JSON.parse(raw) as BridgeMessageLike;
       const current = sessions.get(ws);
 
       if (!current) {
@@ -197,8 +361,16 @@ wss.on('connection', (ws: WebSocket) => {
 
           try {
             const startTime = Date.now();
-            await current.agent.run(prompt);
+            // Tag this async chain with the socket so permission prompts can
+            // be routed back to the right browser tab.
+            await runContext.run(ws, () => current.agent.run(prompt));
             console.log('[Agent] Completed in', Date.now() - startTime + 'ms');
+            try {
+              current.sessionId = await saveSession(current.agent.exportMessages(), current.sessionId);
+              safeSend(ws, { type: 'session_saved', sessionId: current.sessionId });
+            } catch (err) {
+              console.error('[Session] Save failed:', err);
+            }
             safeSend(ws, { type: 'status', status: 'completed' });
           } catch (err) {
             const errMsg = err instanceof Error ? err.message : String(err);
@@ -211,8 +383,31 @@ wss.on('connection', (ws: WebSocket) => {
           break;
         }
 
+        case 'answer': {
+          const answer = typeof message.answer === 'string' ? message.answer : '';
+          current.agent.answerQuestion(answer);
+          safeSend(ws, { type: 'status', status: 'answered' });
+          break;
+        }
+
+        case 'permission_response': {
+          const id = typeof message.id === 'string' ? message.id : '';
+          const pending = pendingPermissions.get(id);
+          if (pending) {
+            const decision: ConfirmationDecision =
+              message.decision === 'allow' || message.decision === 'allow-session' ? message.decision : 'deny';
+            pending.settle(decision);
+            safeSend(ws, { type: 'status', status: 'permission_answered' });
+          }
+          break;
+        }
+
         case 'cancel': {
+          // Cancel whichever stage is currently blocking: a pending question,
+          // the streaming loop, or running tools.
           current.agent.cancelQuestion();
+          current.agent.stopThinking();
+          current.agent.cancelRunningTools();
           safeSend(ws, { type: 'status', status: 'cancelled' });
           break;
         }
@@ -223,7 +418,36 @@ wss.on('connection', (ws: WebSocket) => {
             return;
           }
           current.agent.reset();
+          current.sessionId = undefined;
           safeSend(ws, { type: 'status', status: 'reset' });
+          break;
+        }
+
+        case 'list_sessions': {
+          const list = await listSessions();
+          safeSend(ws, { type: 'sessions', sessions: list });
+          break;
+        }
+
+        case 'load_session': {
+          if (current.busy) {
+            safeSend(ws, { type: 'error', error: 'Cannot load a session while a prompt is running.' });
+            return;
+          }
+          const id = typeof message.id === 'string' ? message.id : '';
+          const loaded = id ? await loadSession(id) : null;
+          if (!loaded) {
+            safeSend(ws, { type: 'error', error: 'Session not found' });
+            break;
+          }
+          current.agent.reset();
+          current.agent.loadMessages(loaded.messages);
+          current.sessionId = loaded.id;
+          safeSend(ws, {
+            type: 'session_loaded',
+            session: sessionSummary(loaded),
+            messages: loaded.messages,
+          });
           break;
         }
 
@@ -239,11 +463,13 @@ wss.on('connection', (ws: WebSocket) => {
 
   ws.on('close', () => {
     console.log('[WebSocket] Client disconnected');
+    denyPermissionsFor(ws);
     sessions.delete(ws);
   });
 
   ws.on('error', (err) => {
     console.error('[WebSocket] Connection error:', err.message);
+    denyPermissionsFor(ws);
     sessions.delete(ws);
   });
 });
@@ -273,7 +499,8 @@ async function start() {
 
   httpServer.listen(PORT, HOST, () => {
     console.log(`[Server] HTTP: http://${HOST}:${PORT}`);
-    console.log(`[Server] WS:   ws://${HOST}:${PORT}?token=<token>`);
+    console.log(`[Server] WS:   ws://${HOST}:${PORT}/ws?token=<token>`);
+    console.log(`[Server] Static: ${CLIENT_DIR}`);
     console.log(`[Server] Model: ${config.model}`);
     console.log(`[Server] URL:   ${baseURL}`);
     console.log(`[Server] Key:   ${config.apiKey ? 'SET (len=' + config.apiKey.length + ')' : 'EMPTY'}`);
