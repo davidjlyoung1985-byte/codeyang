@@ -27,9 +27,9 @@ npx vitest run --coverage   # 覆盖率（同时生成 coverage/coverage-summary
 | 源文件（非测试） | 248 个 `.ts` | `src/` 递归统计 |
 | 源码行数（非测试） | 46,884 行（含空行）/ 41,782 行（非空） | `npm run status` |
 | 测试文件 | 177 个 | `npm run status` |
-| 测试用例 | 3,477 通过 / 7 跳过¹ / 0 失败 | `npm test` |
-| 测试耗时 | ~78 秒（`maxWorkers: 4`） | `npm test` |
-| 语句覆盖率 | 82.73% | `vitest --coverage` |
+| 测试用例 | 3,486 通过 / 7 跳过¹ / 0 失败 | `npm test` |
+| 测试耗时 | ~106 秒（`maxWorkers: 4`） | `npm test` |
+| 语句覆盖率 | 82.72% | `vitest --coverage` |
 | 分支覆盖率 | 82.17% | `vitest --coverage` |
 | 函数覆盖率 | 88.48% | `vitest --coverage` |
 | `tsc --noEmit` | 0 错误（strict 全开） | CI `lint` job |
@@ -40,7 +40,7 @@ npx vitest run --coverage   # 覆盖率（同时生成 coverage/coverage-summary
 
 > **覆盖率说明：** 上表数字由 `npx vitest run --coverage`（约 80 秒）实测得出。`sandbox/sandbox-runner.ts` 在 fork 子进程中执行，v8 覆盖率不采集这部分，因此真实覆盖略高于报告值。
 
-> **数字采集口径：** 源文件/行数/测试文件/工具数/导出数由 `npm run status`（`scripts/status-report.mjs`）自动采集；测试用例与覆盖率来自 `npm test` 和 `npx vitest run --coverage` 的实际输出。数据采集于 2026-12-29，HEAD `20b0a77` + 未提交的 bridge 测试补齐改动。
+> **数字采集口径：** 源文件/行数/测试文件/工具数/导出数由 `npm run status`（`scripts/status-report.mjs`）自动采集；测试用例与覆盖率来自 `npm test` 和 `npx vitest run --coverage` 的实际输出。数据采集于 2026-12-29，HEAD `0a7e434` + 未提交的 web 控制台改动。
 
 > **¹ 测试跳过说明：** 7 个跳过均为平台条件性跳过（`describe.skipIf`）：macOS 和 Windows 特定的网络隔离测试只在对应平台运行。CI 在 3 OS × 3 Node 版本的矩阵上运行，每个平台都会执行其对应的测试。测试失败即阻断合并（无重试绕过）。
 
@@ -82,10 +82,22 @@ import { Agent, tools, isPrivateIP, envNames } from 'codeyang';
 |---|---|---|
 | `codeyang` | `dist/index.js` | 交互式 / 一次性任务 |
 | `codeyangx` | `dist/codeyangx.js` | 精简启动器 |
-| `codeyang-web` | `dist/web-server.js` | Web 服务（前端为骨架） |
+| `codeyang-web` | `dist/web-server.js` | REST/SSE Web 服务（`/api/chat`、`/wps` 页面） |
 | `codeyang-setup` | `dist/setup-wizard.js` | 配置向导 |
 
 **npm 发布状态：未发布。** `npm view codeyang` 返回 404。当前只能从源码构建使用。
+
+### Web 控制台（源码运行）
+
+```bash
+npm run web:build   # 构建前端到 dist-web/client
+npm run web:server  # 启动 http://127.0.0.1:3001（终端打印访问令牌；WS 需要 token）
+npm run web:dev     # 开发模式（Vite + 服务端）
+```
+
+支持流式输出、工具调用/结果展示、权限确认（允许一次 / 本会话始终允许 / 拒绝）、
+Agent 提问（选项或文本回答）、会话列表与历史加载、取消运行。静态资源公开、
+WebSocket 握手需要 token（`?token=` 或 `Authorization: Bearer`）。
 
 ---
 
@@ -95,7 +107,7 @@ import { Agent, tools, isPrivateIP, envNames } from 'codeyang';
 |---|---|---|
 | 1 | 未发布到 npm | 用户需自行 clone + build。`npm view codeyang` 返回 404 |
 | 2 | 部分入口仍缺测试 | `sandbox/sandbox-runner.ts` 由 fork 子进程执行，v8 覆盖率不采集（已有 10 个真实 fork 测试） |
-| 3 | 前端未完成 | `web/client` 仅 `App.tsx` 骨架；WPS 加载项与 VS Code 扩展为实验性 |
+| 3 | 前端/扩展成熟度 | Web 控制台（`web/client` + `web/server`）为最小可用版本，无 UI 自动化测试（服务端协议有测试）；WPS 加载项与 VS Code 扩展为实验性 |
 
 ---
 

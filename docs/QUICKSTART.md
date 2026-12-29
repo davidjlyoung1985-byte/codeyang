@@ -219,22 +219,34 @@ codeyang --permission reject
 
 ---
 
-## 🎨 Web 界面
+## 🎨 Web 控制台
 
-CodeYang 提供 Web 界面：
+基于 WebSocket 的本地 Web 控制台（React 前端 + Node 服务端）：
 
 ```bash
-# 启动 Web 服务器
-codeyang-web
+# 构建前端到 dist-web/client
+npm run web:build
 
-# 访问 http://localhost:3000
+# 启动服务（默认 127.0.0.1:3001，启动时打印访问令牌）
+npm run web:server
+
+# 浏览器打开 http://127.0.0.1:3001 并粘贴令牌，
+# 或直接访问 http://127.0.0.1:3001/?token=<token>
+
+# 开发模式（Vite dev server + 服务端）
+npm run web:dev
 ```
 
 功能：
-- 实时聊天界面
-- 代码高亮显示
-- 文件浏览器
-- 执行历史
+- 流式对话输出
+- 工具调用与结果展示（可展开 args / output，错误标红）
+- 权限确认（`ask` 级操作在页面中选择 允许一次 / 本会话始终允许 / 拒绝）
+- Agent 提问（选项按钮或文本回答）
+- 会话列表与历史加载（`~/.codeyang/sessions`）
+- 取消运行、新建会话、更换令牌
+
+> 另一个入口 `codeyang-web`（`src/web-server.ts`，默认端口 3000）提供 SSE 的
+> `/api/chat` 与 `/wps` 页面，供 WPS 加载项使用。
 
 ---
 

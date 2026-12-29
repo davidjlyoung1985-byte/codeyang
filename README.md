@@ -86,6 +86,18 @@ console.log(isPrivateIP('10.0.0.1')); // true
 
 共 28 个导出，完整清单见 [docs/STATUS.md](./docs/STATUS.md#库形式编程使用)。导入无副作用：不读 stdin、不起服务、不 spawn 进程。
 
+### Web 控制台
+
+```bash
+npm run web:build   # 构建前端到 dist-web/client
+npm run web:server  # 启动 http://127.0.0.1:3001（终端会打印访问令牌）
+# 或使用开发模式
+npm run web:dev
+```
+
+支持流式输出、工具调用展示、权限确认、Agent 提问和会话列表。详见
+[QUICKSTART](./docs/QUICKSTART.md)。
+
 ### 配置
 
 创建 `.env` 文件：
@@ -239,7 +251,7 @@ git push origin feature/your-feature
 ## 🗺️ 路线图
 
 ### 近期 (1-2 周)
-- [ ] 完成 Web 控制台
+- [x] 完成 Web 控制台（最小可用）
 - [ ] 精简文档结构
 - [ ] Mutation Testing
 
