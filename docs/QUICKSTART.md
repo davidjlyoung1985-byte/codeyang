@@ -227,11 +227,12 @@ codeyang --permission reject
 # 构建前端到 dist-web/client
 npm run web:build
 
-# 启动服务（默认 127.0.0.1:3001，启动时打印访问令牌）
+# 启动服务（默认 127.0.0.1:3001；登录令牌默认为你的 DeepSeek API Key）
 npm run web:server
 
-# 浏览器打开 http://127.0.0.1:3001 并粘贴令牌，
-# 或直接访问 http://127.0.0.1:3001/?token=<token>
+# 浏览器打开 http://127.0.0.1:3001 并粘贴 DeepSeek API Key，
+# 或直接访问 http://127.0.0.1:3001/?token=<DeepSeek API Key>
+# 如需单独的访问令牌，可设置 CODEYANG_WEB_TOKEN=<令牌> 后再启动
 
 # 开发模式（Vite dev server + 服务端）
 npm run web:dev

@@ -430,7 +430,8 @@ function App() {
           </div>
           <h1>CodeYang Web</h1>
           <p>
-            输入服务端启动时打印的访问令牌（<code>CODEYANG_WEB_TOKEN</code>）。
+            输入你的 <code>DeepSeek API Key</code> 作为访问令牌（服务端显式配置了 <code>CODEYANG_WEB_TOKEN</code>{' '}
+            时则输入该令牌）。
           </p>
           <input
             type="password"
@@ -439,7 +440,7 @@ function App() {
             onKeyDown={(e) => {
               if (e.key === 'Enter') handleTokenSubmit();
             }}
-            placeholder="粘贴 token"
+            placeholder="粘贴 DeepSeek API Key"
             autoFocus
           />
           <button onClick={handleTokenSubmit} disabled={!tokenDraft.trim()}>

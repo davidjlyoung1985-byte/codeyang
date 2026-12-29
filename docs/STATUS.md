@@ -91,13 +91,15 @@ import { Agent, tools, isPrivateIP, envNames } from 'codeyang';
 
 ```bash
 npm run web:build   # 构建前端到 dist-web/client
-npm run web:server  # 启动 http://127.0.0.1:3001（终端打印访问令牌；WS 需要 token）
+npm run web:server  # 启动 http://127.0.0.1:3001（登录令牌默认为 DeepSeek API Key）
 npm run web:dev     # 开发模式（Vite + 服务端）
 ```
 
 支持流式输出、工具调用/结果展示、权限确认（允许一次 / 本会话始终允许 / 拒绝）、
 Agent 提问（选项或文本回答）、会话列表与历史加载、取消运行。静态资源公开、
-WebSocket 握手需要 token（`?token=` 或 `Authorization: Bearer`）。
+WebSocket 握手与 `/api/*` 需要令牌（`?token=` 或 `Authorization: Bearer`）：默认为
+`~/.codeyang/config.json` 中的 DeepSeek API Key；设置 `CODEYANG_WEB_TOKEN` 时以该值为准；
+两者都没有时启动会生成临时令牌并打印到终端。
 
 ---
 

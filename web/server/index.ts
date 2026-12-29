@@ -12,8 +12,9 @@
  *      opt-in via `CODEYANG_WEB_HOST`.
  *   2. **Token required on the WebSocket handshake.** The socket is the only
  *      path that can run prompts; it demands a shared secret (constant-time
- *      compared). When `CODEYANG_WEB_TOKEN` is unset an ephemeral token is
- *      generated and printed once at startup.
+ *      compared). By default this is the configured LLM API key (the DeepSeek
+ *      key from `~/.codeyang/config.json`); `CODEYANG_WEB_TOKEN` overrides it,
+ *      and an ephemeral token is generated and printed once if neither exists.
  *   3. **Static assets are public.** The built SPA (`index.html`, JS/CSS under
  *      `/assets/`) contains no secrets and is served without a token so the
  *      browser can load it and ask for the token itself. Every other HTTP
@@ -22,6 +23,7 @@
  *      the session table is capped so one peer cannot exhaust memory by opening
  *      connections in a loop.
  */
+import 'dotenv/config';
 import { WebSocketServer, WebSocket } from 'ws';
 import { createServer, type IncomingMessage } from 'node:http';
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
@@ -68,20 +70,28 @@ const MIME_TYPES: Record<string, string> = {
 };
 
 /**
- * Shared secret for the WebSocket handshake. Generated when the env var is
- * absent, and printed to the console so the operator can copy it into the
- * client.
+ * Shared secret for the WebSocket handshake and `/api/*`. Resolved in `start()`
+ * after `loadLocalConfig()` has read `~/.codeyang/config.json`:
+ *
+ *   1. `CODEYANG_WEB_TOKEN` when set (explicit override / tests);
+ *   2. otherwise the configured LLM API key — the DeepSeek API key — so the
+ *      browser asks for the DeepSeek API key instead of a separate web
+ *      password (one secret to manage);
+ *   3. otherwise an ephemeral token generated and printed once.
  */
-const AUTH_TOKEN = (() => {
+let AUTH_TOKEN = '';
+
+function resolveAuthToken(apiKey: string): string {
   const fromEnv = (process.env['CODEYANG_WEB_TOKEN'] || '').trim();
   if (fromEnv) return fromEnv;
+  if (apiKey) return apiKey;
 
   const generated = randomBytes(32).toString('base64url');
-  console.log('[Server] CODEYANG_WEB_TOKEN is not set — generated an ephemeral token for this run.');
+  console.log('[Server] No CODEYANG_WEB_TOKEN or LLM API key — generated an ephemeral token for this run.');
   console.log(`[Server] Token: ${generated}`);
   console.log('[Server] Pass it as ?token=<token> or an "Authorization: Bearer <token>" header.');
   return generated;
-})();
+}
 
 /** Constant-time token comparison. Length mismatch returns false without leaking timing. */
 function tokenMatches(candidate: string): boolean {
@@ -493,6 +503,9 @@ async function start() {
   }
   setSessionApiKey(apiKey);
 
+  // The web login token defaults to the DeepSeek API key; CODEYANG_WEB_TOKEN overrides it.
+  AUTH_TOKEN = resolveAuthToken(apiKey);
+
   // Use DeepSeek API directly (local proxy may not be running)
   const baseURL = config.baseURL || process.env['CODEYANG_BASE_URL'] || 'https://api.deepseek.com/v1';
   process.env['CODEYANG_BASE_URL'] = baseURL;
@@ -501,6 +514,12 @@ async function start() {
     console.log(`[Server] HTTP: http://${HOST}:${PORT}`);
     console.log(`[Server] WS:   ws://${HOST}:${PORT}/ws?token=<token>`);
     console.log(`[Server] Static: ${CLIENT_DIR}`);
+    const authSource = (process.env['CODEYANG_WEB_TOKEN'] || '').trim()
+      ? 'CODEYANG_WEB_TOKEN'
+      : apiKey
+        ? 'DeepSeek API key'
+        : 'ephemeral token';
+    console.log(`[Server] Auth:  ${authSource}`);
     console.log(`[Server] Model: ${config.model}`);
     console.log(`[Server] URL:   ${baseURL}`);
     console.log(`[Server] Key:   ${config.apiKey ? 'SET (len=' + config.apiKey.length + ')' : 'EMPTY'}`);

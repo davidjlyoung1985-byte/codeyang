@@ -78,15 +78,14 @@ export class Agent {
       failureRateThreshold: envFloatOr('CODEYANG_CB_RATE', 0.5),
       minRequestCount: envIntOr('CODEYANG_CB_MIN_REQ', 10),
     });
-    circuitBreakerManager.create('llm-api', {
-      failureThreshold: 5,
-      resetTimeoutMs: 30_000,
-      slowCallThresholdMs: 30_000,
-    });
+    // `llm-api` deliberately passes no partial config so it inherits the
+    // defaults above (including the CODEYANG_CB_* env overrides). A hardcoded
+    // partial config here used to silently shadow the env-tunable values.
+    circuitBreakerManager.create('llm-api');
     circuitBreakerManager.create('tool-execute', {
-      failureThreshold: 10,
-      resetTimeoutMs: 15_000,
-      slowCallThresholdMs: 60_000,
+      failureThreshold: envIntOr('CODEYANG_CB_THRESHOLD', 10),
+      resetTimeoutMs: envIntOr('CODEYANG_CB_RESET_MS', 15_000),
+      slowCallThresholdMs: envIntOr('CODEYANG_CB_SLOW_MS', 60_000),
     });
     const gateway = Gateway.getInstance();
     // 让 Gateway 在构造后即可用（runLoop 每轮还会按需刷新，见 run-loop.ts）

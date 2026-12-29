@@ -90,7 +90,7 @@ console.log(isPrivateIP('10.0.0.1')); // true
 
 ```bash
 npm run web:build   # 构建前端到 dist-web/client
-npm run web:server  # 启动 http://127.0.0.1:3001（终端会打印访问令牌）
+npm run web:server  # 启动 http://127.0.0.1:3001（用 DeepSeek API Key 登录）
 # 或使用开发模式
 npm run web:dev
 ```

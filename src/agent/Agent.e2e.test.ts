@@ -255,15 +255,56 @@ describe('Agent E2E Tests', () => {
     it('should respect environment variables for circuit breaker config', () => {
       process.env['CODEYANG_CB_THRESHOLD'] = '10';
       process.env['CODEYANG_CB_RESET_MS'] = '60000';
+      process.env['CODEYANG_CB_SLOW_MS'] = '45000';
 
-      const agent = new Agent();
-      const cbManager = agent.getCircuitBreakerManager();
+      try {
+        const agent = new Agent();
+        const cbManager = agent.getCircuitBreakerManager();
 
-      expect(cbManager).toBeDefined();
+        // The env overrides used to be silently shadowed by the hardcoded
+        // partial config passed to create('llm-api', ...).
+        expect(cbManager.get('llm-api').getConfig()).toMatchObject({
+          failureThreshold: 10,
+          resetTimeoutMs: 60000,
+          slowCallThresholdMs: 45000,
+        });
+        expect(cbManager.get('tool-execute').getConfig()).toMatchObject({
+          failureThreshold: 10,
+          resetTimeoutMs: 60000,
+          slowCallThresholdMs: 45000,
+        });
+      } finally {
+        delete process.env['CODEYANG_CB_THRESHOLD'];
+        delete process.env['CODEYANG_CB_RESET_MS'];
+        delete process.env['CODEYANG_CB_SLOW_MS'];
+      }
+    });
 
-      // Cleanup
-      delete process.env['CODEYANG_CB_THRESHOLD'];
-      delete process.env['CODEYANG_CB_RESET_MS'];
+    it('uses the built-in circuit breaker defaults when env vars are unset', () => {
+      const keys = ['CODEYANG_CB_THRESHOLD', 'CODEYANG_CB_RESET_MS', 'CODEYANG_CB_SLOW_MS'];
+      const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+      for (const k of keys) delete process.env[k];
+
+      try {
+        const agent = new Agent();
+        const cbManager = agent.getCircuitBreakerManager();
+
+        expect(cbManager.get('llm-api').getConfig()).toMatchObject({
+          failureThreshold: 5,
+          resetTimeoutMs: 30000,
+          slowCallThresholdMs: 30000,
+        });
+        expect(cbManager.get('tool-execute').getConfig()).toMatchObject({
+          failureThreshold: 10,
+          resetTimeoutMs: 15000,
+          slowCallThresholdMs: 60000,
+        });
+      } finally {
+        for (const k of keys) {
+          if (saved[k] === undefined) delete process.env[k];
+          else process.env[k] = saved[k];
+        }
+      }
     });
   });
 

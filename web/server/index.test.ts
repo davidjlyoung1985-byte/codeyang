@@ -45,24 +45,11 @@ const TOKEN = `test-token-${randomUUID()}`;
 const TEST_HOME = mkdtempSync(join(tmpdir(), 'cy-web-home-'));
 const CLIENT_DIR = mkdtempSync(join(tmpdir(), 'cy-web-client-'));
 
-beforeAll(async () => {
-  mkdirSync(join(CLIENT_DIR, 'assets'), { recursive: true });
-  writeFileSync(join(CLIENT_DIR, 'index.html'), '<!doctype html><title>CodeYang Test App</title><div id="root"></div>');
-  writeFileSync(join(CLIENT_DIR, 'assets', 'app.js'), 'console.log("app");');
-
-  port = await freePort();
-
-  child = spawn(process.execPath, ['--import', 'tsx', 'web/server/index.ts'], {
+/** Spawn the server and resolve once it reports the listening URL. */
+async function startServer(serverPort: number, extraEnv: Record<string, string>): Promise<ChildProcess> {
+  const proc = spawn(process.execPath, ['--import', 'tsx', 'web/server/index.ts'], {
     cwd: process.cwd(),
-    env: {
-      ...process.env,
-      PORT: String(port),
-      CODEYANG_WEB_TOKEN: TOKEN,
-      // Any non-empty value satisfies the startup check; no request is made.
-      CODEYANG_API_KEY: 'test-key-not-used',
-      CODEYANG_HOME: TEST_HOME,
-      CODEYANG_WEB_CLIENT_DIR: CLIENT_DIR,
-    },
+    env: { ...process.env, PORT: String(serverPort), CODEYANG_WEB_CLIENT_DIR: CLIENT_DIR, ...extraEnv },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
 
@@ -74,12 +61,28 @@ beforeAll(async () => {
         resolve();
       }
     };
-    child.stdout?.on('data', onData);
-    child.stderr?.on('data', onData);
-    child.once('exit', (code) => {
+    proc.stdout?.on('data', onData);
+    proc.stderr?.on('data', onData);
+    proc.once('exit', (code) => {
       clearTimeout(timer);
       reject(new Error(`server exited early with code ${code}`));
     });
+  });
+
+  return proc;
+}
+
+beforeAll(async () => {
+  mkdirSync(join(CLIENT_DIR, 'assets'), { recursive: true });
+  writeFileSync(join(CLIENT_DIR, 'index.html'), '<!doctype html><title>CodeYang Test App</title><div id="root"></div>');
+  writeFileSync(join(CLIENT_DIR, 'assets', 'app.js'), 'console.log("app");');
+
+  port = await freePort();
+  child = await startServer(port, {
+    CODEYANG_WEB_TOKEN: TOKEN,
+    // Any non-empty value satisfies the startup check; no request is made.
+    CODEYANG_API_KEY: 'test-key-not-used',
+    CODEYANG_HOME: TEST_HOME,
   });
 }, 30_000);
 
@@ -316,5 +319,51 @@ describe('web server WebSocket protocol', () => {
     } finally {
       await client.close();
     }
+  });
+});
+
+// ── DeepSeek API key as the default web token ─────────────────────
+
+describe('web server with the DeepSeek API key as the default token', () => {
+  const API_KEY = `deepseek-test-${randomUUID()}`;
+  let apiPort: number;
+  let apiChild: ChildProcess;
+  let apiHome: string;
+
+  beforeAll(async () => {
+    apiHome = mkdtempSync(join(tmpdir(), 'cy-web-deepseek-home-'));
+    apiPort = await freePort();
+    apiChild = await startServer(apiPort, {
+      // Empty (not absent) so a local `.env` CODEYANG_WEB_TOKEN cannot leak in via dotenv.
+      CODEYANG_WEB_TOKEN: '',
+      CODEYANG_API_KEY: API_KEY,
+      CODEYANG_HOME: apiHome,
+    });
+  }, 30_000);
+
+  afterAll(() => {
+    apiChild?.kill();
+    rmSync(apiHome, { recursive: true, force: true });
+  });
+
+  it('accepts the DeepSeek API key as the WebSocket token', async () => {
+    const result = await attemptWs(`ws://127.0.0.1:${apiPort}/ws?token=${API_KEY}`);
+
+    expect(result.ok).toBe(true);
+  });
+
+  it('rejects other tokens', async () => {
+    const result = await attemptWs(`ws://127.0.0.1:${apiPort}/ws?token=wrong-token`);
+
+    expect(result.ok).toBe(false);
+    expect(result).toHaveProperty('status', 401);
+  });
+
+  it('accepts the DeepSeek API key on authenticated HTTP paths', async () => {
+    const res = await fetch(`http://127.0.0.1:${apiPort}/api/unknown`, {
+      headers: { Authorization: `Bearer ${API_KEY}` },
+    });
+
+    expect(res.status).toBe(404);
   });
 });

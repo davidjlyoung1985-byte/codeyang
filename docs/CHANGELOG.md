@@ -27,6 +27,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Circuit-breaker env vars were silently ignored** — `Agent` passed a
+  hardcoded `{ failureThreshold: 5, resetTimeoutMs: 30000, slowCallThresholdMs:
+  30000 }` to `create('llm-api', ...)`, which overrode the
+  `CODEYANG_CB_THRESHOLD` / `CODEYANG_CB_RESET_MS` / `CODEYANG_CB_SLOW_MS`
+  values read from the environment. `llm-api` now inherits the default config;
+  `tool-execute` reads the same env vars with its old fallbacks (10 / 15000 /
+  60000). The e2e test that previously only asserted the manager existed now
+  pins both the env overrides and the fallback defaults.
 - **Flaky bridge test** — `should generate unique message IDs` generated its
   IDs with an inline `Math.random().toString(36).slice(2, 6)`, a 4-char suffix
   that collides in ~0.3% of 100-sample runs (and ~7% of real 100-message
@@ -43,6 +51,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   functions / 81.6% lines (measured: 81.93 / 81.77 / 88.11 / 81.93).
 - `docs/STATUS.md` metrics resynced; the "multimodal not implemented" gap is
   closed and removed from the known-shortfalls table.
+- `web/server/index.ts` now loads the repo-root `.env` via `dotenv/config`
+  (matching `src/index.ts`), so `CODEYANG_WEB_TOKEN`, `CODEYANG_WEB_HOST` and
+  `PORT` can be pinned in the gitignored `.env` instead of being passed on
+  every start. With `CODEYANG_WEB_TOKEN` set the server no longer prints an
+  ephemeral token.
+- **Web console login now uses the DeepSeek API key** — the browser token
+  defaults to the configured LLM API key (`~/.codeyang/config.json` `apiKey`,
+  or `CODEYANG_API_KEY` / `DEEPSEEK_API_KEY`) instead of a separate secret.
+  `CODEYANG_WEB_TOKEN` still overrides it (kept for explicit deployments and
+  the tests); an ephemeral token is still generated when neither exists. Token
+  resolution moved from module load into `start()`, after `loadLocalConfig()`,
+  because the API key is not known until then. A second server test suite
+  covers the API-key-as-token path (accepts the key, rejects others).
 
 
 
