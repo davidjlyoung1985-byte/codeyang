@@ -40,7 +40,7 @@ npx vitest run --coverage   # 覆盖率（同时生成 coverage/coverage-summary
 
 > **覆盖率说明：** 上表数字由 `npx vitest run --coverage`（约 80 秒）实测得出。`sandbox/sandbox-runner.ts` 在 fork 子进程中执行，v8 覆盖率不采集这部分，因此真实覆盖略高于报告值。
 
-> **数字采集口径：** 源文件/行数/测试文件/工具数/导出数由 `npm run status`（`scripts/status-report.mjs`）自动采集；测试用例与覆盖率来自 `npm test` 和 `npx vitest run --coverage` 的实际输出。数据采集于 2026-12-29，HEAD `0a7e434` + 未提交的 web 控制台改动。
+> **数字采集口径：** 源文件/行数/测试文件/工具数/导出数由 `npm run status`（`scripts/status-report.mjs`）自动采集；测试用例与覆盖率来自 `npm test` 和 `npx vitest run --coverage` 的实际输出。数据采集于 2026-12-29，HEAD `b77b2b5`（web 控制台改动已合入）。
 
 > **¹ 测试跳过说明：** 7 个跳过均为平台条件性跳过（`describe.skipIf`）：macOS 和 Windows 特定的网络隔离测试只在对应平台运行。CI 在 3 OS × 3 Node 版本的矩阵上运行，每个平台都会执行其对应的测试。测试失败即阻断合并（无重试绕过）。
 
@@ -124,4 +124,4 @@ WebSocket 握手需要 token（`?token=` 或 `Authorization: Bearer`）。
 
 ---
 
-**最后更新**：与 `master` 分支 HEAD 同步。修改代码后请同步更新本文件的实测指标。
+**最后更新**：2026-12-29，与 `master` 分支 HEAD `b77b2b5` 同步。修改代码后请同步更新本文件的实测指标。

@@ -1,17 +1,15 @@
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect, beforeAll, afterAll } from 'vitest';
 import { parseImageInput, buildImageMessageContent } from './imageInput.js';
-import { writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 
 describe('imageInput', () => {
-  const testDir = join(process.cwd(), '.test-image-input');
+  let testDir: string;
 
   beforeAll(async () => {
-    // Create test directory and sample image
-    if (!existsSync(testDir)) {
-      await mkdir(testDir, { recursive: true });
-    }
+    // Keep test artifacts out of the repo: use a temp dir and remove it afterwards.
+    testDir = await mkdtemp(join(tmpdir(), 'codeyang-image-input-'));
 
     // Create a minimal PNG file (1x1 red pixel)
     const pngData = Buffer.from([
@@ -87,6 +85,10 @@ describe('imageInput', () => {
     ]);
 
     await writeFile(join(testDir, 'test.png'), pngData);
+  });
+
+  afterAll(async () => {
+    await rm(testDir, { recursive: true, force: true });
   });
 
   test('should parse text without images', async () => {

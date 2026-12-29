@@ -132,7 +132,7 @@ src/sandbox:      53.48%  ⚠️ 需改进
 - ✅ **权限缓存** - 5 秒 TTL，避免重复检查
 - ✅ **令牌限流** - Rate limiting 机制
 - ✅ **增量构建** - TypeScript incremental
-- ✅ **流��响应** - LLM streaming
+- ✅ **流式响应** - LLM streaming
 
 **问题**:
 - ⚠️ **缺少性能测试** - 无 benchmark
