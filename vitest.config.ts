@@ -29,6 +29,9 @@ export default defineConfig({
     setupFiles: ['./vitest.isolate.ts'],
     coverage: {
       provider: 'v8',
+      // json-summary feeds scripts/status-report.mjs (`npm run status`), which
+      // fills the measured-metrics table in docs/STATUS.md.
+      reporter: ['text', 'html', 'json-summary'],
       // Include EVERYTHING under src/. Excluding the modules with weak tests
       // (qt, experimental) made the headline number flattering but meaningless.
       // An honest 65% is worth more than a curated 77%.

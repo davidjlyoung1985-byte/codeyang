@@ -13,7 +13,8 @@ npm ci
 npx tsc --noEmit            # 类型检查
 npx eslint src/ --ext .ts   # 静态检查
 npm test                    # 测试
-npx vitest run --coverage   # 覆盖率
+npm run status              # 实测指标表（依赖已构建的 dist/ 与 coverage/ 摘要）
+npx vitest run --coverage   # 覆盖率（同时生成 coverage/coverage-summary.json）
 ```
 
 ---
@@ -24,22 +25,22 @@ npx vitest run --coverage   # 覆盖率
 |---|---|---|
 | 版本 | 2.1.0 | `package.json` |
 | 源文件（非测试） | 248 个 `.ts` | `src/` 递归统计 |
-| 源码行数（非测试） | 41,416 行 | `src/` 递归统计 |
-| 测试文件 | 176 个 | vitest 汇总 |
-| 测试用例 | 3,453 通过 / 7 跳过¹ / 0 失败 | `npm test` |
-| 测试耗时 | ~81 秒（`maxWorkers: 4`） | `npm test` |
-| 语句覆盖率 | 81.93% | `vitest --coverage` |
-| 分支覆盖率 | 81.77% | `vitest --coverage` |
-| 函数覆盖率 | 88.11% | `vitest --coverage` |
+| 源码行数（非测试） | 46,884 行（含空行）/ 41,782 行（非空） | `npm run status` |
+| 测试文件 | 177 个 | `npm run status` |
+| 测试用例 | 3,477 通过 / 7 跳过¹ / 0 失败 | `npm test` |
+| 测试耗时 | ~78 秒（`maxWorkers: 4`） | `npm test` |
+| 语句覆盖率 | 82.73% | `vitest --coverage` |
+| 分支覆盖率 | 82.17% | `vitest --coverage` |
+| 函数覆盖率 | 88.48% | `vitest --coverage` |
 | `tsc --noEmit` | 0 错误（strict 全开） | CI `lint` job |
 | `eslint src/` | 0 错误 / 0 警告 | CI `lint` job |
-| 模块目录 | 28 个 | `src/` 一级目录 |
-| 内置工具 | 82 个 | `tools` / `toolSchemas()` 运行时计数 |
-| 库导出 | 34 个 | `Object.keys(await import('src/lib.ts'))` |
+| 模块目录 | 28 个 | `npm run status` |
+| 内置工具 | 85 个 definition | `npm run status` |
+| 库导出 | 34 个 | `npm run status`（`dist/lib.js` 静态解析） |
 
-> **覆盖率说明：** 上表数字由 `npx vitest run --coverage`（约 1.6 分钟）实测得出。`sandbox/sandbox-runner.ts` 在 fork 子进程中执行，v8 覆盖率不采集这部分，因此真实覆盖略高于报告值。
+> **覆盖率说明：** 上表数字由 `npx vitest run --coverage`（约 80 秒）实测得出。`sandbox/sandbox-runner.ts` 在 fork 子进程中执行，v8 覆盖率不采集这部分，因此真实覆盖略高于报告值。
 
-> **数字采集口径：** 源文件/行数 = `src/` 下非 `*.test.ts` 的 `.ts` 文件，`Measure-Object -Line` 逐文件累计；内置工具数 = 运行时 `tools.length`。数据采集于 2026-12-28，HEAD `0dfa882` + 多模态改动。
+> **数字采集口径：** 源文件/行数/测试文件/工具数/导出数由 `npm run status`（`scripts/status-report.mjs`）自动采集；测试用例与覆盖率来自 `npm test` 和 `npx vitest run --coverage` 的实际输出。数据采集于 2026-12-29，HEAD `20b0a77` + 未提交的 bridge 测试补齐改动。
 
 > **¹ 测试跳过说明：** 7 个跳过均为平台条件性跳过（`describe.skipIf`）：macOS 和 Windows 特定的网络隔离测试只在对应平台运行。CI 在 3 OS × 3 Node 版本的矩阵上运行，每个平台都会执行其对应的测试。测试失败即阻断合并（无重试绕过）。
 
@@ -93,7 +94,7 @@ import { Agent, tools, isPrivateIP, envNames } from 'codeyang';
 | # | 问题 | 现状 |
 |---|---|---|
 | 1 | 未发布到 npm | 用户需自行 clone + build。`npm view codeyang` 返回 404 |
-| 2 | 部分入口仍缺测试 | `bridge/server.ts` 约 4%；`sandbox/sandbox-runner.ts` 由 fork 子进程执行，v8 覆盖率不采集（已有 10 个真实 fork 测试） |
+| 2 | 部分入口仍缺测试 | `sandbox/sandbox-runner.ts` 由 fork 子进程执行，v8 覆盖率不采集（已有 10 个真实 fork 测试） |
 | 3 | 前端未完成 | `web/client` 仅 `App.tsx` 骨架；WPS 加载项与 VS Code 扩展为实验性 |
 
 ---
