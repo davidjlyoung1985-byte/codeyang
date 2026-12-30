@@ -97,6 +97,11 @@ export const TOOL_ALIASES: Record<string, string> = {
   // Image
   img: 'ImageInfo',
 
+  // Document
+  latex: 'LaTeXCompile',
+  tex: 'LaTeXCompile',
+  pdflatex: 'LaTeXCompile',
+
   // Search
   search: 'Search',
   websearch: 'WebSearch',

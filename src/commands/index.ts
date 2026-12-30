@@ -5,7 +5,7 @@ import type { CommandContext, DispatchResult } from './types.js';
 import { saveSession } from '../utils/sessionStore.js';
 
 // Import command modules
-import { cmdClear, cmdRewind, cmdTag, cmdCtxViz, cmdPlan } from './session.js';
+import { cmdClear, cmdRewind, cmdTag, cmdCtxViz, cmdPlan, cmdCompact } from './session.js';
 import { cmdSessions, cmdTools, cmdStats, cmdTasks, cmdStatus } from './info.js';
 import { cmdDiff, cmdCommit, cmdBranch, cmdGenCommit } from './git.js';
 import { cmdModel, cmdConfig, cmdReload, cmdMcp, cmdMcpAdd, cmdMcpRemove } from './config.js';
@@ -39,6 +39,7 @@ export async function dispatch(line: string, ctx: CommandContext): Promise<Dispa
   if (lower === '/tag') return cmdTag(ctx);
   if (lower === '/ctx_viz' || lower === '/context') return cmdCtxViz(ctx);
   if (lower === '/plan') return await cmdPlan(ctx);
+  if (lower === '/compact') return cmdCompact(ctx);
 
   // Information
   if (lower === '/sessions') return await cmdSessions(ctx);
@@ -118,6 +119,7 @@ export async function dispatch(line: string, ctx: CommandContext): Promise<Dispa
       '/history',
       '/branch',
       '/ctx_viz',
+      '/compact',
       '/rewind',
       '/tag',
       '/plan',

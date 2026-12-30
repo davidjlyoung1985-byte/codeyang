@@ -77,6 +77,8 @@ const CATEGORY_MAP: Record<string, string> = {
   ImageInfo: 'Image',
   ImageToBase64: 'Image',
   ListImages: 'Image',
+  // Document tools
+  LaTeXCompile: 'Document',
   // Search tool
   Search: 'Search',
 };

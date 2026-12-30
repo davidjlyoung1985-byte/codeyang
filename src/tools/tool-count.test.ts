@@ -12,7 +12,7 @@ describe('Tool Count Validation', () => {
     expect(totalCoreTools).toBeGreaterThanOrEqual(59);
 
     // 确保工具数量在合理范围内 (防止意外删除)
-    // 当前实际数量: 81 个内置工具 + 1 个 ClaudeCodeTool = 82 个核心工具
+    // 当前实际数量: 82 个内置工具 + 1 个 ClaudeCodeTool = 83 个核心工具
     expect(builtinCount).toBeLessThanOrEqual(90);
 
     console.log(`✓ Builtin tools: ${builtinCount}`);
@@ -80,7 +80,7 @@ describe('Tool Count Validation', () => {
     // 这个测试确保实际数量支持这个说法
     expect(totalCoreTools).toBeGreaterThanOrEqual(59);
 
-    // 当前实际数量: 82 个核心工具
+    // 当前实际数量: 83 个核心工具
     // 文档说 "60+ core tools" 是准确的，但可以考虑更新为 "80+ core tools"
     if (totalCoreTools >= 80) {
       console.log(

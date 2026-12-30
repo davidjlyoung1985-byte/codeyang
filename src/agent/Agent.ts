@@ -34,7 +34,7 @@ import { Tracer } from '../tracing/index.js';
 import { CircuitBreakerManager } from '../circuit-breaker/index.js';
 import { Gateway } from '../gateway/index.js';
 import { getAllToolWeights } from '../tools/rl-weighter.js';
-import { AgentContextManager } from './AgentContextManager.js';
+import { AgentContextManager, type CompactionResult } from './AgentContextManager.js';
 import { AgentToolExecutor } from './AgentToolExecutor.js';
 import { StateManager } from './managers/StateManager.js';
 import { ConversationManager } from './managers/ConversationManager.js';
@@ -308,6 +308,24 @@ export class Agent {
 
   listCheckpoints(): Array<{ index: number; messageCount: number }> {
     return this.state.conversationManager.listCheckpoints();
+  }
+
+  /**
+   * Force-compress the conversation history (`/compact`).
+   *
+   * Unlike the automatic trimming in the run loop this always runs, so the
+   * user can shrink the transcript before it hits the context budget. Saves a
+   * checkpoint first so `/rewind` can undo it. Returns null when there is
+   * nothing worth compacting.
+   */
+  compactHistory(keepRecent?: number): CompactionResult | null {
+    const history = this.state.conversationManager.getHistory();
+    const preview = history.slice();
+    const result = this.state.ctxManager.forceCompact(preview, keepRecent);
+    if (!result) return null;
+    this.saveCheckpoint();
+    this.state.conversationManager.setHistory(preview);
+    return result;
   }
 
   // ── Tool stats (delegate) ────────────────────────────────

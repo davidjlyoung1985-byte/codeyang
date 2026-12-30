@@ -41,6 +41,7 @@ import { prepareContext } from './context.js';
 import { userInputText, type UserInput } from '../AgentUtils.js';
 import { logger } from '../../utils/logger.js';
 import { withRetry } from '../../utils/retry.js';
+import { envIntOr } from '../../config/envReader.js';
 import { runConsolidation } from '../../experimental/continual-learning/MemoryManager.js';
 import { CodeYangError, ErrorCode } from '../../errors/index.js';
 
@@ -104,24 +105,31 @@ export async function runLoop(state: AgentState, userMsg: UserInput, qtContext?:
       span.tags.model = config.model;
       span.tags.maxTokens = config.maxTokens;
 
-      const cbResult = await state.circuitBreakerManager.get('llm-api').call(async () => {
-        return await withRetry(
-          async () => {
-            return await streamLLM(
-              state.client,
-              config.model,
-              config.maxTokens,
-              systemPrompt,
-              messages,
-              state.cbs,
-              (inputTokens, outputTokens, cacheReadTokens, cacheCreationTokens) =>
-                state.stateManager.updateTokenUsage(inputTokens, outputTokens, cacheReadTokens, cacheCreationTokens),
-              config.temperature,
-            );
-          },
-          { maxRetries: state.maxRetries },
-        );
-      });
+      // The breaker's default timeout (probeTimeoutMs = 10s) is far shorter
+      // than a legitimate LLM turn (streamLLM allows up to 300s), which made
+      // slow-but-healthy calls count as failures and trip the breaker.
+      const llmTimeoutMs = envIntOr('CODEYANG_CB_LLM_TIMEOUT_MS', 300_000);
+      const cbResult = await state.circuitBreakerManager.get('llm-api').call(
+        async () => {
+          return await withRetry(
+            async () => {
+              return await streamLLM(
+                state.client,
+                config.model,
+                config.maxTokens,
+                systemPrompt,
+                messages,
+                state.cbs,
+                (inputTokens, outputTokens, cacheReadTokens, cacheCreationTokens) =>
+                  state.stateManager.updateTokenUsage(inputTokens, outputTokens, cacheReadTokens, cacheCreationTokens),
+                config.temperature,
+              );
+            },
+            { maxRetries: state.maxRetries },
+          );
+        },
+        { timeoutMs: llmTimeoutMs },
+      );
 
       if (!cbResult.success)
         throw new CodeYangError('LLM API 熔断器触发', ErrorCode.CIRCUIT_BREAKER_OPEN, {

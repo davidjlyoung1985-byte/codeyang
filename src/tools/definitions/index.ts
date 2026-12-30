@@ -14,6 +14,7 @@ import { definitions as planDefs } from './plan.def.js';
 import { definitions as agentDefs } from './agent.def.js';
 import { definitions as queryDefs } from './query.def.js';
 import { definitions as taskDefs } from './task.def.js';
+import { definitions as latexDefs } from './latex.def.js';
 
 /** All built-in tool definitions organized by category. */
 export const builtinDefinitions: ToolDefinition[] = [
@@ -32,4 +33,5 @@ export const builtinDefinitions: ToolDefinition[] = [
   ...agentDefs,
   ...queryDefs,
   ...taskDefs,
+  ...latexDefs,
 ];

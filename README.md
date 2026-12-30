@@ -136,7 +136,7 @@ CODEYANG_PERMIT_FORCE=ask   # git push --force 需要确认
 
 ## 🔧 核心功能
 
-### 1. 工具集成（82 个）
+### 1. 工具集成（83 个）
 
 覆盖文件读写、Bash/PowerShell、Git、网络请求、代码分析、数据转换、图像处理、TodoWrite、子 Agent 调度等。
 

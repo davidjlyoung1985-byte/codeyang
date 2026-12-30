@@ -212,6 +212,7 @@ export const ENV_SPECS: readonly EnvSpec[] = [
   I('CODEYANG_CB_THRESHOLD', 'agent', 'Circuit breaker failure threshold', 5),
   I('CODEYANG_CB_RESET_MS', 'agent', 'Circuit breaker reset timeout (ms)', 30000),
   I('CODEYANG_CB_SLOW_MS', 'agent', 'Slow-call threshold (ms)', 30000),
+  I('CODEYANG_CB_LLM_TIMEOUT_MS', 'agent', 'Timeout for a single LLM call through the circuit breaker (ms)', 300000),
   I('CODEYANG_CB_WINDOW', 'agent', 'Circuit breaker sampling window', 50),
   F('CODEYANG_CB_RATE', 'agent', 'Failure rate that opens the circuit (0-1)', 0.5),
   I('CODEYANG_CB_MIN_REQ', 'agent', 'Minimum requests before the rate applies', 10),

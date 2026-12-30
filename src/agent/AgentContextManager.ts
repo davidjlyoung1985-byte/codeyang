@@ -12,10 +12,22 @@ import { envBoolOr } from '../config/envReader.js';
 import { estimateMessageTokens } from './AgentUtils.js';
 import { getInputBudget } from './model-limits.js';
 
+/** Outcome of an on-demand `/compact`. */
+export interface CompactionResult {
+  /** Messages replaced by the summary. */
+  dropped: number;
+  /** Messages kept verbatim after the summary. */
+  kept: number;
+  tokensBefore: number;
+  tokensAfter: number;
+}
+
 // ── Defaults ───────────────────────────────────────────────
 
 const CONTEXT_SOFT_LIMIT = 200;
 const CONTEXT_KEEP_RECENT = 50;
+/** Messages kept when the user forces a compaction with `/compact`. */
+const COMPACT_KEEP_RECENT = 6;
 const DECISION_MAX_LEN = 200;
 const DECISION_TRUNCATE = 150;
 const FILE_LIST_TRUNCATE = 300;
@@ -285,12 +297,58 @@ export class AgentContextManager {
 
     const dropped = messages.slice(0, cutIndex);
     const kept = messages.slice(cutIndex);
-    const summary = this.buildRuleSummary(dropped, originalTask);
+    this.replaceWithSummary(messages, dropped, kept, originalTask);
 
+    logger.info(
+      `[truncateIfNeeded] ${estimated} > ${budget} tokens (${model}): dropped ${dropped.length} ` +
+        `messages, kept ${kept.length}, ${dropped.length} summarized`,
+    );
+    return true;
+  }
+
+  /**
+   * Force-compress history on demand (`/compact`).
+   *
+   * `truncateIfNeeded` only fires when the transcript exceeds the model's
+   * budget; this always drops the older span and replaces it with the same
+   * rule-based summary, keeping the most recent `keepRecent` messages without
+   * splitting a tool_use/tool_result pair. Mutates `messages` in place.
+   *
+   * Returns null when there is nothing to do (history already short, or the
+   * only remaining messages are orphaned tool results).
+   */
+  forceCompact(messages: LLMMessage[], keepRecent = COMPACT_KEEP_RECENT): CompactionResult | null {
+    if (messages.length <= 2) return null;
+
+    const keep = Math.min(messages.length - 1, Math.max(1, Math.floor(keepRecent)));
+    const cutIndex = this.advanceToSafeBoundary(messages, messages.length - keep);
+    if (cutIndex <= 0 || cutIndex >= messages.length) return null;
+
+    const tokensBefore = estimateMessageTokens(messages);
+    const dropped = messages.slice(0, cutIndex);
+    const kept = messages.slice(cutIndex);
+    this.replaceWithSummary(messages, dropped, kept, this.extractOriginalTask(messages));
+    const tokensAfter = estimateMessageTokens(messages);
+
+    logger.info(`[forceCompact] dropped ${dropped.length} messages, kept ${kept.length}`);
+    return { dropped: dropped.length, kept: kept.length, tokensBefore, tokensAfter };
+  }
+
+  /**
+   * Replace `messages` in place with `[summary, ...kept]`.
+   *
+   * A summary is a `user` message. If the retained head is also `user` text,
+   * merge them so the transcript keeps alternating user/assistant turns.
+   */
+  private replaceWithSummary(
+    messages: LLMMessage[],
+    dropped: LLMMessage[],
+    kept: LLMMessage[],
+    originalTask?: string,
+  ): void {
+    const summary = this.buildRuleSummary(dropped, originalTask);
     const rebuilt: LLMMessage[] = [summary, ...kept];
 
-    // A summary is a `user` message. If the retained head is also `user` text,
-    // merge them so the transcript keeps alternating user/assistant turns.
     const head = rebuilt[1];
     if (summary.role === 'user' && head?.role === 'user' && typeof head.content === 'string') {
       rebuilt.splice(0, 2, {
@@ -301,12 +359,6 @@ export class AgentContextManager {
 
     messages.length = 0;
     messages.push(...rebuilt);
-
-    logger.info(
-      `[truncateIfNeeded] ${estimated} > ${budget} tokens (${model}): dropped ${dropped.length} ` +
-        `messages, kept ${kept.length}, ${dropped.length} summarized`,
-    );
-    return true;
   }
 
   /** First plain user request in the transcript, used to anchor summaries. */

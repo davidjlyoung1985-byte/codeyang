@@ -139,6 +139,7 @@ codeyang --export-json <session-id>
 /tag            # 保存检查点
 /rewind         # 恢复检查点
 /ctx_viz        # 查看上下文使用
+/compact        # 压缩历史上下文（可 /rewind 撤销）
 /plan           # 进入计划模式
 /help           # 查看帮助
 /exit           # 退出

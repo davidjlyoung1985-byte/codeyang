@@ -3,7 +3,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { cmdClear, cmdRewind, cmdTag, cmdCtxViz, cmdPlan } from './session.js';
+import { cmdClear, cmdRewind, cmdTag, cmdCtxViz, cmdPlan, cmdCompact } from './session.js';
 import type { CommandContext } from './types.js';
 
 describe('Session Commands', () => {
@@ -98,6 +98,51 @@ describe('Session Commands', () => {
 
       const calls = consoleLogSpy.mock.calls.flat().join(' ');
       expect(calls).toContain('100,000');
+    });
+  });
+
+  describe('cmdCompact', () => {
+    it('should report compaction result with token savings', () => {
+      (mockCtx.agent as any).compactHistory = vi.fn().mockReturnValue({
+        dropped: 40,
+        kept: 6,
+        tokensBefore: 20000,
+        tokensAfter: 5000,
+      });
+
+      const result = cmdCompact(mockCtx);
+
+      expect((mockCtx.agent as any).compactHistory).toHaveBeenCalled();
+      const out = consoleLogSpy.mock.calls.flat().join(' ');
+      expect(out).toContain('dropped 40');
+      expect(out).toContain('kept 6');
+      expect(out).toContain('-75%');
+      expect(out).toContain('/rewind');
+      expect(mockCtx.ui.promptUser).toHaveBeenCalled();
+      expect(result.handled).toBe(true);
+    });
+
+    it('should say nothing to compact when history is short', () => {
+      (mockCtx.agent as any).compactHistory = vi.fn().mockReturnValue(null);
+
+      const result = cmdCompact(mockCtx);
+
+      expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('Nothing to compact'));
+      expect(result.handled).toBe(true);
+    });
+
+    it('should avoid divide-by-zero when before tokens are 0', () => {
+      (mockCtx.agent as any).compactHistory = vi.fn().mockReturnValue({
+        dropped: 2,
+        kept: 1,
+        tokensBefore: 0,
+        tokensAfter: 0,
+      });
+
+      cmdCompact(mockCtx);
+
+      const out = consoleLogSpy.mock.calls.flat().join(' ');
+      expect(out).toContain('-0%');
     });
   });
 

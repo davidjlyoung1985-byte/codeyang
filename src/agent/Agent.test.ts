@@ -228,6 +228,39 @@ describe('Agent', () => {
     });
   });
 
+  describe('compactHistory (/compact)', () => {
+    it('shrinks the history and saves a checkpoint to undo it', () => {
+      agent.loadMessages(
+        Array.from({ length: 30 }, (_, i) => ({
+          role: i % 2 === 0 ? ('user' as const) : ('assistant' as const),
+          content: `Message ${i}`,
+        })),
+      );
+
+      const result = agent.compactHistory();
+
+      expect(result).not.toBeNull();
+      expect(result!.dropped).toBeGreaterThan(0);
+      // summary + kept <= the original 30
+      expect(agent.exportMessages().length).toBeLessThan(30);
+      // the pre-compaction history is restorable
+      expect(agent.checkpointCount).toBe(1);
+      expect(agent.restoreCheckpoint()).toBe(true);
+      expect(agent.exportMessages()).toHaveLength(30);
+    });
+
+    it('returns null and saves no checkpoint for a short history', () => {
+      agent.loadMessages([
+        { role: 'user', content: 'Hi' },
+        { role: 'assistant', content: 'Hello' },
+      ]);
+
+      expect(agent.compactHistory()).toBeNull();
+      expect(agent.checkpointCount).toBe(0);
+      expect(agent.exportMessages()).toHaveLength(2);
+    });
+  });
+
   describe('run — streaming text', () => {
     it('streams text response from LLM', async () => {
       mockStream.mockReturnValue(makeStream());

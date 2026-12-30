@@ -23,6 +23,7 @@ vi.mock('../WebSearchTool.js', () => ({ executeWebSearch: vi.fn(() => 'websearch
 vi.mock('../GitHubTool.js', () => ({ executeGitHub: vi.fn(() => 'github ok') }));
 vi.mock('../EnterPlanModeTool.js', () => ({ executeEnterPlanMode: vi.fn(() => 'plan ok') }));
 vi.mock('../ExitPlanModeTool.js', () => ({ executeExitPlanMode: vi.fn(() => 'exitplan ok') }));
+vi.mock('../LaTeXTool.js', () => ({ executeLatex: vi.fn(() => 'latex ok') }));
 
 // Mock registry for Task tool
 vi.mock('../registry.js', () => ({
@@ -72,6 +73,7 @@ const defModules = {
   task: () => import('./task.def.js'),
   query: () => import('./query.def.js'),
   github: () => import('./github.def.js'),
+  latex: () => import('./latex.def.js'),
 } as const;
 
 describe('Tool Definitions', () => {

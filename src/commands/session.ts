@@ -25,6 +25,31 @@ export function cmdTag(ctx: CommandContext): DispatchResult {
   return { handled: true };
 }
 
+/**
+ * /compact — compress the conversation history on demand.
+ *
+ * The run loop already compacts automatically once the transcript exceeds the
+ * model's context budget; this lets the user do it early (after a long tool
+ * detour, say) without waiting for the budget to run out.
+ */
+export function cmdCompact(ctx: CommandContext): DispatchResult {
+  const result = ctx.agent.compactHistory();
+  if (!result) {
+    console.log('  Nothing to compact — history is already short.');
+    ctx.ui.promptUser();
+    return { handled: true };
+  }
+
+  const pct = result.tokensBefore > 0 ? Math.round((1 - result.tokensAfter / result.tokensBefore) * 100) : 0;
+  console.log(
+    `  Compacted: dropped ${result.dropped} messages, kept ${result.kept} (plus summary). ` +
+      `Est. tokens ${result.tokensBefore.toLocaleString()} → ${result.tokensAfter.toLocaleString()} (-${pct}%)`,
+  );
+  console.log('  Use /rewind to undo.');
+  ctx.ui.promptUser();
+  return { handled: true };
+}
+
 export function cmdCtxViz(ctx: CommandContext): DispatchResult {
   const usage = ctx.agent.getTokenUsage();
   const totalTokens = usage.inputTokens + usage.outputTokens;

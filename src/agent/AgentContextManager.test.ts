@@ -338,6 +338,98 @@ describe('AgentContextManager', () => {
     });
   });
 
+  describe('forceCompact (/compact)', () => {
+    it('compresses a long history, keeping the newest turns', () => {
+      // 41 messages so the retained span starts on an assistant turn — no
+      // summary/user merge, so the count is summary + keepRecent.
+      const messages: LLMMessage[] = Array.from({ length: 41 }, (_, i) => ({
+        role: i % 2 === 0 ? ('user' as const) : ('assistant' as const),
+        content: `Message ${i}`,
+      }));
+
+      const result = manager.forceCompact(messages);
+
+      expect(result).not.toBeNull();
+      expect(result!.dropped).toBe(35);
+      expect(result!.kept).toBe(6);
+      expect(messages).toHaveLength(7); // summary + 6 kept
+      expect(messages[0].content).toContain('[Prior context summary');
+      expect(messages[messages.length - 1].content).toBe('Message 40');
+      expect(result!.tokensAfter).toBeLessThan(result!.tokensBefore);
+    });
+
+    it('merges the summary into a retained user turn instead of doubling it', () => {
+      // 40 messages: the retained span starts on a user turn, which the
+      // summary (also a user message) folds into.
+      const messages: LLMMessage[] = Array.from({ length: 40 }, (_, i) => ({
+        role: i % 2 === 0 ? ('user' as const) : ('assistant' as const),
+        content: `Message ${i}`,
+      }));
+
+      manager.forceCompact(messages);
+
+      expect(messages).toHaveLength(6);
+      expect(messages[0].content).toContain('[Prior context summary');
+      expect(messages[0].content).toContain('Message 34');
+    });
+
+    it('does nothing for an already-short history', () => {
+      const messages: LLMMessage[] = [
+        { role: 'user', content: 'Hi' },
+        { role: 'assistant', content: 'Hello' },
+      ];
+
+      expect(manager.forceCompact(messages)).toBeNull();
+      expect(messages).toHaveLength(2);
+    });
+
+    it('never splits a tool_use/tool_result pair at the cut', () => {
+      const messages: LLMMessage[] = [
+        { role: 'user', content: 'start' },
+        ...Array.from({ length: 10 }, (_, i) => ({
+          role: i % 2 === 0 ? ('user' as const) : ('assistant' as const),
+          content: `Message ${i}`,
+        })),
+        { role: 'assistant', content: [{ type: 'tool_use' as const, id: 'tc_1', name: 'Read', input: {} }] },
+        { role: 'user', content: [{ type: 'tool_result' as const, tool_use_id: 'tc_1', content: 'result' }] },
+        { role: 'assistant', content: 'done' },
+      ];
+
+      manager.forceCompact(messages, 2);
+
+      const head = messages[1];
+      const opensWithToolResult =
+        head.role === 'user' && Array.isArray(head.content) && head.content.some((b) => b.type === 'tool_result');
+      expect(opensWithToolResult).toBe(false);
+    });
+
+    it('anchors the summary on the original task', () => {
+      const messages: LLMMessage[] = [
+        { role: 'user', content: 'Fix the login bug' },
+        ...Array.from({ length: 20 }, (_, i) => ({
+          role: i % 2 === 0 ? ('assistant' as const) : ('user' as const),
+          content: `Message ${i}`,
+        })),
+      ];
+
+      manager.forceCompact(messages, 4);
+
+      expect(messages[0].content).toContain('task: Fix the login bug');
+    });
+
+    it('clamps a nonsensical keepRecent to something usable', () => {
+      const messages: LLMMessage[] = Array.from({ length: 10 }, (_, i) => ({
+        role: i % 2 === 0 ? ('user' as const) : ('assistant' as const),
+        content: `Message ${i}`,
+      }));
+
+      const result = manager.forceCompact(messages, 0);
+
+      expect(result).not.toBeNull();
+      expect(result!.kept).toBe(1);
+    });
+  });
+
   describe('Edge Cases', () => {
     it('should handle empty message array', () => {
       const result = manager.summarizeContext([]);

@@ -73,7 +73,7 @@ const NETWORK_TOOLS = new Set([
 ]);
 
 /** Tools that shell out (checked against `bash` rules). */
-const SHELL_TOOLS = new Set(['Bash', 'PowerShell', 'LaunchApp']);
+const SHELL_TOOLS = new Set(['Bash', 'PowerShell', 'LaunchApp', 'LaTeXCompile']);
 
 /** Git tools that mutate local state but do not touch the network. */
 const GIT_LOCAL_TOOLS = new Set(['GitAdd', 'GitCommit', 'GitCheckout', 'GitMerge', 'GitReset', 'GitStash']);
@@ -110,6 +110,13 @@ export function permissionSubject(toolName: string, input: Record<string, unknow
     return '';
   };
 
+  if (toolName === 'LaTeXCompile') {
+    const target = pick('filePath', 'outputPath');
+    if (target) return target;
+    const content = input['content'];
+    if (typeof content === 'string' && content.trim()) return `latex:${content.trim().slice(0, 60)}`;
+    return 'latex';
+  }
   if (SHELL_TOOLS.has(toolName)) {
     return pick('command', 'script', 'cmd');
   }

@@ -5,6 +5,7 @@ describe('categoryOf', () => {
   it('classifies shell tools as bash', () => {
     expect(categoryOf('Bash')).toBe('bash');
     expect(categoryOf('PowerShell')).toBe('bash');
+    expect(categoryOf('LaTeXCompile')).toBe('bash');
   });
 
   it('classifies network tools as network', () => {
@@ -39,6 +40,12 @@ describe('categoryOf', () => {
 describe('permissionSubject', () => {
   it('uses the command for shell tools', () => {
     expect(permissionSubject('Bash', { command: 'rm -rf /tmp' })).toBe('rm -rf /tmp');
+  });
+
+  it('uses the target path for LaTeXCompile', () => {
+    expect(permissionSubject('LaTeXCompile', { filePath: 'paper.tex' })).toBe('paper.tex');
+    expect(permissionSubject('LaTeXCompile', { outputPath: 'out.pdf' })).toBe('out.pdf');
+    expect(permissionSubject('LaTeXCompile', { content: 'E = mc^2' })).toContain('latex:');
   });
 
   it('uses the URL for network tools', () => {
