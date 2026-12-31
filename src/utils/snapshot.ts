@@ -17,7 +17,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
-import { codeyangPath } from './paths.js';
+import { cyPath } from './paths.js';
 import { logger } from './logger.js';
 
 export type SnapshotKind = 'file' | 'tree' | 'move';
@@ -56,10 +56,10 @@ const MAX_TREE_BYTES = 40 * 1024 * 1024;
 const MAX_TREE_FILES = 5_000;
 
 /** Files that are never worth snapshotting. */
-const SKIP_NAMES = new Set(['node_modules', '.git', '.codeyang', 'dist', 'build', 'coverage', '.next']);
+const SKIP_NAMES = new Set(['node_modules', '.git', '.cy', 'dist', 'build', 'coverage', '.next']);
 
 function snapshotsRoot(): string {
-  return codeyangPath('snapshots');
+  return cyPath('snapshots');
 }
 
 let sessionDirCache: string | null = null;

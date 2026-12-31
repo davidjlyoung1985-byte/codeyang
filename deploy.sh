@@ -1,5 +1,5 @@
 #!/bin/bash
-# CodeYang 本地部署脚本
+# CY 本地部署脚本
 # 用法: ./deploy.sh [--skip-tests] [--skip-build] [--clean]
 
 set -e
@@ -39,7 +39,7 @@ for arg in "$@"; do
 done
 
 echo "=================================="
-echo "  CodeYang 本地部署脚本 v1.0"
+echo "  CY 本地部署脚本 v1.0"
 echo "=================================="
 echo ""
 
@@ -91,7 +91,7 @@ echo ""
 # 运行测试
 if [ "$SKIP_TESTS" = false ]; then
     echo "[6/7] 运行测试..."
-    export CODEYANG_BASH_LIMIT=10000
+    export CY_BASH_LIMIT=10000
     npm test -- --run
     echo "✅ 测试通过"
     echo ""
@@ -118,14 +118,14 @@ echo "=================================="
 echo ""
 echo "下一步:"
 echo "  1. 配置 API Key: npm start -- --api-key YOUR_KEY"
-echo "  2. 启动 CodeYang: npm start"
+echo "  2. 启动 CY: npm start"
 echo "  3. 查看帮助: npm start -- --help"
 echo ""
 echo "故障排查:"
 echo "  查看 TROUBLESHOOTING.md 了解常见问题"
 echo ""
 echo "环境变量（可选）:"
-echo "  CODEYANG_BASH_LIMIT=500      # 调整 Bash 限流"
-echo "  CODEYANG_DEBUG=true          # 启用调试日志"
+echo "  CY_BASH_LIMIT=500      # 调整 Bash 限流"
+echo "  CY_DEBUG=true          # 启用调试日志"
 echo "  NODE_OPTIONS=--max-old-space-size=4096  # 增加内存"
 echo ""

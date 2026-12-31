@@ -6,18 +6,18 @@ import { buildQtPrompt } from '../qt/index.js';
 import { buildBaseSystemPrompt } from './system-prompt.js';
 import { getPonytailPrompt, getPonytailLevel, type PonytailLevel } from './ponytail-prompt.js';
 import { logger } from '../utils/logger.js';
-import { codeyangPath, getCodeyangHome } from '../utils/paths.js';
+import { cyPath, getCYHome } from '../utils/paths.js';
 import { envIntOr, envBoolOr, envFloatOr } from '../config/envReader.js';
 
-const CONFIG_DIR = getCodeyangHome();
-const CONFIG_FILE = codeyangPath('config.json');
+const CONFIG_DIR = getCYHome();
+const CONFIG_FILE = cyPath('config.json');
 
 /**
  * 跨设备安全的原子写入。
  *
  * 先用临时文件写入，再 rename 到目标路径，这样对读者来说是原子的（文件内容要么完整要么不变）。
  *
- * rename() 在源和目标跨文件系统时抛出 EXDEV（例如 %TEMP% 在 C: 而 .codeyang 在 D:）。
+ * rename() 在源和目标跨文件系统时抛出 EXDEV（例如 %TEMP% 在 C: 而 .cy 在 D:）。
  * 此时回退到 copyFile + unlink，语义上仍是原子的（copyFile 是统计语义）。
  */
 async function safeRename(src: string, dest: string): Promise<void> {
@@ -197,7 +197,7 @@ export async function reloadConfig(): Promise<void> {
 export const config = {
   get model() {
     if (modelOverride) return modelOverride;
-    const envModel = process.env['CODEYANG_MODEL'];
+    const envModel = process.env['CY_MODEL'];
     if (envModel) return envModel;
     return localConfig.model || 'deepseek-chat';
   },
@@ -206,25 +206,23 @@ export const config = {
     localConfig.model = v;
   },
   get apiKey() {
-    return (
-      sessionApiKey || process.env['CODEYANG_API_KEY'] || process.env['DEEPSEEK_API_KEY'] || localConfig.apiKey || ''
-    );
+    return sessionApiKey || process.env['CY_API_KEY'] || process.env['DEEPSEEK_API_KEY'] || localConfig.apiKey || '';
   },
   get baseURL() {
-    const envUrl = process.env['CODEYANG_BASE_URL'];
+    const envUrl = process.env['CY_BASE_URL'];
     if (envUrl) return envUrl;
     return localConfig.apiBaseURL || 'https://api.deepseek.com/anthropic';
   },
   get provider() {
-    const envProvider = process.env['CODEYANG_PROVIDER'];
+    const envProvider = process.env['CY_PROVIDER'];
     if (envProvider) return envProvider;
     return localConfig.apiProvider || 'deepseek';
   },
   get maxTokens() {
-    return envIntOr('CODEYANG_MAX_TOKENS', 32000);
+    return envIntOr('CY_MAX_TOKENS', 32000);
   },
   get maxTurns(): number {
-    return envIntOr('CODEYANG_MAX_TURNS', 50);
+    return envIntOr('CY_MAX_TURNS', 50);
   },
 
   /**
@@ -233,21 +231,21 @@ export const config = {
    * streaming.ts. Range is clamped to [0, 2] (the API limit).
    */
   get temperature(): number {
-    const val = envFloatOr('CODEYANG_TEMPERATURE', 0.2);
+    const val = envFloatOr('CY_TEMPERATURE', 0.2);
     return Math.min(2, Math.max(0, val));
   },
   get autoVerify(): boolean {
-    return envBoolOr('CODEYANG_AUTO_VERIFY', true);
+    return envBoolOr('CY_AUTO_VERIFY', true);
   },
   get autoFixOnError(): boolean {
-    return envBoolOr('CODEYANG_AUTO_FIX', true);
+    return envBoolOr('CY_AUTO_FIX', true);
   },
   get watchMode(): boolean {
-    return envBoolOr('CODEYANG_WATCH', true);
+    return envBoolOr('CY_WATCH', true);
   },
 
   get cwd(): string {
-    const envCwd = process.env['CODEYANG_CWD'];
+    const envCwd = process.env['CY_CWD'];
     if (envCwd) return envCwd;
     return localConfig.cwd || process.cwd();
   },
@@ -261,7 +259,7 @@ export const config = {
    * config file sit underneath the environment.
    */
   get maxRetries(): number {
-    return envIntOr('CODEYANG_MAX_RETRIES', localConfig.maxRetries ?? 3);
+    return envIntOr('CY_MAX_RETRIES', localConfig.maxRetries ?? 3);
   },
 
   // Ponytail mode (lazy senior dev)
@@ -272,21 +270,21 @@ export const config = {
   // Reflexion configuration
   get reflexion() {
     return {
-      enabled: envBoolOr('CODEYANG_REFLEXION', true),
-      failureThreshold: envIntOr('CODEYANG_REFLEXION_THRESHOLD', 2),
-      maxReflections: envIntOr('CODEYANG_REFLEXION_MAX', 50),
-      autoInject: envBoolOr('CODEYANG_REFLEXION_AUTO_INJECT', true),
+      enabled: envBoolOr('CY_REFLEXION', true),
+      failureThreshold: envIntOr('CY_REFLEXION_THRESHOLD', 2),
+      maxReflections: envIntOr('CY_REFLEXION_MAX', 50),
+      autoInject: envBoolOr('CY_REFLEXION_AUTO_INJECT', true),
     };
   },
 
   // Planner configuration
   get planner() {
     return {
-      enabled: envBoolOr('CODEYANG_PLANNER', true),
-      autoDetect: envBoolOr('CODEYANG_PLANNER_AUTO', true),
-      complexityThreshold: envIntOr('CODEYANG_PLANNER_THRESHOLD', 3),
-      requireApproval: envBoolOr('CODEYANG_PLANNER_APPROVAL', true),
-      maxRetries: envIntOr('CODEYANG_PLANNER_RETRIES', 2),
+      enabled: envBoolOr('CY_PLANNER', true),
+      autoDetect: envBoolOr('CY_PLANNER_AUTO', true),
+      complexityThreshold: envIntOr('CY_PLANNER_THRESHOLD', 3),
+      requireApproval: envBoolOr('CY_PLANNER_APPROVAL', true),
+      maxRetries: envIntOr('CY_PLANNER_RETRIES', 2),
     };
   },
 

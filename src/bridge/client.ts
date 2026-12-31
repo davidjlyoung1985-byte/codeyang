@@ -1,5 +1,5 @@
 /**
- * Bridge Client — used by CodeYang to communicate with Claude Code.
+ * Bridge Client — used by CY to communicate with Claude Code.
  *
  * Provides functions to:
  * - Send tasks to Claude Code
@@ -12,12 +12,12 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { BridgeTask, BridgeMessage, AgentId } from './types.js';
-import { codeyangPath } from '../utils/paths.js';
-import { CodeYangError, ErrorCode } from '../errors/index.js';
+import { cyPath } from '../utils/paths.js';
+import { CYError, ErrorCode } from '../errors/index.js';
 
 // ── Configuration ─────────────────────────────────────────────────
 
-const BRIDGE_DIR = codeyangPath('bridge');
+const BRIDGE_DIR = cyPath('bridge');
 const CONFIG_FILE = join(BRIDGE_DIR, 'config.json');
 
 interface BridgeConnectionConfig {
@@ -38,7 +38,7 @@ async function loadConfig(): Promise<BridgeConnectionConfig> {
     const url = process.env['BRIDGE_URL'] || 'http://127.0.0.1:9876';
     const token = process.env['BRIDGE_TOKEN'] || '';
     if (!token) {
-      throw new CodeYangError('Bridge 未配置', ErrorCode.CONFIGURATION_ERROR, {
+      throw new CYError('Bridge 未配置', ErrorCode.CONFIGURATION_ERROR, {
         context: {},
         recoverable: true,
         userMessage:
@@ -77,7 +77,7 @@ async function apiFetch<T>(method: string, path: string, body?: unknown): Promis
   });
   if (!res.ok) {
     const errData = await res.json().catch(() => ({ error: res.statusText }));
-    throw new CodeYangError(`Bridge API 错误 (${res.status})`, ErrorCode.NETWORK_ERROR, {
+    throw new CYError(`Bridge API 错误 (${res.status})`, ErrorCode.NETWORK_ERROR, {
       context: { status: res.status, error: errData.error || res.statusText },
       recoverable: res.status >= 500,
     });
@@ -110,7 +110,7 @@ export async function checkBridgeHealth(): Promise<{
       signal: AbortSignal.timeout(10000),
     });
     if (res.status === 401) {
-      throw new CodeYangError('认证失败：无效的 bridge token', ErrorCode.AUTHENTICATION_ERROR, {
+      throw new CYError('认证失败：无效的 bridge token', ErrorCode.AUTHENTICATION_ERROR, {
         context: {},
         recoverable: false,
       });
@@ -119,7 +119,7 @@ export async function checkBridgeHealth(): Promise<{
     return await res.json();
   } catch (err) {
     // 认证错误 — 重新抛出让调用方知晓配置问题
-    if (err instanceof CodeYangError && err.code === ErrorCode.AUTHENTICATION_ERROR) {
+    if (err instanceof CYError && err.code === ErrorCode.AUTHENTICATION_ERROR) {
       throw err;
     }
     if (err instanceof TypeError && err.message.includes('fetch')) {
@@ -154,7 +154,7 @@ export async function sendTaskToClaude(
   },
 ): Promise<BridgeTask> {
   const task = await apiFetch<BridgeTask>('POST', '/api/tasks', {
-    from: 'codeyang',
+    from: 'cy',
     to: 'claude-code',
     title,
     description,
@@ -194,7 +194,7 @@ export async function waitForTask(taskId: string, timeoutMs = 300_000): Promise<
     await new Promise((resolve) => setTimeout(resolve, Math.min(pollInterval, remaining)));
   }
 
-  throw new CodeYangError(`任务 ${taskId} 超时`, ErrorCode.TIMEOUT_ERROR, {
+  throw new CYError(`任务 ${taskId} 超时`, ErrorCode.TIMEOUT_ERROR, {
     context: { taskId, timeoutMs },
     recoverable: false,
   });
@@ -208,7 +208,7 @@ export async function sendMessageToClaude(
   options?: { type?: string; inReplyTo?: string; taskId?: string; filePath?: string },
 ): Promise<BridgeMessage> {
   return apiFetch<BridgeMessage>('POST', '/api/messages', {
-    from: 'codeyang',
+    from: 'cy',
     to: 'claude-code',
     type: options?.type || 'text',
     content,
@@ -222,7 +222,7 @@ export async function sendMessageToClaude(
  * Read messages from Claude Code.
  */
 export async function getMessagesFromClaude(since?: string): Promise<BridgeMessage[]> {
-  const query = since ? `?agent=codeyang&since=${since}` : '?agent=codeyang';
+  const query = since ? `?agent=cy&since=${since}` : '?agent=cy';
   return apiFetch<BridgeMessage[]>('GET', `/api/messages${query}`);
 }
 
@@ -244,7 +244,7 @@ export async function writeSharedFile(
   return apiFetch<{ name: string; size: number }>('POST', '/api/shared', {
     name: fileName,
     content,
-    from: 'codeyang',
+    from: 'cy',
     to: notifyAgent || 'claude-code',
   });
 }

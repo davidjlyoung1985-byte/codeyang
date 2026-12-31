@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * CodeYangX — Desktop AI Coding Agent
+ * CYX — Desktop AI Coding Agent
  * Launches the Electron app. Uses the standard Electron bootstrap.
  *
- * Usage: codeyangx
+ * Usage: cyx
  */
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -15,10 +15,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const projectRoot = join(__dirname, '..');
 
 // The Electron app main process
-const mainJs = join(projectRoot, 'codeyangx', 'main.js');
+const mainJs = join(projectRoot, 'cyx', 'main.js');
 
 if (!existsSync(mainJs)) {
-  console.error(`CodeYangX: main.js not found at ${mainJs}`);
+  console.error(`CYX: main.js not found at ${mainJs}`);
   process.exit(1);
 }
 
@@ -34,7 +34,7 @@ function findElectron(): string {
 
 const electronBin = findElectron();
 
-console.log(`CodeYangX v${VERSION}`);
+console.log(`CYX v${VERSION}`);
 console.log('Launching desktop window...\n');
 
 const child = spawn(electronBin, [mainJs], {

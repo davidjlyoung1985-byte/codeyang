@@ -1,9 +1,9 @@
 @echo off
 chcp 65001 >nul
-title CodeYang ↔ Claude Code Bridge
+title CY ↔ Claude Code Bridge
 echo.
 echo  ╔══════════════════════════════════════════╗
-echo  ║   CodeYang ↔ Claude Code Bridge         ║
+echo  ║   CY ↔ Claude Code Bridge         ║
 echo  ╚══════════════════════════════════════════╝
 echo.
 echo  Starting bridge server...

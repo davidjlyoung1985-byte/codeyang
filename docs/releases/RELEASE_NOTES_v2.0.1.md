@@ -93,10 +93,10 @@ Continued from v2.0.0, this release includes comprehensive test coverage improve
 
 ```bash
 # Update package
-npm install codeyang@2.0.1
+npm install cy@2.0.1
 
 # Or with yarn
-yarn upgrade codeyang@2.0.1
+yarn upgrade cy@2.0.1
 ```
 
 No code changes required.

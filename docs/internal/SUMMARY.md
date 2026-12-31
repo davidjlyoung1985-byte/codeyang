@@ -1,4 +1,4 @@
-# CodeYang 修复完成摘要
+# CY 修复完成摘要
 
 ## 🎉 修复完成
 
@@ -101,7 +101,7 @@ npm publish
 # npm publish --access public
 
 # 4. 验证
-npm view codeyang
+npm view cy
 ```
 
 ---

@@ -22,7 +22,7 @@ describe('MCP presets', () => {
     }
   });
 
-  it('produces a config that passes codeyang MCP validation for every preset and alternative', () => {
+  it('produces a config that passes cy MCP validation for every preset and alternative', () => {
     for (const name of presetNames()) {
       const base = presetConfig(name);
       expect(validateMcpConfig(base!)).toEqual([]);

@@ -300,7 +300,7 @@ describe('rateLimiter', () => {
 
   /**
    * The limit used to be read at import time through a computed key
-   * (`process.env[`CODEYANG_${CATEGORY}_LIMIT`]` + `parseInt`), which meant:
+   * (`process.env[`CY_${CATEGORY}_LIMIT`]` + `parseInt`), which meant:
    *   - the env-drift guard could not see the read at all
    *   - `parseInt('abc')` produced NaN, and `length >= NaN` is always false, so
    *     a typo silently DISABLED the limit instead of reporting it
@@ -308,13 +308,7 @@ describe('rateLimiter', () => {
    *     tests could not affect it
    */
   describe('environment overrides', () => {
-    const ENV_KEYS = [
-      'CODEYANG_FILE_LIMIT',
-      'CODEYANG_NETWORK_LIMIT',
-      'CODEYANG_BASH_LIMIT',
-      'CODEYANG_GIT_LIMIT',
-      'CODEYANG_MCP_LIMIT',
-    ];
+    const ENV_KEYS = ['CY_FILE_LIMIT', 'CY_NETWORK_LIMIT', 'CY_BASH_LIMIT', 'CY_GIT_LIMIT', 'CY_MCP_LIMIT'];
     let saved: Record<string, string | undefined>;
 
     beforeEach(() => {
@@ -335,7 +329,7 @@ describe('rateLimiter', () => {
     });
 
     it('applies an override set after the module was imported', () => {
-      process.env['CODEYANG_MCP_LIMIT'] = '2';
+      process.env['CY_MCP_LIMIT'] = '2';
       resetRateLimit();
       expect(getRateLimitStats('mcp')?.max).toBe(2);
 
@@ -346,7 +340,7 @@ describe('rateLimiter', () => {
     });
 
     it('does not silently disable the limit when the value is garbage', () => {
-      process.env['CODEYANG_GIT_LIMIT'] = 'not-a-number';
+      process.env['CY_GIT_LIMIT'] = 'not-a-number';
       resetRateLimit();
 
       // Falls back to the default (50) instead of becoming NaN — a NaN limit
@@ -357,7 +351,7 @@ describe('rateLimiter', () => {
     });
 
     it('treats a non-positive limit as unlimited rather than blocking everything', () => {
-      process.env['CODEYANG_NETWORK_LIMIT'] = '0';
+      process.env['CY_NETWORK_LIMIT'] = '0';
       resetRateLimit();
       // 0 would mean "zero calls allowed" — worse than no limit at all.
       expect(() => checkRateLimit('network')).not.toThrow();

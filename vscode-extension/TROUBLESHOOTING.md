@@ -9,8 +9,8 @@
 ### 1. 重新加载 VS Code
 按 `Ctrl + Shift + P` → 输入 `Developer: Reload Window` → 回车
 
-### 2. 启动 CodeYang
-按 `Ctrl + Shift + P` → 输入 `CodeYang: Start Chat` → 回车
+### 2. 启动 CY
+按 `Ctrl + Shift + P` → 输入 `CY: Start Chat` → 回车
 
 ### 3. 测试连接
 在聊天框输入：`你好，测试连接`
@@ -19,14 +19,14 @@
 按 `Ctrl + Shift + P` → 输入 `Developer: Toggle Developer Tools` → 回车
 
 在 Console 标签查看详细错误信息：
-- `[CodeYang] API Error:` - HTTP 状态码和完整错误
-- `[CodeYang] Request URL:` - 使用的 API 端点
-- `[CodeYang] Model:` - 使用的模型
+- `[CY] API Error:` - HTTP 状态码和完整错误
+- `[CY] Request URL:` - 使用的 API 端点
+- `[CY] Model:` - 使用的模型
 
 ## 常见 403 错误原因
 
 ### 1. API Key 格式错误
-**检查**: `~/.codeyang/config.json`
+**检查**: `~/.cy/config.json`
 ```json
 {
   "apiKey": "sk-xxxxxxxxxxxxxxxx",  // 必须是 sk- 开头

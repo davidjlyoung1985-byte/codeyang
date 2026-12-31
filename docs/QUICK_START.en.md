@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Get CodeYang up and running in 5 minutes.
+Get CY up and running in 5 minutes.
 
 ## 🚀 Quick Installation
 
@@ -44,7 +44,7 @@ npm install
 # 2. Build the project
 npm run build
 
-# 3. Start CodeYang
+# 3. Start CY
 npm start
 ```
 
@@ -62,16 +62,16 @@ npm start -- --api-key YOUR_API_KEY
 #### Option B: Environment Variable
 ```bash
 # Linux/macOS
-export CODEYANG_API_KEY=your_key_here
+export CY_API_KEY=your_key_here
 npm start
 
 # Windows PowerShell
-$env:CODEYANG_API_KEY="your_key_here"
+$env:CY_API_KEY="your_key_here"
 npm start
 ```
 
 #### Option C: Configuration File
-Create or edit `~/.codeyang/config.json`:
+Create or edit `~/.cy/config.json`:
 ```json
 {
   "apiKey": "your_api_key",
@@ -117,7 +117,7 @@ You: What files are in this directory?
 /tools         # List available tools
 /sessions      # View saved sessions
 /clear         # Clear conversation
-/exit          # Quit CodeYang
+/exit          # Quit CY
 ```
 
 ---
@@ -143,10 +143,10 @@ npm install -g npm@latest
 ### Issue 3: API connection error
 ```bash
 # Check your API key
-echo $CODEYANG_API_KEY
+echo $CY_API_KEY
 
 # Test with debug mode
-CODEYANG_DEBUG=true npm start
+CY_DEBUG=true npm start
 ```
 
 For more troubleshooting, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
@@ -168,16 +168,16 @@ For more troubleshooting, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
 Create `.env` file in project root:
 ```bash
 # API Configuration
-CODEYANG_API_KEY=your_key_here
-CODEYANG_MODEL=deepseek-chat
-CODEYANG_BASE_URL=https://api.deepseek.com/v1
+CY_API_KEY=your_key_here
+CY_MODEL=deepseek-chat
+CY_BASE_URL=https://api.deepseek.com/v1
 
 # Performance
-CODEYANG_MAX_TOKENS=32000
-CODEYANG_BASH_LIMIT=500
+CY_MAX_TOKENS=32000
+CY_BASH_LIMIT=500
 
 # Debug (optional)
-CODEYANG_DEBUG=false
+CY_DEBUG=false
 ```
 
 ---

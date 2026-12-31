@@ -172,7 +172,7 @@ function isCloudMetadataEndpoint(url: string): boolean {
  * (`127.0.0.1.nip.io`, `localtest.me`, an attacker-controlled A record) passes.
  * That is a deliberate split — `tools/NetworkTool.ts#validateUrl` adds a DNS
  * lookup and is the entry point every network tool actually uses — but this
- * module is exported as a public API (`codeyang/security`), and a function
+ * module is exported as a public API (`cy/security`), and a function
  * named `validateUrl` reads like a complete check.
  *
  * If you are guarding a request with this function alone, you must resolve the

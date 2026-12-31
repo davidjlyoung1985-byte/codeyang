@@ -11,7 +11,7 @@ import { existsSync, statSync } from 'node:fs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import { execa } from 'execa';
-import { codeyangPath } from './paths.js';
+import { cyPath } from './paths.js';
 
 interface SymbolEntry {
   name: string;
@@ -20,7 +20,7 @@ interface SymbolEntry {
   line: number;
 }
 
-const CACHE_DIR = codeyangPath('cache');
+const CACHE_DIR = cyPath('cache');
 
 async function ensureCache() {
   await mkdir(CACHE_DIR, { recursive: true });

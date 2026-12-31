@@ -1,4 +1,4 @@
-# CodeYang 常见问题 (FAQ)
+# CY 常见问题 (FAQ)
 
 **版本**: 1.0  
 **更新时间**: 2026-09-12
@@ -19,9 +19,9 @@
 
 ## 一般问题
 
-### Q1: CodeYang 是什么？
+### Q1: CY 是什么？
 
-**A**: CodeYang 是一个 AI 驱动的编码助手，可以帮助你：
+**A**: CY 是一个 AI 驱动的编码助手，可以帮助你：
 - 编写和重构代码
 - 运行命令和管理 Git
 - 审查代码质量
@@ -30,11 +30,11 @@
 
 它使用大语言模型（LLM）理解自然语言指令并执行开发任务。
 
-### Q2: CodeYang 和 GitHub Copilot 有什么区别？
+### Q2: CY 和 GitHub Copilot 有什么区别？
 
 **A**: 主要区别：
 
-| 特性 | CodeYang | GitHub Copilot |
+| 特性 | CY | GitHub Copilot |
 |------|----------|----------------|
 | 范围 | 完整的代码库操作 | 主要是代码补全 |
 | 工具访问 | 文件系统、Git、命令行 | 有限 |
@@ -42,21 +42,21 @@
 | 学习能力 | 从错误中学习（Reflexion） | 无 |
 | Qt 支持 | 专门的 Qt/QML 工具 | 一般支持 |
 
-### Q3: CodeYang 免费吗？
+### Q3: CY 免费吗？
 
-**A**: CodeYang 本身采用 MIT + NO CLAUDE License (MITNC-1.0) —— MIT 风格条款适用于除 Anthropic, PBC 以外的所有人 —— 但你需要：
+**A**: CY 本身采用 MIT + NO CLAUDE License (MITNC-1.0) —— MIT 风格条款适用于除 Anthropic, PBC 以外的所有人 —— 但你需要：
 - LLM API 密钥（如 DeepSeek、OpenAI）
 - API 使用会产生费用
 
 ### Q4: 支持哪些 LLM？
 
-**A**: CodeYang 支持任何兼容 OpenAI API 的 LLM：
+**A**: CY 支持任何兼容 OpenAI API 的 LLM：
 - DeepSeek (默认)
 - OpenAI GPT-4/GPT-3.5
 - Claude (通过适配器)
 - 本地模型（如 Ollama）
 
-### Q5: CodeYang 的当前状态是什么？
+### Q5: CY 的当前状态是什么？
 
 **A**: 
 - **版本**: v1.1.0
@@ -71,13 +71,13 @@
 
 ## 安装和配置
 
-### Q6: 如何安装 CodeYang？
+### Q6: 如何安装 CY？
 
 **A**: 
 ```bash
 # 克隆仓库
-git clone https://github.com/davidjlyoung1985-byte/codeyang.git
-cd codeyang
+git clone https://github.com/davidjlyoung1985-byte/codeyang.git cy
+cd cy
 
 # 安装依赖
 npm install
@@ -103,9 +103,9 @@ npm start
 
 **A**: 在 `.env` 文件中：
 ```bash
-CODEYANG_API_KEY=your-api-key-here
-CODEYANG_BASE_URL=https://api.deepseek.com/v1
-CODEYANG_MODEL=deepseek-chat
+CY_API_KEY=your-api-key-here
+CY_BASE_URL=https://api.deepseek.com/v1
+CY_MODEL=deepseek-chat
 ```
 
 ### Q9: 可以使用本地 LLM 吗？
@@ -116,9 +116,9 @@ CODEYANG_MODEL=deepseek-chat
 # 启动模型
 ollama run codellama
 
-# 配置 CodeYang
-CODEYANG_BASE_URL=http://localhost:11434
-CODEYANG_MODEL=codellama
+# 配置 CY
+CY_BASE_URL=http://localhost:11434
+CY_MODEL=codellama
 ```
 
 ### Q10: 如何切换不同的 LLM？
@@ -133,9 +133,9 @@ CODEYANG_MODEL=codellama
 
 ## 功能和使用
 
-### Q11: CodeYang 可以做什么？
+### Q11: CY 可以做什么？
 
-**A**: CodeYang 可以：
+**A**: CY 可以：
 - ✅ 读取、编写、编辑文件
 - ✅ 运行命令（npm, git, 等）
 - ✅ 搜索代码
@@ -146,16 +146,16 @@ CODEYANG_MODEL=codellama
 - ✅ 从错误中学习（Reflexion）
 - ✅ 网络搜索和获取
 
-### Q12: CodeYang 不能做什么？
+### Q12: CY 不能做什么？
 
-**A**: CodeYang 不能：
+**A**: CY 不能：
 - ❌ 直接访问数据库
 - ❌ 访问受限网络资源
 - ❌ 执行需要 GUI 的操作
 - ❌ 访问外部服务（除非通过 API）
 - ❌ 保证 100% 正确的代码
 
-### Q13: 如何让 CodeYang 记住项目信息？
+### Q13: 如何让 CY 记住项目信息？
 
 **A**: 使用记忆系统：
 ```
@@ -178,7 +178,7 @@ CODEYANG_MODEL=codellama
 你: /load session-123   # 加载会话
 ```
 
-### Q15: 如何撤销 CodeYang 的更改？
+### Q15: 如何撤销 CY 的更改？
 
 **A**: 使用 Git：
 ```
@@ -193,11 +193,11 @@ CODEYANG_MODEL=codellama
 
 ## 性能和限制
 
-### Q16: CodeYang 可以处理大型项目吗？
+### Q16: CY 可以处理大型项目吗？
 
 **A**: 可以，但有限制：
 - **上下文窗口**: 依赖 LLM（通常 32k-100k tokens）
-- **策略**: CodeYang 使用上下文总结和选择性读取
+- **策略**: CY 使用上下文总结和选择性读取
 - **建议**: 分批处理大型重构
 
 ### Q17: 响应时间慢怎么办？
@@ -228,7 +228,7 @@ CODEYANG_MODEL=codellama
 - OpenAI: 有严格限制
 - 本地模型: 无限制
 
-CodeYang 有内置重试和错误处理。
+CY 有内置重试和错误处理。
 
 ### Q20: 可以离线使用吗？
 
@@ -283,19 +283,19 @@ npm start
 你: 帮我解决 [file] 中的冲突
 ```
 
-### Q25: CodeYang 不响应
+### Q25: CY 不响应
 
 **A**: 
 1. 检查进程是否还在运行
 2. 查看日志文件
-3. 重启 CodeYang
+3. 重启 CY
 4. 检查系统资源
 
 ---
 
 ## 安全和隐私
 
-### Q26: CodeYang 会泄露我的代码吗？
+### Q26: CY 会泄露我的代码吗？
 
 **A**: 不会。但要注意：
 - 代码会发送到 LLM API 进行处理
@@ -319,9 +319,9 @@ npm start
 - ❌ 不要与他人分享
 - ❌ 不要提交到版本控制
 
-### Q29: CodeYang 是否收集遥测数据？
+### Q29: CY 是否收集遥测数据？
 
-**A**: 不收集。CodeYang 是完全本地运行的工具。
+**A**: 不收集。CY 是完全本地运行的工具。
 
 ### Q30: 发现安全漏洞怎么办？
 
@@ -337,7 +337,7 @@ npm start
 
 ## 高级主题
 
-### Q31: 如何自定义 CodeYang 的行为？
+### Q31: 如何自定义 CY 的行为？
 
 **A**: 
 1. **环境变量** (`.env`)
@@ -361,7 +361,7 @@ export const MyTool = {
 
 ### Q33: 如何集成 CI/CD？
 
-**A**: CodeYang 可以在 CI 中使用：
+**A**: CY 可以在 CI 中使用：
 ```yaml
 # .github/workflows/code-review.yml
 - name: Code Review
@@ -371,9 +371,9 @@ export const MyTool = {
 
 ### Q34: 支持多语言项目吗？
 
-**A**: 是的，CodeYang 支持所有主流编程语言。它会自动检测项目语言并调整行为。
+**A**: 是的，CY 支持所有主流编程语言。它会自动检测项目语言并调整行为。
 
-### Q35: 如何贡献到 CodeYang？
+### Q35: 如何贡献到 CY？
 
 **A**: 
 1. Fork 仓库
@@ -384,7 +384,7 @@ export const MyTool = {
 
 ### Q36: Qt 项目支持有什么特别之处？
 
-**A**: CodeYang 自动检测 Qt 项目并提供：
+**A**: CY 自动检测 Qt 项目并提供：
 - Qt 特定工具（11 个）
 - QML 支持
 - Qt 5 → Qt 6 迁移助手

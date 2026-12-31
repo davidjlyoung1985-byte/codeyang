@@ -1,24 +1,24 @@
-Attribute VB_Name = "CodeYangAI"
-' CodeYang AI - WPS VBA 宏加载项
-' 安装: WPS → 开发工具 → Visual Basic → 导入 → CodeYangAI.bas
-' 使用: Alt+F8 → 运行 CodeYang_OpenPanel
+Attribute VB_Name = "CYAI"
+' CY AI - WPS VBA 宏加载项
+' 安装: WPS → 开发工具 → Visual Basic → 导入 → CYAI.bas
+' 使用: Alt+F8 → 运行 CY_OpenPanel
 
-' 打开 CodeYang 侧边栏
-Public Sub CodeYang_OpenPanel()
+' 打开 CY 侧边栏
+Public Sub CY_OpenPanel()
     On Error Resume Next
     
     ' 方式1: 使用 WebBrowser 控件创建侧边栏
     Dim panel As Object
-    Set panel = Application.CommandBars.Add("CodeYang", msoBarBottom, False, True)
+    Set panel = Application.CommandBars.Add("CY", msoBarBottom, False, True)
     If Not panel Is Nothing Then
         panel.Visible = True
         panel.Width = 400
         
         ' 创建 Web 浏览器
         Dim webCtrl As Object
-        Set webCtrl = Application.CommandBars("CodeYang").Controls.Add(msoControlActiveX, , , 1)
+        Set webCtrl = Application.CommandBars("CY").Controls.Add(msoControlActiveX, , , 1)
         If Not webCtrl Is Nothing Then
-            webCtrl.Caption = "CodeYang AI"
+            webCtrl.Caption = "CY AI"
             webCtrl.Visible = True
         End If
     End If
@@ -30,11 +30,11 @@ Public Sub CodeYang_OpenPanel()
     ' 尝试用 Shell 打开浏览器（兼容所有版本）
     Call Shell("rundll32.exe url.dll,FileProtocolHandler " & url, vbHide)
     
-    MsgBox "CodeYang AI 已启动" & vbCrLf & "浏览器已打开: " & url, vbInformation, "CodeYang"
+    MsgBox "CY AI 已启动" & vbCrLf & "浏览器已打开: " & url, vbInformation, "CY"
 End Sub
 
 ' 打开 WPS 适配版
-Public Sub CodeYang_OpenInWps()
+Public Sub CY_OpenInWps()
     On Error Resume Next
     
     ' 插入 Web 控件到当前文档
@@ -51,14 +51,14 @@ Public Sub CodeYang_OpenInWps()
             shp.Left = 0
             shp.Top = 0
             
-            ' 导航到 CodeYang
+            ' 导航到 CY
             shp.Object.Navigate "http://localhost:3000/taskpane.html"
         End If
     End If
 End Sub
 
-' 关闭 CodeYang 面板
-Public Sub CodeYang_ClosePanel()
+' 关闭 CY 面板
+Public Sub CY_ClosePanel()
     On Error Resume Next
-    Application.CommandBars("CodeYang").Delete
+    Application.CommandBars("CY").Delete
 End Sub

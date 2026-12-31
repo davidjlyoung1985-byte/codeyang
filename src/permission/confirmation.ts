@@ -40,7 +40,7 @@ let timeoutMs = DEFAULT_TIMEOUT_MS;
 
 /**
  * Override the confirmer. Passing `null` restores the default.
- * Intended for tests and for embedding CodeYang in a host that has its own UI.
+ * Intended for tests and for embedding CY in a host that has its own UI.
  */
 export function setConfirmer(next: Confirmer | null): void {
   confirmer = next;

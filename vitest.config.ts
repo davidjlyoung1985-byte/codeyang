@@ -40,7 +40,7 @@ export default defineConfig({
         'src/**/*.test.ts',
         'src/**/*.bench.ts',
         'src/index.ts',
-        'src/codeyangx.ts',
+        'src/cyx.ts',
         'src/web-server.ts',
         'src/commands.ts',
         'src/bridge/types.ts',

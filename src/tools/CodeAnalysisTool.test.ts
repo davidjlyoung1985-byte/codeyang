@@ -13,7 +13,7 @@ import {
   clearCache,
 } from './CodeAnalysisTool.js';
 
-const TEST_DIR = path.join(os.tmpdir(), 'codeyang-test-code-analysis');
+const TEST_DIR = path.join(os.tmpdir(), 'cy-test-code-analysis');
 
 describe('CodeAnalysisTool', () => {
   beforeEach(async () => {

@@ -1,6 +1,6 @@
 # Example 4: VS Code Extension Integration
 
-Learn how CodeYang integrates with VS Code as an extension.
+Learn how CY integrates with VS Code as an extension.
 
 ## What You'll Learn
 
@@ -57,11 +57,11 @@ Then press F5 in VS Code to launch the Extension Development Host.
 ```typescript
 // src/vscode-ext/extension.ts
 export function activate(context: vscode.ExtensionContext) {
-  const provider = new CodeYangViewProvider(context.extensionUri);
+  const provider = new CYViewProvider(context.extensionUri);
   
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider(
-      'codeyang.chatView',
+      'cy.chatView',
       provider
     )
   );
@@ -100,12 +100,12 @@ diagnostics.set(document.uri, [
 vscode.languages.registerCodeActionsProvider('typescript', {
   provideCodeActions(document, range) {
     const fix = new vscode.CodeAction(
-      'Ask CodeYang to fix this',
+      'Ask CY to fix this',
       vscode.CodeActionKind.QuickFix
     );
     fix.command = {
-      command: 'codeyang.fixIssue',
-      title: 'Fix with CodeYang',
+      command: 'cy.fixIssue',
+      title: 'Fix with CY',
       arguments: [document, range],
     };
     return [fix];
@@ -133,21 +133,21 @@ Update UI incrementally
 
 ## Extension Commands
 
-- `codeyang.openChat` - Open chat panel
-- `codeyang.askAboutSelection` - Send selection to agent
-- `codeyang.explainError` - Explain the error at cursor
-- `codeyang.generateTests` - Generate tests for current file
-- `codeyang.refactor` - Suggest refactorings
+- `cy.openChat` - Open chat panel
+- `cy.askAboutSelection` - Send selection to agent
+- `cy.explainError` - Explain the error at cursor
+- `cy.generateTests` - Generate tests for current file
+- `cy.refactor` - Suggest refactorings
 
 ## Configuration
 
 ```json
 // .vscode/settings.json
 {
-  "codeyang.apiKey": "your-key",
-  "codeyang.model": "claude-sonnet-4-20250514",
-  "codeyang.maxTokens": 4096,
-  "codeyang.autoSuggest": true
+  "cy.apiKey": "your-key",
+  "cy.model": "claude-sonnet-4-20250514",
+  "cy.maxTokens": 4096,
+  "cy.autoSuggest": true
 }
 ```
 
@@ -162,7 +162,7 @@ cd vscode-ext
 vsce package
 
 # Install .vsix file
-code --install-extension codeyang-0.7.1.vsix
+code --install-extension cy-0.7.1.vsix
 ```
 
 ## Testing
@@ -174,7 +174,7 @@ npm run test
 # Manual testing
 # 1. Press F5 to launch Extension Development Host
 # 2. Open a project
-# 3. Click CodeYang icon in sidebar
+# 3. Click CY icon in sidebar
 # 4. Type a message
 ```
 
@@ -182,7 +182,7 @@ npm run test
 
 **Webview Security**: Webviews run in isolated context. Use `postMessage` for communication.
 
-**Extension Activation**: Extensions activate on specific events (`onView:codeyang.chatView`, `onCommand:codeyang.*`).
+**Extension Activation**: Extensions activate on specific events (`onView:cy.chatView`, `onCommand:cy.*`).
 
 **Resource URIs**: Use `asWebviewUri()` to serve static files to webview.
 
@@ -192,7 +192,7 @@ npm run test
 
 ```typescript
 // Enable extension development logging
-const output = vscode.window.createOutputChannel('CodeYang');
+const output = vscode.window.createOutputChannel('CY');
 output.appendLine('Debug message');
 output.show();
 ```

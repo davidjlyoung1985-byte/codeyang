@@ -1,14 +1,14 @@
-[**codeyang v2.0.1**](../README.md)
+[**cy v2.0.1**](../README.md)
 
 ***
 
-[codeyang](../README.md) / ErrorCode
+[cy](../README.md) / ErrorCode
 
 # Enumeration: ErrorCode
 
-Defined in: [src/errors/CodeYangError.ts:11](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L11)
+Defined in: [src/errors/CYError.ts:11](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L11)
 
-CodeYangError — 统一错误处理系统
+CYError — 统一错误处理系统
 
 功能：
 - 统一的错误类型定义
@@ -22,7 +22,7 @@ CodeYangError — 统一错误处理系统
 
 > **TOOL\_EXECUTION\_FAILED**: `"TOOL_EXECUTION_FAILED"`
 
-Defined in: [src/errors/CodeYangError.ts:13](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L13)
+Defined in: [src/errors/CYError.ts:13](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L13)
 
 ***
 
@@ -30,7 +30,7 @@ Defined in: [src/errors/CodeYangError.ts:13](https://github.com/davidjlyoung1985
 
 > **TOOL\_NOT\_FOUND**: `"TOOL_NOT_FOUND"`
 
-Defined in: [src/errors/CodeYangError.ts:14](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L14)
+Defined in: [src/errors/CYError.ts:14](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L14)
 
 ***
 
@@ -38,7 +38,7 @@ Defined in: [src/errors/CodeYangError.ts:14](https://github.com/davidjlyoung1985
 
 > **TOOL\_INVALID\_INPUT**: `"TOOL_INVALID_INPUT"`
 
-Defined in: [src/errors/CodeYangError.ts:15](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L15)
+Defined in: [src/errors/CYError.ts:15](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L15)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [src/errors/CodeYangError.ts:15](https://github.com/davidjlyoung1985
 
 > **TOOL\_TIMEOUT**: `"TOOL_TIMEOUT"`
 
-Defined in: [src/errors/CodeYangError.ts:16](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L16)
+Defined in: [src/errors/CYError.ts:16](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L16)
 
 ***
 
@@ -54,7 +54,7 @@ Defined in: [src/errors/CodeYangError.ts:16](https://github.com/davidjlyoung1985
 
 > **LLM\_API\_ERROR**: `"LLM_API_ERROR"`
 
-Defined in: [src/errors/CodeYangError.ts:19](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L19)
+Defined in: [src/errors/CYError.ts:19](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L19)
 
 ***
 
@@ -62,7 +62,7 @@ Defined in: [src/errors/CodeYangError.ts:19](https://github.com/davidjlyoung1985
 
 > **LLM\_RATE\_LIMIT**: `"LLM_RATE_LIMIT"`
 
-Defined in: [src/errors/CodeYangError.ts:20](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L20)
+Defined in: [src/errors/CYError.ts:20](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L20)
 
 ***
 
@@ -70,7 +70,7 @@ Defined in: [src/errors/CodeYangError.ts:20](https://github.com/davidjlyoung1985
 
 > **LLM\_INVALID\_RESPONSE**: `"LLM_INVALID_RESPONSE"`
 
-Defined in: [src/errors/CodeYangError.ts:21](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L21)
+Defined in: [src/errors/CYError.ts:21](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L21)
 
 ***
 
@@ -78,7 +78,7 @@ Defined in: [src/errors/CodeYangError.ts:21](https://github.com/davidjlyoung1985
 
 > **LLM\_TIMEOUT**: `"LLM_TIMEOUT"`
 
-Defined in: [src/errors/CodeYangError.ts:22](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L22)
+Defined in: [src/errors/CYError.ts:22](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L22)
 
 ***
 
@@ -86,7 +86,7 @@ Defined in: [src/errors/CodeYangError.ts:22](https://github.com/davidjlyoung1985
 
 > **LLM\_AUTH\_FAILED**: `"LLM_AUTH_FAILED"`
 
-Defined in: [src/errors/CodeYangError.ts:23](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L23)
+Defined in: [src/errors/CYError.ts:23](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L23)
 
 ***
 
@@ -94,7 +94,7 @@ Defined in: [src/errors/CodeYangError.ts:23](https://github.com/davidjlyoung1985
 
 > **FILE\_NOT\_FOUND**: `"FILE_NOT_FOUND"`
 
-Defined in: [src/errors/CodeYangError.ts:26](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L26)
+Defined in: [src/errors/CYError.ts:26](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L26)
 
 ***
 
@@ -102,7 +102,7 @@ Defined in: [src/errors/CodeYangError.ts:26](https://github.com/davidjlyoung1985
 
 > **FILE\_READ\_ERROR**: `"FILE_READ_ERROR"`
 
-Defined in: [src/errors/CodeYangError.ts:27](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L27)
+Defined in: [src/errors/CYError.ts:27](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L27)
 
 ***
 
@@ -110,7 +110,7 @@ Defined in: [src/errors/CodeYangError.ts:27](https://github.com/davidjlyoung1985
 
 > **FILE\_WRITE\_ERROR**: `"FILE_WRITE_ERROR"`
 
-Defined in: [src/errors/CodeYangError.ts:28](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L28)
+Defined in: [src/errors/CYError.ts:28](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L28)
 
 ***
 
@@ -118,7 +118,7 @@ Defined in: [src/errors/CodeYangError.ts:28](https://github.com/davidjlyoung1985
 
 > **FILE\_PERMISSION\_DENIED**: `"FILE_PERMISSION_DENIED"`
 
-Defined in: [src/errors/CodeYangError.ts:29](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L29)
+Defined in: [src/errors/CYError.ts:29](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L29)
 
 ***
 
@@ -126,7 +126,7 @@ Defined in: [src/errors/CodeYangError.ts:29](https://github.com/davidjlyoung1985
 
 > **DIRECTORY\_NOT\_FOUND**: `"DIRECTORY_NOT_FOUND"`
 
-Defined in: [src/errors/CodeYangError.ts:30](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L30)
+Defined in: [src/errors/CYError.ts:30](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L30)
 
 ***
 
@@ -134,7 +134,7 @@ Defined in: [src/errors/CodeYangError.ts:30](https://github.com/davidjlyoung1985
 
 > **NETWORK\_ERROR**: `"NETWORK_ERROR"`
 
-Defined in: [src/errors/CodeYangError.ts:33](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L33)
+Defined in: [src/errors/CYError.ts:33](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L33)
 
 ***
 
@@ -142,7 +142,7 @@ Defined in: [src/errors/CodeYangError.ts:33](https://github.com/davidjlyoung1985
 
 > **NETWORK\_TIMEOUT**: `"NETWORK_TIMEOUT"`
 
-Defined in: [src/errors/CodeYangError.ts:34](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L34)
+Defined in: [src/errors/CYError.ts:34](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L34)
 
 ***
 
@@ -150,7 +150,7 @@ Defined in: [src/errors/CodeYangError.ts:34](https://github.com/davidjlyoung1985
 
 > **NETWORK\_CONNECTION\_REFUSED**: `"NETWORK_CONNECTION_REFUSED"`
 
-Defined in: [src/errors/CodeYangError.ts:35](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L35)
+Defined in: [src/errors/CYError.ts:35](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L35)
 
 ***
 
@@ -158,7 +158,7 @@ Defined in: [src/errors/CodeYangError.ts:35](https://github.com/davidjlyoung1985
 
 > **NETWORK\_DNS\_ERROR**: `"NETWORK_DNS_ERROR"`
 
-Defined in: [src/errors/CodeYangError.ts:36](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L36)
+Defined in: [src/errors/CYError.ts:36](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L36)
 
 ***
 
@@ -166,7 +166,7 @@ Defined in: [src/errors/CodeYangError.ts:36](https://github.com/davidjlyoung1985
 
 > **TIMEOUT\_ERROR**: `"TIMEOUT_ERROR"`
 
-Defined in: [src/errors/CodeYangError.ts:37](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L37)
+Defined in: [src/errors/CYError.ts:37](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L37)
 
 ***
 
@@ -174,7 +174,7 @@ Defined in: [src/errors/CodeYangError.ts:37](https://github.com/davidjlyoung1985
 
 > **PERMISSION\_DENIED**: `"PERMISSION_DENIED"`
 
-Defined in: [src/errors/CodeYangError.ts:40](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L40)
+Defined in: [src/errors/CYError.ts:40](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L40)
 
 ***
 
@@ -182,7 +182,7 @@ Defined in: [src/errors/CodeYangError.ts:40](https://github.com/davidjlyoung1985
 
 > **AUTH\_REQUIRED**: `"AUTH_REQUIRED"`
 
-Defined in: [src/errors/CodeYangError.ts:41](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L41)
+Defined in: [src/errors/CYError.ts:41](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L41)
 
 ***
 
@@ -190,7 +190,7 @@ Defined in: [src/errors/CodeYangError.ts:41](https://github.com/davidjlyoung1985
 
 > **AUTHENTICATION\_ERROR**: `"AUTHENTICATION_ERROR"`
 
-Defined in: [src/errors/CodeYangError.ts:42](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L42)
+Defined in: [src/errors/CYError.ts:42](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L42)
 
 ***
 
@@ -198,7 +198,7 @@ Defined in: [src/errors/CodeYangError.ts:42](https://github.com/davidjlyoung1985
 
 > **INSUFFICIENT\_PRIVILEGES**: `"INSUFFICIENT_PRIVILEGES"`
 
-Defined in: [src/errors/CodeYangError.ts:43](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L43)
+Defined in: [src/errors/CYError.ts:43](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L43)
 
 ***
 
@@ -206,7 +206,7 @@ Defined in: [src/errors/CodeYangError.ts:43](https://github.com/davidjlyoung1985
 
 > **CONFIG\_INVALID**: `"CONFIG_INVALID"`
 
-Defined in: [src/errors/CodeYangError.ts:46](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L46)
+Defined in: [src/errors/CYError.ts:46](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L46)
 
 ***
 
@@ -214,7 +214,7 @@ Defined in: [src/errors/CodeYangError.ts:46](https://github.com/davidjlyoung1985
 
 > **CONFIG\_MISSING**: `"CONFIG_MISSING"`
 
-Defined in: [src/errors/CodeYangError.ts:47](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L47)
+Defined in: [src/errors/CYError.ts:47](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L47)
 
 ***
 
@@ -222,7 +222,7 @@ Defined in: [src/errors/CodeYangError.ts:47](https://github.com/davidjlyoung1985
 
 > **CONFIG\_PARSE\_ERROR**: `"CONFIG_PARSE_ERROR"`
 
-Defined in: [src/errors/CodeYangError.ts:48](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L48)
+Defined in: [src/errors/CYError.ts:48](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L48)
 
 ***
 
@@ -230,7 +230,7 @@ Defined in: [src/errors/CodeYangError.ts:48](https://github.com/davidjlyoung1985
 
 > **CONFIGURATION\_ERROR**: `"CONFIGURATION_ERROR"`
 
-Defined in: [src/errors/CodeYangError.ts:49](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L49)
+Defined in: [src/errors/CYError.ts:49](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L49)
 
 ***
 
@@ -238,7 +238,7 @@ Defined in: [src/errors/CodeYangError.ts:49](https://github.com/davidjlyoung1985
 
 > **VALIDATION\_ERROR**: `"VALIDATION_ERROR"`
 
-Defined in: [src/errors/CodeYangError.ts:52](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L52)
+Defined in: [src/errors/CYError.ts:52](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L52)
 
 ***
 
@@ -246,7 +246,7 @@ Defined in: [src/errors/CodeYangError.ts:52](https://github.com/davidjlyoung1985
 
 > **INVALID\_ARGUMENT**: `"INVALID_ARGUMENT"`
 
-Defined in: [src/errors/CodeYangError.ts:53](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L53)
+Defined in: [src/errors/CYError.ts:53](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L53)
 
 ***
 
@@ -254,7 +254,7 @@ Defined in: [src/errors/CodeYangError.ts:53](https://github.com/davidjlyoung1985
 
 > **MISSING\_REQUIRED\_FIELD**: `"MISSING_REQUIRED_FIELD"`
 
-Defined in: [src/errors/CodeYangError.ts:54](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L54)
+Defined in: [src/errors/CYError.ts:54](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L54)
 
 ***
 
@@ -262,7 +262,7 @@ Defined in: [src/errors/CodeYangError.ts:54](https://github.com/davidjlyoung1985
 
 > **INVALID\_STATE**: `"INVALID_STATE"`
 
-Defined in: [src/errors/CodeYangError.ts:57](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L57)
+Defined in: [src/errors/CYError.ts:57](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L57)
 
 ***
 
@@ -270,7 +270,7 @@ Defined in: [src/errors/CodeYangError.ts:57](https://github.com/davidjlyoung1985
 
 > **OPERATION\_NOT\_ALLOWED**: `"OPERATION_NOT_ALLOWED"`
 
-Defined in: [src/errors/CodeYangError.ts:58](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L58)
+Defined in: [src/errors/CYError.ts:58](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L58)
 
 ***
 
@@ -278,7 +278,7 @@ Defined in: [src/errors/CodeYangError.ts:58](https://github.com/davidjlyoung1985
 
 > **RESOURCE\_LOCKED**: `"RESOURCE_LOCKED"`
 
-Defined in: [src/errors/CodeYangError.ts:59](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L59)
+Defined in: [src/errors/CYError.ts:59](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L59)
 
 ***
 
@@ -286,7 +286,7 @@ Defined in: [src/errors/CodeYangError.ts:59](https://github.com/davidjlyoung1985
 
 > **CIRCUIT\_BREAKER\_OPEN**: `"CIRCUIT_BREAKER_OPEN"`
 
-Defined in: [src/errors/CodeYangError.ts:60](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L60)
+Defined in: [src/errors/CYError.ts:60](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L60)
 
 ***
 
@@ -294,7 +294,7 @@ Defined in: [src/errors/CodeYangError.ts:60](https://github.com/davidjlyoung1985
 
 > **RESOURCE\_NOT\_FOUND**: `"RESOURCE_NOT_FOUND"`
 
-Defined in: [src/errors/CodeYangError.ts:63](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L63)
+Defined in: [src/errors/CYError.ts:63](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L63)
 
 ***
 
@@ -302,7 +302,7 @@ Defined in: [src/errors/CodeYangError.ts:63](https://github.com/davidjlyoung1985
 
 > **RESOURCE\_EXHAUSTED**: `"RESOURCE_EXHAUSTED"`
 
-Defined in: [src/errors/CodeYangError.ts:64](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L64)
+Defined in: [src/errors/CYError.ts:64](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L64)
 
 ***
 
@@ -310,7 +310,7 @@ Defined in: [src/errors/CodeYangError.ts:64](https://github.com/davidjlyoung1985
 
 > **QUOTA\_EXCEEDED**: `"QUOTA_EXCEEDED"`
 
-Defined in: [src/errors/CodeYangError.ts:65](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L65)
+Defined in: [src/errors/CYError.ts:65](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L65)
 
 ***
 
@@ -318,7 +318,7 @@ Defined in: [src/errors/CodeYangError.ts:65](https://github.com/davidjlyoung1985
 
 > **INTERNAL\_ERROR**: `"INTERNAL_ERROR"`
 
-Defined in: [src/errors/CodeYangError.ts:68](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L68)
+Defined in: [src/errors/CYError.ts:68](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L68)
 
 ***
 
@@ -326,7 +326,7 @@ Defined in: [src/errors/CodeYangError.ts:68](https://github.com/davidjlyoung1985
 
 > **NOT\_IMPLEMENTED**: `"NOT_IMPLEMENTED"`
 
-Defined in: [src/errors/CodeYangError.ts:69](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L69)
+Defined in: [src/errors/CYError.ts:69](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L69)
 
 ***
 
@@ -334,7 +334,7 @@ Defined in: [src/errors/CodeYangError.ts:69](https://github.com/davidjlyoung1985
 
 > **DEPRECATED**: `"DEPRECATED"`
 
-Defined in: [src/errors/CodeYangError.ts:70](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L70)
+Defined in: [src/errors/CYError.ts:70](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L70)
 
 ***
 
@@ -342,4 +342,4 @@ Defined in: [src/errors/CodeYangError.ts:70](https://github.com/davidjlyoung1985
 
 > **UNKNOWN\_ERROR**: `"UNKNOWN_ERROR"`
 
-Defined in: [src/errors/CodeYangError.ts:73](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L73)
+Defined in: [src/errors/CYError.ts:73](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L73)

@@ -2,7 +2,7 @@
 
 ## Avoiding Test Pollution
 
-Tests should **never** write to `~/.codeyang/` or other user directories. Use temporary directories instead.
+Tests should **never** write to `~/.cy/` or other user directories. Use temporary directories instead.
 
 ### Use Test Helpers
 
@@ -16,17 +16,17 @@ describe('MyFeature', () => {
   beforeEach(async () => {
     testDir = await createTestDir('myfeature');
     // Override environment to use test directory
-    process.env.CODEYANG_HOME = testDir;
+    process.env.CY_HOME = testDir;
   });
 
   afterEach(async () => {
     await cleanupTestDir(testDir);
-    delete process.env.CODEYANG_HOME;
+    delete process.env.CY_HOME;
   });
 
   it('should not pollute user directory', async () => {
     // Your test code here
-    // All file operations will use testDir instead of ~/.codeyang/
+    // All file operations will use testDir instead of ~/.cy/
   });
 });
 ```
@@ -42,24 +42,24 @@ The `vitest.setup.ts` file handles global cleanup:
 Before committing tests, verify:
 - ✅ Uses `createTestDir()` for file operations
 - ✅ Has `afterEach()` cleanup
-- ✅ Doesn't hardcode `~/.codeyang/` paths
+- ✅ Doesn't hardcode `~/.cy/` paths
 - ✅ Restores environment variables after test
-- ✅ Runs `npm test` without leaving files in `~/.codeyang/`
+- ✅ Runs `npm test` without leaving files in `~/.cy/`
 
 ### Verifying No Pollution
 
 ```bash
 # Before running tests
-ls -la ~/.codeyang/
+ls -la ~/.cy/
 
 # Run tests
 npm test
 
 # After tests - should be unchanged
-ls -la ~/.codeyang/
+ls -la ~/.cy/
 ```
 
-If you see new files in `~/.codeyang/` after testing, the test needs fixing.
+If you see new files in `~/.cy/` after testing, the test needs fixing.
 
 ## Coverage Goals
 

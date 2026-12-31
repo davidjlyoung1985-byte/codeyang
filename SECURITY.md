@@ -21,7 +21,7 @@ Instead, report them via one of these channels:
 
 2. **Email** (if GitHub not available)
    - Send to: [your-security-email@example.com]
-   - Subject: "[SECURITY] CodeYang Vulnerability Report"
+   - Subject: "[SECURITY] CY Vulnerability Report"
 
 ### What to Include
 
@@ -29,7 +29,7 @@ Please provide:
 - **Description**: What the vulnerability is
 - **Impact**: What an attacker could do
 - **Reproduction**: Step-by-step to reproduce
-- **Environment**: OS, Node version, CodeYang version
+- **Environment**: OS, Node version, CY version
 - **Severity**: Your assessment (Critical/High/Medium/Low)
 - **Suggested Fix**: If you have one
 
@@ -47,7 +47,7 @@ We'll keep you informed throughout the process.
 
 ## Security Measures
 
-CodeYang implements multiple security layers:
+CY implements multiple security layers:
 
 ### 1. Input Validation
 
@@ -164,27 +164,27 @@ import 'dotenv/config';
 **Use appropriate permission level:**
 ```bash
 # Ask for confirmation (safest)
-codeyang --permission ask
+cy --permission ask
 
 # Auto-allow safe operations
-codeyang --permission auto
+cy --permission auto
 
 # Manual control
-codeyang --permission deny
+cy --permission deny
 ```
 
 ### 3. Deny List
 
 **Add project-specific dangerous commands:**
 ```bash
-export CODEYANG_DENY_COMMANDS="deploy,kubectl,terraform"
+export CY_DENY_COMMANDS="deploy,kubectl,terraform"
 ```
 
 ### 4. Sandbox Mode
 
 **Enable for untrusted code:**
 ```bash
-export CODEYANG_SANDBOX_ENABLED=true
+export CY_SANDBOX_ENABLED=true
 ```
 
 ### 5. Audit Logs
@@ -192,7 +192,7 @@ export CODEYANG_SANDBOX_ENABLED=true
 **Review security events:**
 ```bash
 # Check audit log
-cat .codeyang/audit.jsonl | grep -i "denied\|blocked\|security"
+cat .cy/audit.jsonl | grep -i "denied\|blocked\|security"
 ```
 
 ## Known Limitations
@@ -200,7 +200,7 @@ cat .codeyang/audit.jsonl | grep -i "denied\|blocked\|security"
 ### 1. AI Model Behavior
 - LLM outputs are probabilistic and may be unpredictable
 - Always review generated code before production use
-- CodeYang cannot guarantee LLM won't generate insecure code
+- CY cannot guarantee LLM won't generate insecure code
 
 ### 2. Shell Access
 - BashTool grants shell access with user permissions
@@ -245,7 +245,7 @@ We follow **coordinated disclosure**:
 
 ## Security Hall of Fame
 
-Thank you to researchers who've helped secure CodeYang:
+Thank you to researchers who've helped secure CY:
 
 - _No reports yet — be the first!_
 

@@ -1,6 +1,6 @@
 # Evolving Modules
 
-These modules **ship in every CodeYang build** and are wired into the main
+These modules **ship in every CY build** and are wired into the main
 product. The directory name reflects that their internal APIs may still change
 between minor versions — it does **not** mean they are dead code or off by
 default.

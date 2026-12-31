@@ -1,4 +1,4 @@
-# CodeYang 故障排查指南
+# CY 故障排查指南
 
 ## 🚨 常见问题
 
@@ -13,7 +13,7 @@
 
 #### **原因**
 
-CodeYang 内置了限流保护机制，防止 DoS 攻击。默认限制：
+CY 内置了限流保护机制，防止 DoS 攻击。默认限制：
 
 - Bash 命令: 200 次/分钟
 - 网络请求: 50 次/分钟
@@ -30,21 +30,21 @@ CodeYang 内置了限流保护机制，防止 DoS 攻击。默认限制：
 
 ```bash
 # Linux/Mac
-CODEYANG_BASH_LIMIT=500 npm start
+CY_BASH_LIMIT=500 npm start
 
 # Windows PowerShell
-$env:CODEYANG_BASH_LIMIT=500; npm start
+$env:CY_BASH_LIMIT=500; npm start
 
 # Windows CMD
-set CODEYANG_BASH_LIMIT=500 && npm start
+set CY_BASH_LIMIT=500 && npm start
 ```
 
 **永久调整（添加到 .env 或系统环境变量）**:
 
 ```bash
 # 创建 .env 文件
-echo "CODEYANG_BASH_LIMIT=500" >> .env
-echo "CODEYANG_NETWORK_LIMIT=100" >> .env
+echo "CY_BASH_LIMIT=500" >> .env
+echo "CY_NETWORK_LIMIT=100" >> .env
 ```
 
 ##### 方案 B: 修改源码
@@ -84,7 +84,7 @@ Error: Network timeout
 1. **检查 API Key 是否配置**:
 
 ```bash
-cat ~/.codeyang/config.json
+cat ~/.cy/config.json
 ```
 
 2. **重新设置 API Key**:
@@ -119,7 +119,7 @@ Command blocked by security policy
 
 #### **原因**
 
-CodeYang 检测到危险命令（如 `rm -rf`）并要求确认。
+CY 检测到危险命令（如 `rm -rf`）并要求确认。
 
 #### **解决方案**
 
@@ -127,7 +127,7 @@ CodeYang 检测到危险命令（如 `rm -rf`）并要求确认。
    - 在提示时输入 `allow`
 
 2. **永久允许（谨慎使用）**:
-   编辑 `~/.codeyang/permissions.json`:
+   编辑 `~/.cy/permissions.json`:
    ```json
    {
      "bash": {
@@ -172,7 +172,7 @@ npm test
 运行测试时禁用限流:
 
 ```bash
-CODEYANG_BASH_LIMIT=10000 npm test
+CY_BASH_LIMIT=10000 npm test
 ```
 
 ---
@@ -183,7 +183,7 @@ CODEYANG_BASH_LIMIT=10000 npm test
 
 ```bash
 # 启用调试日志
-CODEYANG_DEBUG=true npm start
+CY_DEBUG=true npm start
 
 # 或修改日志级别
 export LOG_LEVEL=debug
@@ -197,10 +197,10 @@ npm start
 npm start -- --list-sessions
 
 # 查看配置
-cat ~/.codeyang/config.json
+cat ~/.cy/config.json
 
 # 查看权限设置
-cat ~/.codeyang/permissions.json
+cat ~/.cy/permissions.json
 ```
 
 ---
@@ -217,12 +217,12 @@ cat ~/.codeyang/permissions.json
 
 | 变量名                   | 说明              | 默认值                    |
 | ------------------------ | ----------------- | ------------------------- |
-| `CODEYANG_API_KEY`       | Anthropic API Key | 必需                      |
-| `CODEYANG_BASH_LIMIT`    | Bash 命令限流     | 200                       |
-| `CODEYANG_NETWORK_LIMIT` | 网络请求限流      | 50                        |
-| `CODEYANG_FILE_LIMIT`    | 文件操作限流      | 100                       |
-| `CODEYANG_GIT_LIMIT`     | Git 操作限流      | 50                        |
-| `CODEYANG_DEBUG`         | 启用调试日志      | false                     |
+| `CY_API_KEY`       | Anthropic API Key | 必需                      |
+| `CY_BASH_LIMIT`    | Bash 命令限流     | 200                       |
+| `CY_NETWORK_LIMIT` | 网络请求限流      | 50                        |
+| `CY_FILE_LIMIT`    | 文件操作限流      | 100                       |
+| `CY_GIT_LIMIT`     | Git 操作限流      | 50                        |
+| `CY_DEBUG`         | 启用调试日志      | false                     |
 | `ANTHROPIC_BASE_URL`     | API 基础 URL      | https://api.anthropic.com |
 | `NODE_OPTIONS`           | Node.js 选项      | -                         |
 

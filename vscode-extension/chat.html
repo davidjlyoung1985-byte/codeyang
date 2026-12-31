@@ -143,7 +143,7 @@ input:checked + .toggle-slider:before { transform: translateX(20px); }
 </div>
 <div id="setup-hint" style="display:block;">🚀 DeepSeek Anthropic API (https://api.deepseek.com/anthropic) · Claude model names auto-map: opus→v4-pro, sonnet/haiku→v4-flash · Get key: platform.deepseek.com</div>
 <div id="messages"></div>
-<div id="loading"><span class="spinner"></span> CodeYang is thinking...</div>
+<div id="loading"><span class="spinner"></span> CY is thinking...</div>
 <div id="error-banner"></div>
 <div id="settings-bar">
   <label class="settings-label">
@@ -155,7 +155,7 @@ input:checked + .toggle-slider:before { transform: translateX(20px); }
   </label>
 </div>
 <div id="input-area">
-  <textarea id="input" rows="2" placeholder="Ask CodeYang to help with code..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send();}"></textarea>
+  <textarea id="input" rows="2" placeholder="Ask CY to help with code..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send();}"></textarea>
   <button id="send" onclick="send()">Send</button>
 </div>
 <div id="question-area" style="display:none; padding:8px 16px; border-top:1px solid #333; background:#252526; align-items:center; gap:8px;">
@@ -277,7 +277,7 @@ function addAssistantMessage(content) {
   var div = document.createElement('div');
   div.className = 'msg assistant';
   div.dataset.content = content;
-  div.innerHTML = '<div class="label">CodeYang</div><div class="assistant-content">' + renderMarkdown(content) + '</div>';
+  div.innerHTML = '<div class="label">CY</div><div class="assistant-content">' + renderMarkdown(content) + '</div>';
   messages.appendChild(div);
   scrollToBottom();
   return div;

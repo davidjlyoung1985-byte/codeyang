@@ -12,11 +12,11 @@ describe('CLI Index - Extended Coverage', () => {
       expect(resolved).toBe('cli-key');
     });
 
-    it('should fall back to CODEYANG_API_KEY', () => {
-      const envKey = 'codeyang-key';
+    it('should fall back to CY_API_KEY', () => {
+      const envKey = 'cy-key';
       const fallbackKey = 'fallback-key';
       const resolved = envKey || fallbackKey;
-      expect(resolved).toBe('codeyang-key');
+      expect(resolved).toBe('cy-key');
     });
 
     it('should fall back to DEEPSEEK_API_KEY', () => {
@@ -133,16 +133,16 @@ describe('CLI Index - Extended Coverage', () => {
 
   describe('Environment variable priority', () => {
     it('should respect priority order', () => {
-      // Priority: CLI > CODEYANG_API_KEY > DEEPSEEK_API_KEY
+      // Priority: CLI > CY_API_KEY > DEEPSEEK_API_KEY
       const cliKey = 'cli-key';
-      const codeyangKey = 'codeyang-key';
+      const cyKey = 'cy-key';
       const deepseekKey = 'deepseek-key';
 
-      const resolved1 = cliKey || codeyangKey || deepseekKey;
+      const resolved1 = cliKey || cyKey || deepseekKey;
       expect(resolved1).toBe('cli-key');
 
-      const resolved2 = codeyangKey || deepseekKey;
-      expect(resolved2).toBe('codeyang-key');
+      const resolved2 = cyKey || deepseekKey;
+      expect(resolved2).toBe('cy-key');
 
       const resolved3 = deepseekKey;
       expect(resolved3).toBe('deepseek-key');

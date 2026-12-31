@@ -165,7 +165,7 @@ describe('SelfDiagnostic', () => {
       const report = await diagnostic.runHealthCheck();
       const formatted = diagnostic.formatReport(report);
 
-      expect(formatted).toContain('CodeYang Health Check Report');
+      expect(formatted).toContain('CY Health Check Report');
       expect(formatted).toContain('Overall Status');
       expect(formatted).toContain('Summary');
     });

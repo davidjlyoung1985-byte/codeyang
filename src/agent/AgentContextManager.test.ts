@@ -481,7 +481,7 @@ describe('AgentContextManager', () => {
 
   describe('Debug Mode', () => {
     it('should log warnings in debug mode', async () => {
-      process.env.CODEYANG_DEBUG = 'true';
+      process.env.CY_DEBUG = 'true';
 
       const getMemoryVersionSpy = vi.spyOn(memoryStore, 'getMemoryVersion');
       // First call for cache check returns 1
@@ -494,7 +494,7 @@ describe('AgentContextManager', () => {
       const prompt = await manager.getSystemPrompt();
 
       expect(prompt).toBeDefined();
-      delete process.env.CODEYANG_DEBUG;
+      delete process.env.CY_DEBUG;
     });
   });
 });

@@ -374,7 +374,7 @@ export class CliUI {
       } else if (msg.role === 'assistant') {
         if (msg.content) {
           process.stdout.write('\n');
-          console.log(`${c.bold(c.green('  🤖 CodeYang'))} ${c.dim(`[#${turnIndex}]`)}`);
+          console.log(`${c.bold(c.green('  🤖 CY'))} ${c.dim(`[#${turnIndex}]`)}`);
           const rendered = renderMarkdown(msg.content);
           console.log(rendered);
         }
@@ -476,7 +476,7 @@ export class CliUI {
     console.log(
       c.cyan('  │') +
         '  ' +
-        c.bold(c.green('CodeYang')) +
+        c.bold(c.green('CY')) +
         c.dim(' v' + VERSION) +
         c.dim(' — AI Coding Agent') +
         ' '.repeat(w - 36 - VERSION.length) +
@@ -495,7 +495,7 @@ export class CliUI {
       `  ${c.dim('Commands:')} ${c.cyan('/review')} ${c.cyan('/fix')} ${c.cyan('/gen-commit')} ${c.cyan('/sessions')} ${c.cyan('/stats')} ${c.cyan('/model')} ${c.dim('·')} ${c.dim('Ctrl+C to exit')}`,
     );
     console.log(
-      `  ${c.dim('Profile:')} ${c.dim('~/.codeyang/profile.md')}  ${c.dim('Knowledge:')} ${c.dim('~/.codeyang/knowledge/*.md')}`,
+      `  ${c.dim('Profile:')} ${c.dim('~/.cy/profile.md')}  ${c.dim('Knowledge:')} ${c.dim('~/.cy/knowledge/*.md')}`,
     );
     console.log('');
     hr('ready');
@@ -536,7 +536,7 @@ export class CliUI {
     this.isThinkingActive = true;
     this.thinkingShown = false;
     process.stdout.write('\n');
-    console.log(`${c.bold(c.green('  🤖 CodeYang'))}${c.dim(':')} ${c.dim('(Ctrl+C 或 ESC 停止 thinking)')}`);
+    console.log(`${c.bold(c.green('  🤖 CY'))}${c.dim(':')} ${c.dim('(Ctrl+C 或 ESC 停止 thinking)')}`);
     process.stdout.write('\n');
   }
 

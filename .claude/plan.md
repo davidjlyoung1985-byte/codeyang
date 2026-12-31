@@ -1,4 +1,4 @@
-# CodeYang 高优先级改进实施计划
+# CY 高优先级改进实施计划
 
 ## 项目现状分析
 
@@ -112,7 +112,7 @@
 // 创建防火墙规则阻塞特定进程的出站连接
 function createWindowsNetworkBlock(processPath: string, pid: number): void {
   execSync(`netsh advfirewall firewall add rule 
-    name="CodeYang_Sandbox_${pid}" 
+    name="CY_Sandbox_${pid}" 
     dir=out action=block 
     program="${processPath}" 
     enable=yes`);
@@ -120,7 +120,7 @@ function createWindowsNetworkBlock(processPath: string, pid: number): void {
 
 function removeWindowsNetworkBlock(pid: number): void {
   execSync(`netsh advfirewall firewall delete rule 
-    name="CodeYang_Sandbox_${pid}"`);
+    name="CY_Sandbox_${pid}"`);
 }
 ```
 

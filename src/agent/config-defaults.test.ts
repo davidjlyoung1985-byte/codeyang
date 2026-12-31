@@ -9,10 +9,10 @@ import { getEnvSpec, envNames } from '../config/env.js';
  * whatever it says. Before this test existed the two drifted silently and
  * nothing caught it:
  *
- *   CODEYANG_MAX_TOKENS    spec 32000   code 8192
- *   CODEYANG_MAX_TURNS     spec 50      code 40
- *   CODEYANG_SEARCH_API    spec google  code duckduckgo
- *   CODEYANG_PLANNER       spec false   code true
+ *   CY_MAX_TOKENS    spec 32000   code 8192
+ *   CY_MAX_TURNS     spec 50      code 40
+ *   CY_SEARCH_API    spec google  code duckduckgo
+ *   CY_PLANNER       spec false   code true
  *
  * Every row below is a value a user can read from `--help` and rely on. If the
  * spec changes, this test fails until the runtime getter follows — which is
@@ -39,22 +39,22 @@ describe('config defaults match the env spec', () => {
   });
 
   const cases: Array<{ env: string; read: () => unknown }> = [
-    { env: 'CODEYANG_MAX_TOKENS', read: () => config.maxTokens },
-    { env: 'CODEYANG_MAX_TURNS', read: () => config.maxTurns },
-    { env: 'CODEYANG_MAX_RETRIES', read: () => config.maxRetries },
-    { env: 'CODEYANG_TEMPERATURE', read: () => config.temperature },
-    { env: 'CODEYANG_AUTO_VERIFY', read: () => config.autoVerify },
-    { env: 'CODEYANG_AUTO_FIX', read: () => config.autoFixOnError },
-    { env: 'CODEYANG_WATCH', read: () => config.watchMode },
-    { env: 'CODEYANG_PLANNER', read: () => config.planner.enabled },
-    { env: 'CODEYANG_PLANNER_AUTO', read: () => config.planner.autoDetect },
-    { env: 'CODEYANG_PLANNER_APPROVAL', read: () => config.planner.requireApproval },
-    { env: 'CODEYANG_PLANNER_THRESHOLD', read: () => config.planner.complexityThreshold },
-    { env: 'CODEYANG_PLANNER_RETRIES', read: () => config.planner.maxRetries },
-    { env: 'CODEYANG_REFLEXION', read: () => config.reflexion.enabled },
-    { env: 'CODEYANG_REFLEXION_AUTO_INJECT', read: () => config.reflexion.autoInject },
-    { env: 'CODEYANG_REFLEXION_THRESHOLD', read: () => config.reflexion.failureThreshold },
-    { env: 'CODEYANG_REFLEXION_MAX', read: () => config.reflexion.maxReflections },
+    { env: 'CY_MAX_TOKENS', read: () => config.maxTokens },
+    { env: 'CY_MAX_TURNS', read: () => config.maxTurns },
+    { env: 'CY_MAX_RETRIES', read: () => config.maxRetries },
+    { env: 'CY_TEMPERATURE', read: () => config.temperature },
+    { env: 'CY_AUTO_VERIFY', read: () => config.autoVerify },
+    { env: 'CY_AUTO_FIX', read: () => config.autoFixOnError },
+    { env: 'CY_WATCH', read: () => config.watchMode },
+    { env: 'CY_PLANNER', read: () => config.planner.enabled },
+    { env: 'CY_PLANNER_AUTO', read: () => config.planner.autoDetect },
+    { env: 'CY_PLANNER_APPROVAL', read: () => config.planner.requireApproval },
+    { env: 'CY_PLANNER_THRESHOLD', read: () => config.planner.complexityThreshold },
+    { env: 'CY_PLANNER_RETRIES', read: () => config.planner.maxRetries },
+    { env: 'CY_REFLEXION', read: () => config.reflexion.enabled },
+    { env: 'CY_REFLEXION_AUTO_INJECT', read: () => config.reflexion.autoInject },
+    { env: 'CY_REFLEXION_THRESHOLD', read: () => config.reflexion.failureThreshold },
+    { env: 'CY_REFLEXION_MAX', read: () => config.reflexion.maxReflections },
   ];
 
   it.each(cases)('$env: runtime default equals the declared default', ({ env, read }) => {
@@ -66,20 +66,20 @@ describe('config defaults match the env spec', () => {
 
   it('keeps the search defaults consistent between spec and WebSearchTool', () => {
     // DuckDuckGo is the only backend that works without an API key; a default
-    // of 'google' makes a fresh install fail with "requires CODEYANG_SEARCH_KEY".
-    expect(getEnvSpec('CODEYANG_SEARCH_API')!.default).toBe('duckduckgo');
+    // of 'google' makes a fresh install fail with "requires CY_SEARCH_KEY".
+    expect(getEnvSpec('CY_SEARCH_API')!.default).toBe('duckduckgo');
     // Fallback off, so a failure still reports its cause.
-    expect(getEnvSpec('CODEYANG_SEARCH_FALLBACK')!.default).toBe(false);
+    expect(getEnvSpec('CY_SEARCH_FALLBACK')!.default).toBe(false);
   });
 
   it('keeps the prompt-cache defaults consistent with the worker default', () => {
     // Caching is opt-out (see prompt-cache.ts); the declared defaults must say so.
-    expect(getEnvSpec('CODEYANG_PROMPT_CACHE')!.default).toBe(true);
-    expect(getEnvSpec('CODEYANG_PROMPT_CACHE_MESSAGES')!.default).toBe(true);
+    expect(getEnvSpec('CY_PROMPT_CACHE')!.default).toBe(true);
+    expect(getEnvSpec('CY_PROMPT_CACHE_MESSAGES')!.default).toBe(true);
   });
 
   it('exposes a TTL variable that accepts the values the code compares against', () => {
-    const ttl = getEnvSpec('CODEYANG_PROMPT_CACHE_TTL')!;
+    const ttl = getEnvSpec('CY_PROMPT_CACHE_TTL')!;
     expect(ttl.kind).toBe('string');
     expect(ttl.choices).toContain('1h');
   });

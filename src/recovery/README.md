@@ -2,7 +2,7 @@
 
 ## 功能概述
 
-高级中断恢复系统为 CodeYang 提供了强大的任务恢复能力，可以在以下情况下恢复中断的会话：
+高级中断恢复系统为 CY 提供了强大的任务恢复能力，可以在以下情况下恢复中断的会话：
 
 - **网络中断**：API 请求超时或连接断开
 - **用户中断**：Ctrl+C 强制退出
@@ -27,7 +27,7 @@
 import { RecoveryManager } from './recovery/RecoveryManager.js';
 
 const recoveryManager = new RecoveryManager({
-  checkpointDir: '~/.codeyang/checkpoints',
+  checkpointDir: '~/.cy/checkpoints',
   autoSaveInterval: 30000, // 每30秒自动保存
   maxCheckpoints: 10, // 最多保留10个检查点
   enableFileSystemTracking: true,
@@ -172,21 +172,21 @@ Available checkpoints:
 
 ```bash
 # 启用自动恢复
-export CODEYANG_AUTO_RECOVERY=true
+export CY_AUTO_RECOVERY=true
 
 # 检查点保存间隔（毫秒）
-export CODEYANG_CHECKPOINT_INTERVAL=30000
+export CY_CHECKPOINT_INTERVAL=30000
 
 # 最大检查点数量
-export CODEYANG_MAX_CHECKPOINTS=10
+export CY_MAX_CHECKPOINTS=10
 
 # 检查点存储目录
-export CODEYANG_CHECKPOINT_DIR=~/.codeyang/checkpoints
+export CY_CHECKPOINT_DIR=~/.cy/checkpoints
 ```
 
 ### 配置文件
 
-在 `~/.codeyang/config.json` 中添加：
+在 `~/.cy/config.json` 中添加：
 
 ```json
 {
@@ -274,10 +274,10 @@ Startup → Detect Unfinished Sessions
 **解决**：
 ```bash
 # 检查磁盘空间
-df -h ~/.codeyang
+df -h ~/.cy
 
 # 检查权限
-ls -la ~/.codeyang/checkpoints
+ls -la ~/.cy/checkpoints
 ```
 
 ### 问题：恢复失败
@@ -287,7 +287,7 @@ ls -la ~/.codeyang/checkpoints
 **解决**：
 ```bash
 # 验证检查点文件
-cat ~/.codeyang/checkpoints/<id>.json | jq .
+cat ~/.cy/checkpoints/<id>.json | jq .
 
 # 删除损坏的检查点
 /recovery delete <id>

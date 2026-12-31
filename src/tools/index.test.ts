@@ -173,7 +173,7 @@ describe('executeEdit', () => {
   let tempDir: string;
 
   beforeEach(async () => {
-    tempDir = join(tmpdir(), `codeyang-test-${randomUUID()}`);
+    tempDir = join(tmpdir(), `cy-test-${randomUUID()}`);
     await mkdir(tempDir, { recursive: true });
   });
 

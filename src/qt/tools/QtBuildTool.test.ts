@@ -38,7 +38,7 @@ vi.mock('execa', () => ({
 let tempDir: string;
 
 beforeEach(async () => {
-  tempDir = join(tmpdir(), `codeyang-build-${randomUUID()}`);
+  tempDir = join(tmpdir(), `cy-build-${randomUUID()}`);
   await mkdir(tempDir, { recursive: true });
 });
 

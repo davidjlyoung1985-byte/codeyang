@@ -2,13 +2,13 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFile, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { checkPermission, addRule, reloadPermissions } from './index.js';
-import { getCodeyangHome } from '../utils/paths.js';
+import { getCYHome } from '../utils/paths.js';
 
 describe('permission', () => {
   beforeEach(async () => {
-    process.env['CODEYANG_PERMIT_RM'] = '';
-    process.env['CODEYANG_PERMIT_SUDO'] = '';
-    process.env['CODEYANG_PERMIT_FORCE'] = '';
+    process.env['CY_PERMIT_RM'] = '';
+    process.env['CY_PERMIT_SUDO'] = '';
+    process.env['CY_PERMIT_FORCE'] = '';
     await reloadPermissions();
   });
 
@@ -35,19 +35,19 @@ describe('permission', () => {
   });
 
   it('env override allows rm -rf', async () => {
-    process.env['CODEYANG_PERMIT_RM'] = 'allow';
+    process.env['CY_PERMIT_RM'] = 'allow';
     const r = await checkPermission('bash', 'rm -rf /project');
     expect(r.level).toBe('allow');
   });
 
   it('env override allows sudo', async () => {
-    process.env['CODEYANG_PERMIT_SUDO'] = 'allow';
+    process.env['CY_PERMIT_SUDO'] = 'allow';
     const r = await checkPermission('bash', 'sudo apt install');
     expect(r.level).toBe('allow');
   });
 
   it('env override allows force push', async () => {
-    process.env['CODEYANG_PERMIT_FORCE'] = 'allow';
+    process.env['CY_PERMIT_FORCE'] = 'allow';
     const r = await checkPermission('bash', 'git push --force origin master');
     expect(r.level).toBe('allow');
   });
@@ -97,57 +97,57 @@ describe('permission', () => {
 
   // ── Env override tests ──
 
-  it('env override: CODEYANG_PERMIT_RM makes rm -rf allow', async () => {
-    process.env['CODEYANG_PERMIT_RM'] = 'allow';
+  it('env override: CY_PERMIT_RM makes rm -rf allow', async () => {
+    process.env['CY_PERMIT_RM'] = 'allow';
     const r = await checkPermission('bash', 'rm -rf /*');
     expect(r.level).toBe('allow');
   });
 
-  it('env override: CODEYANG_PERMIT_SUDO makes sudo allow', async () => {
-    process.env['CODEYANG_PERMIT_SUDO'] = 'allow';
+  it('env override: CY_PERMIT_SUDO makes sudo allow', async () => {
+    process.env['CY_PERMIT_SUDO'] = 'allow';
     const r = await checkPermission('bash', 'sudo whoami');
     expect(r.level).toBe('allow');
   });
 
-  it('env override: CODEYANG_PERMIT_FORCE makes push --force allow', async () => {
-    process.env['CODEYANG_PERMIT_FORCE'] = 'allow';
+  it('env override: CY_PERMIT_FORCE makes push --force allow', async () => {
+    process.env['CY_PERMIT_FORCE'] = 'allow';
     const r = await checkPermission('bash', 'git push --force');
     expect(r.level).toBe('allow');
   });
 
   // `allow` was the only value the code looked at, so `deny` and `ask` were
-  // silently ignored: a user who set CODEYANG_PERMIT_RM=deny to hard-block
+  // silently ignored: a user who set CY_PERMIT_RM=deny to hard-block
   // recursive deletes still got `ask` (and the built-in check took over).
   // All three declared choices must be honoured.
 
-  it('env override: CODEYANG_PERMIT_RM=deny really blocks', async () => {
-    process.env['CODEYANG_PERMIT_RM'] = 'deny';
+  it('env override: CY_PERMIT_RM=deny really blocks', async () => {
+    process.env['CY_PERMIT_RM'] = 'deny';
     const r = await checkPermission('bash', 'rm -rf /tmp');
     expect(r.level).toBe('deny');
-    expect(r.reason).toContain('CODEYANG_PERMIT_RM');
+    expect(r.reason).toContain('CY_PERMIT_RM');
   });
 
-  it('env override: CODEYANG_PERMIT_SUDO=deny really blocks', async () => {
-    process.env['CODEYANG_PERMIT_SUDO'] = 'deny';
+  it('env override: CY_PERMIT_SUDO=deny really blocks', async () => {
+    process.env['CY_PERMIT_SUDO'] = 'deny';
     const r = await checkPermission('bash', 'sudo whoami');
     expect(r.level).toBe('deny');
-    expect(r.reason).toContain('CODEYANG_PERMIT_SUDO');
+    expect(r.reason).toContain('CY_PERMIT_SUDO');
   });
 
-  it('env override: CODEYANG_PERMIT_FORCE=deny really blocks', async () => {
-    process.env['CODEYANG_PERMIT_FORCE'] = 'deny';
+  it('env override: CY_PERMIT_FORCE=deny really blocks', async () => {
+    process.env['CY_PERMIT_FORCE'] = 'deny';
     const r = await checkPermission('bash', 'git push --force');
     expect(r.level).toBe('deny');
-    expect(r.reason).toContain('CODEYANG_PERMIT_FORCE');
+    expect(r.reason).toContain('CY_PERMIT_FORCE');
   });
 
   it('env override: =ask forces a prompt even when the built-in check would allow', async () => {
-    process.env['CODEYANG_PERMIT_RM'] = 'ask';
+    process.env['CY_PERMIT_RM'] = 'ask';
     // `rm -rf dist` is allowed by the built-in target check; the explicit
     // override must win.
     const r = await checkPermission('bash', 'rm -rf dist');
     expect(r.level).toBe('ask');
-    expect(r.reason).toContain('CODEYANG_PERMIT_RM');
+    expect(r.reason).toContain('CY_PERMIT_RM');
   });
 
   it('env override: an unset variable falls through to the built-in policy', async () => {
@@ -157,13 +157,13 @@ describe('permission', () => {
   });
 
   it('env override: an unrecognised value is ignored, not treated as allow', async () => {
-    process.env['CODEYANG_PERMIT_RM'] = 'maybe';
+    process.env['CY_PERMIT_RM'] = 'maybe';
     const r = await checkPermission('bash', 'rm -rf /');
     expect(r.level).toBe('ask'); // falls back to the built-in check
   });
 
   it('env override: only applies to the matching command', async () => {
-    process.env['CODEYANG_PERMIT_SUDO'] = 'deny';
+    process.env['CY_PERMIT_SUDO'] = 'deny';
     const r = await checkPermission('bash', 'echo hello');
     expect(r.level).toBe('allow');
   });
@@ -278,7 +278,7 @@ describe('permission', () => {
     let configPath: string;
 
     beforeEach(async () => {
-      configPath = join(getCodeyangHome(), 'permissions.json');
+      configPath = join(getCYHome(), 'permissions.json');
       // Start every test from a clean slate so one bad-config test cannot leak
       // into the next.
       await rm(configPath, { force: true });

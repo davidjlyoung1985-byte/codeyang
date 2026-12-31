@@ -1,6 +1,6 @@
 # API Reference
 
-> Auto-generated API documentation for CodeYang tools.
+> Auto-generated API documentation for CY tools.
 
 ## Table of Contents
 
@@ -410,8 +410,8 @@ All tools respect the permission system:
 
 Set permission mode via:
 ```bash
-codeyang --permission ask  # Safe mode
-codeyang --permission auto # Auto-allow safe operations
+cy --permission ask  # Safe mode
+cy --permission auto # Auto-allow safe operations
 ```
 
 ---
@@ -421,7 +421,7 @@ codeyang --permission auto # Auto-allow safe operations
 Tools are rate-limited to prevent abuse:
 - Token bucket: 30 burst, 10/sec refill
 - Per-tool custom limits
-- Configurable via `CODEYANG_RATE_LIMIT_RPM`
+- Configurable via `CY_RATE_LIMIT_RPM`
 
 ---
 

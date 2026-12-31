@@ -1,12 +1,12 @@
-# CodeYang VS Code Extension 安装脚本
+# CY VS Code Extension 安装脚本
 # 用于本地开发安装扩展
 
-Write-Host "🚀 安装 CodeYang VS Code 扩展" -ForegroundColor Cyan
+Write-Host "🚀 安装 CY VS Code 扩展" -ForegroundColor Cyan
 Write-Host ""
 
 $extensionDir = "vscode-extension"
 $vscodeExtDir = "$env:USERPROFILE\.vscode\extensions"
-$targetDir = "$vscodeExtDir\codeyang-vscode-0.3.1"
+$targetDir = "$vscodeExtDir\cy-vscode-0.3.1"
 
 # 检查扩展目录是否存在
 if (-not (Test-Path $extensionDir)) {
@@ -35,10 +35,10 @@ Write-Host "✅ 扩展已安装到: $targetDir" -ForegroundColor Green
 Write-Host ""
 Write-Host "📋 下一步操作:" -ForegroundColor Cyan
 Write-Host "  1. 重启 VS Code" -ForegroundColor White
-Write-Host "  2. 按 Ctrl+Shift+Y 启动 CodeYang" -ForegroundColor White
-Write-Host "  3. 或运行命令: CodeYang: Start Chat" -ForegroundColor White
+Write-Host "  2. 按 Ctrl+Shift+Y 启动 CY" -ForegroundColor White
+Write-Host "  3. 或运行命令: CY: Start Chat" -ForegroundColor White
 Write-Host ""
 Write-Host "⚙️  配置 API Key:" -ForegroundColor Cyan
-Write-Host "  - 设置环境变量: CODEYANG_API_KEY" -ForegroundColor White
-Write-Host "  - 或在 ~/.codeyang/config.json 中配置" -ForegroundColor White
+Write-Host "  - 设置环境变量: CY_API_KEY" -ForegroundColor White
+Write-Host "  - 或在 ~/.cy/config.json 中配置" -ForegroundColor White
 Write-Host ""

@@ -28,7 +28,7 @@ Paste error messages or stack traces here
 ## Environment
 - **OS**: [e.g., Windows 11, Ubuntu 22.04, macOS 14]
 - **Node Version**: [e.g., 20.10.0]
-- **CodeYang Version**: [e.g., 0.7.0]
+- **CY Version**: [e.g., 0.7.0]
 - **Shell**: [e.g., bash, zsh, PowerShell]
 
 ## Additional Context

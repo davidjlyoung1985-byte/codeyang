@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const archiver = require('archiver');
 
-const outputFileName = 'codeyang-wps-addin.zip';
+const outputFileName = 'cy-wps-addin.zip';
 const output = fs.createWriteStream(path.join(__dirname, outputFileName));
 const archive = archiver('zip', {
   zlib: { level: 9 } // 最高压缩级别

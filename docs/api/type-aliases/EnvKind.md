@@ -1,8 +1,8 @@
-[**codeyang v2.0.1**](../README.md)
+[**cy v2.0.1**](../README.md)
 
 ***
 
-[codeyang](../README.md) / EnvKind
+[cy](../README.md) / EnvKind
 
 # Type Alias: EnvKind
 
@@ -19,8 +19,8 @@ being read.
 
 Why this exists: `src/config/index.ts` claimed to be "unified configuration
 that replaces scattered process.env access", but it declared 25 names of which
-5 were wrong (`CODEYANG_WATCH_MODE` instead of `CODEYANG_WATCH`,
-`CODEYANG_PLANNER_ENABLED` instead of `CODEYANG_PLANNER`, …) and it covered
+5 were wrong (`CY_WATCH_MODE` instead of `CY_WATCH`,
+`CY_PLANNER_ENABLED` instead of `CY_PLANNER`, …) and it covered
 only 15 of the 61 variables actually read across 27 files. The `--help` text
 listed 8. Nothing could enumerate the real surface.
 

@@ -13,8 +13,8 @@ VS Code的Webview具有**强缓存机制**，即使HTML文件已修改，Webview
 ### 方案1：强制重新加载扩展（推荐）
 
 ```bash
-# 步骤1：完全关闭所有CodeYang面板
-# 在VS Code中关闭所有打开的CodeYang聊天窗口
+# 步骤1：完全关闭所有CY面板
+# 在VS Code中关闭所有打开的CY聊天窗口
 
 # 步骤2：重新加载VS Code窗口
 # 按 F1 或 Ctrl+Shift+P
@@ -26,9 +26,9 @@ VS Code的Webview具有**强缓存机制**，即使HTML文件已修改，Webview
 # 输入：Developer: Restart Extension Host
 # 回车执行
 
-# 步骤4：重新打开CodeYang
+# 步骤4：重新打开CY
 # 按 Ctrl+Shift+P
-# 输入：CodeYang: Start Chat
+# 输入：CY: Start Chat
 # 查看是否显示开关
 ```
 
@@ -71,16 +71,16 @@ cd vscode-extension
 # 步骤2：按 F5 启动调试模式
 # 这会打开一个新的VS Code窗口（扩展开发主机）
 
-# 步骤3：在新窗口中测试CodeYang
+# 步骤3：在新窗口中测试CY
 # 按 Ctrl+Shift+P
-# 输入：CodeYang: Start Chat
+# 输入：CY: Start Chat
 ```
 
 ## 验证步骤
 
 ### 1. 打开浏览器开发者工具
 
-在VS Code的CodeYang面板中：
+在VS Code的CY面板中：
 ```
 1. 右键点击聊天区域
 2. 选择 "检查" 或 "Inspect"
@@ -128,7 +128,7 @@ inputArea.parentNode.insertBefore(settingsBar, inputArea);
 如果以上方法都不行：
 
 ```bash
-# 步骤1：卸载CodeYang扩展
+# 步骤1：卸载CY扩展
 # 在VS Code扩展面板中右键卸载
 
 # 步骤2：清除所有缓存
@@ -153,14 +153,14 @@ inputArea.parentNode.insertBefore(settingsBar, inputArea);
 - [ ] JavaScript函数已添加（toggleToolCollapse）
 - [ ] VS Code窗口已重新加载
 - [ ] 扩展主机已重启
-- [ ] 所有CodeYang面板已关闭再打开
+- [ ] 所有CY面板已关闭再打开
 - [ ] 开发者工具中无JavaScript错误
 - [ ] DOM中可以找到 #settings-bar 元素
 
 ## 下一步
 
 1. ✅ 按 F1 → "Developer: Reload Window"
-2. ✅ 按 Ctrl+Shift+P → "CodeYang: Start Chat"
+2. ✅ 按 Ctrl+Shift+P → "CY: Start Chat"
 3. ✅ 右键聊天区域 → "检查" → 查看DOM
 4. ✅ 如果还看不到，尝试 "Developer: Restart Extension Host"
 

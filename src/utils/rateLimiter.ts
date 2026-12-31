@@ -22,7 +22,7 @@ const WINDOW_MS = 60_000;
  * Resolve the limit for a category (calls per minute).
  *
  * The limits used to be read through a computed key
- * (`CODEYANG_${category.toUpperCase()}_LIMIT` + `process.env[key]`) with
+ * (`CY_${category.toUpperCase()}_LIMIT` + `process.env[key]`) with
  * `parseInt`. That had three problems: the env-drift guard could not see the
  * reads at all; `parseInt('abc')` produced NaN, and a limit of NaN is never
  * reached — so a typo silently *disabled* rate limiting instead of reporting
@@ -37,15 +37,15 @@ const WINDOW_MS = 60_000;
 function getLimit(category: string): number {
   switch (category) {
     case 'file':
-      return envIntOr('CODEYANG_FILE_LIMIT', 100);
+      return envIntOr('CY_FILE_LIMIT', 100);
     case 'network':
-      return envIntOr('CODEYANG_NETWORK_LIMIT', 50);
+      return envIntOr('CY_NETWORK_LIMIT', 50);
     case 'bash':
-      return envIntOr('CODEYANG_BASH_LIMIT', 200);
+      return envIntOr('CY_BASH_LIMIT', 200);
     case 'git':
-      return envIntOr('CODEYANG_GIT_LIMIT', 50);
+      return envIntOr('CY_GIT_LIMIT', 50);
     case 'mcp':
-      return envIntOr('CODEYANG_MCP_LIMIT', 100);
+      return envIntOr('CY_MCP_LIMIT', 100);
     default:
       return 0;
   }

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 
 /**
- * Clean up legacy ~/.codeyang directory from test pollution
+ * Clean up legacy ~/.cy directory from test pollution
  *
  * Background:
- * - Tests used to write directly to ~/.codeyang (before CODEYANG_HOME was added)
+ * - Tests used to write directly to ~/.cy (before CY_HOME was added)
  * - Left 756 files (178 MB) of test artifacts in user's home directory
  * - Tests now use isolated temp directories
  *
@@ -18,7 +18,7 @@ import readline from 'readline';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const HOME = process.env.HOME || process.env.USERPROFILE;
-const CODEYANG_DIR = path.join(HOME, '.codeyang');
+const CY_DIR = path.join(HOME, '.cy');
 
 interface Stats {
   sessions: number;
@@ -43,7 +43,7 @@ async function analyzeDirectory(): Promise<Stats> {
     newestDate: null,
   };
 
-  if (!fs.existsSync(CODEYANG_DIR)) {
+  if (!fs.existsSync(CY_DIR)) {
     return stats;
   }
 
@@ -77,7 +77,7 @@ async function analyzeDirectory(): Promise<Stats> {
     }
   }
 
-  walkDir(CODEYANG_DIR);
+  walkDir(CY_DIR);
   return stats;
 }
 
@@ -96,10 +96,10 @@ async function confirm(message: string): Promise<boolean> {
 }
 
 async function backupDirectory(): Promise<string | null> {
-  const backupPath = `${CODEYANG_DIR}.backup-${Date.now()}`;
+  const backupPath = `${CY_DIR}.backup-${Date.now()}`;
 
   try {
-    fs.cpSync(CODEYANG_DIR, backupPath, { recursive: true });
+    fs.cpSync(CY_DIR, backupPath, { recursive: true });
     return backupPath;
   } catch (error) {
     console.error('❌ Backup failed:', error);
@@ -111,8 +111,8 @@ async function cleanDirectory(stats: Stats, keepMemories: boolean): Promise<void
   console.log('\n🧹 Cleaning...');
 
   // Remove sessions and tasks (definitely test pollution)
-  const sessionsDir = path.join(CODEYANG_DIR, 'sessions');
-  const tasksDir = path.join(CODEYANG_DIR, 'tasks');
+  const sessionsDir = path.join(CY_DIR, 'sessions');
+  const tasksDir = path.join(CY_DIR, 'tasks');
 
   if (fs.existsSync(sessionsDir)) {
     fs.rmSync(sessionsDir, { recursive: true, force: true });
@@ -126,7 +126,7 @@ async function cleanDirectory(stats: Stats, keepMemories: boolean): Promise<void
 
   // Optionally keep memories
   if (!keepMemories) {
-    const memoriesDir = path.join(CODEYANG_DIR, 'memories');
+    const memoriesDir = path.join(CY_DIR, 'memories');
     if (fs.existsSync(memoriesDir)) {
       fs.rmSync(memoriesDir, { recursive: true, force: true });
       console.log(`  ✓ Removed ${stats.memories} memory files`);
@@ -134,7 +134,7 @@ async function cleanDirectory(stats: Stats, keepMemories: boolean): Promise<void
   }
 
   // Check if directory is now empty
-  const remaining = fs.readdirSync(CODEYANG_DIR);
+  const remaining = fs.readdirSync(CY_DIR);
   if (remaining.length === 0 || (remaining.length === 1 && remaining[0] === 'memories')) {
     console.log('  ℹ Directory is now clean');
   } else {
@@ -143,8 +143,8 @@ async function cleanDirectory(stats: Stats, keepMemories: boolean): Promise<void
 }
 
 async function main() {
-  console.log('🔍 CodeYang Home Directory Cleanup\n');
-  console.log(`Analyzing: ${CODEYANG_DIR}\n`);
+  console.log('🔍 CY Home Directory Cleanup\n');
+  console.log(`Analyzing: ${CY_DIR}\n`);
 
   const stats = await analyzeDirectory();
 
@@ -165,7 +165,7 @@ async function main() {
     console.log(`  Date range:  ${stats.oldestDate.toISOString().split('T')[0]} → ${stats.newestDate.toISOString().split('T')[0]}`);
   }
 
-  console.log('\n⚠️  This appears to be test pollution from before CODEYANG_HOME was added.');
+  console.log('\n⚠️  This appears to be test pollution from before CY_HOME was added.');
   console.log('    Tests now use isolated directories and won\'t pollute your home.');
 
   // Ask for confirmation

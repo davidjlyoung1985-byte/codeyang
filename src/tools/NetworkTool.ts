@@ -182,7 +182,7 @@ async function validateUrlWithDnsCheck(url: string): Promise<string | null> {
 const MAX_DOWNLOAD_SIZE = 500 * 1024 * 1024; // 500 MB limit for downloads
 const MAX_URL_LENGTH = 8192; // 防止超长URL攻击
 const MAX_REDIRECTS = 10; // 限制重定向次数
-const USER_AGENT = `CodeYang-Agent/${VERSION}`;
+const USER_AGENT = `CY-Agent/${VERSION}`;
 
 export async function executeHttpRequest(
   url: string,

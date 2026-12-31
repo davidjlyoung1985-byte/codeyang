@@ -1,5 +1,5 @@
 # ─────────────────────────────────────────────────────────────
-# CodeYang .gitignore
+# CY .gitignore
 #
 # 原则：规则按「类别」写，不按「文件名」写。
 # 如果某个文件被误提交，是往下面的类别里补一条通配，而不是加一条它自己的名字。
@@ -39,6 +39,7 @@ junit*.xml
 *.key
 
 # ── 运行时本地状态（不进仓库，不参与构建）──
+.cy/
 .codeyang/
 .learnings/
 .understand-anything/
@@ -64,7 +65,7 @@ Thumbs.db
 claude-code-src/
 claude-plugins-official/
 mattpocock-skills/
-codeyangx/
+cyx/
 codegraph/
 .opencode/
 .codegraph/

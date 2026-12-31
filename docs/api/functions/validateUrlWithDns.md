@@ -1,8 +1,8 @@
-[**codeyang v2.0.1**](../README.md)
+[**cy v2.0.1**](../README.md)
 
 ***
 
-[codeyang](../README.md) / validateUrlWithDns
+[cy](../README.md) / validateUrlWithDns
 
 # Function: validateUrlWithDns()
 

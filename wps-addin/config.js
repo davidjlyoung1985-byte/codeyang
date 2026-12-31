@@ -1,5 +1,5 @@
 /**
- * CodeYang WPS Add-in - Configuration Script
+ * CY WPS Add-in - Configuration Script
  */
 
 Office.onReady(() => {
@@ -13,9 +13,9 @@ Office.onReady(() => {
 function loadConfig() {
   Office.context.document.settings.refreshAsync((result) => {
     if (result.status === Office.AsyncResultStatus.Succeeded) {
-      const apiKey = Office.context.document.settings.get('codeyangApiKey') || '';
-      const apiUrl = Office.context.document.settings.get('codeyangApiUrl') || 'http://localhost:3000';
-      const model = Office.context.document.settings.get('codeyangModel') || 'deepseek-chat';
+      const apiKey = Office.context.document.settings.get('cyApiKey') || '';
+      const apiUrl = Office.context.document.settings.get('cyApiUrl') || 'http://localhost:3000';
+      const model = Office.context.document.settings.get('cyModel') || 'deepseek-chat';
 
       document.getElementById('apiKey').value = apiKey;
       document.getElementById('apiUrl').value = apiUrl;
@@ -38,9 +38,9 @@ function saveConfig() {
   }
 
   // 保存到 Office 设置
-  Office.context.document.settings.set('codeyangApiKey', apiKey);
-  Office.context.document.settings.set('codeyangApiUrl', apiUrl);
-  Office.context.document.settings.set('codeyangModel', model);
+  Office.context.document.settings.set('cyApiKey', apiKey);
+  Office.context.document.settings.set('cyApiUrl', apiUrl);
+  Office.context.document.settings.set('cyModel', model);
 
   Office.context.document.settings.saveAsync((result) => {
     if (result.status === Office.AsyncResultStatus.Succeeded) {

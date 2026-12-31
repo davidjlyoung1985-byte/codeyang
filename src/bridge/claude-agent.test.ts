@@ -86,7 +86,7 @@ describe('claude-agent / getConfig', () => {
 });
 
 describe('claude-agent / paths', () => {
-  it('scopes the bridge dir under the codeyang home', () => {
+  it('scopes the bridge dir under the cy home', () => {
     expect(BRIDGE_DIR).toContain('bridge');
   });
 
@@ -180,7 +180,7 @@ describe('claude-agent / apiFetch', () => {
     expect(body).toBeUndefined();
   });
 
-  it('throws a CodeYangError on a non-2xx response', async () => {
+  it('throws a CYError on a non-2xx response', async () => {
     globalThis.fetch = (async () => ({
       ok: false,
       status: 404,
@@ -215,7 +215,7 @@ describe('claude-agent / saveTaskLocally', () => {
       createdAt: new Date().toISOString(),
     } as unknown as BridgeTask;
 
-    // Writes into the real ~/.codeyang/bridge dir; acceptable for a smoke test.
+    // Writes into the real ~/.cy/bridge dir; acceptable for a smoke test.
     await expect(saveTaskLocally(task)).resolves.toBeUndefined();
   });
 });

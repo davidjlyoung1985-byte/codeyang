@@ -11,7 +11,7 @@
 1. 在VS Code中按 F1 或 Ctrl+Shift+P
 2. 输入 "Developer: Reload Window"
 3. 选择并执行
-4. 重新打开 CodeYang: Start Chat
+4. 重新打开 CY: Start Chat
 ```
 
 ### 2. 扩展未更新
@@ -31,9 +31,9 @@ npm install
 
 **解决方法：**
 ```
-1. 关闭所有CodeYang聊天面板
+1. 关闭所有CY聊天面板
 2. 重启VS Code
-3. 重新打开 CodeYang: Start Chat
+3. 重新打开 CY: Start Chat
 ```
 
 ## 验证开关位置
@@ -42,7 +42,7 @@ npm install
 
 ```
 ┌─────────────────────────────────────┐
-│ 🤖 CodeYang                         │
+│ 🤖 CY                         │
 │ [消息区域]                           │
 │                                     │
 ├─────────────────────────────────────┤ ← 这里是设置栏
@@ -124,7 +124,7 @@ xdg-open test-toggle.html  # Linux
 
 ### 步骤3：在VS Code中验证
 1. 重新加载VS Code窗口
-2. 打开 CodeYang: Start Chat
+2. 打开 CY: Start Chat
 3. 查看聊天界面底部（输入框上方）
 4. 应该看到设置栏和开关
 
@@ -152,9 +152,9 @@ xdg-open test-toggle.html  # Linux
 
 ```
 ╔═════════════════════════════════════╗
-║ CodeYang                            ║
+║ CY                            ║
 ╠═════════════════════════════════════╣
-║ 🤖 CodeYang:                        ║
+║ 🤖 CY:                        ║
 ║   我来帮你检查项目                   ║
 ║                                     ║
 ║ 🔧 工具调用 (5 个)  ▶               ║
@@ -163,7 +163,7 @@ xdg-open test-toggle.html  # Linux
 ╠═════════════════════════════════════╣
 ║ 🔧 折叠工具调用  [●──]  ON    ← 这里 ║
 ╠═════════════════════════════════════╣
-║ [Ask CodeYang...]        [Send]    ║
+║ [Ask CY...]        [Send]    ║
 ╚═════════════════════════════════════╝
 ```
 
@@ -181,5 +181,5 @@ xdg-open test-toggle.html  # Linux
 
 1. 打开 `test-toggle.html` 验证功能
 2. 重新加载VS Code
-3. 启动CodeYang扩展
+3. 启动CY扩展
 4. 检查设置栏是否显示

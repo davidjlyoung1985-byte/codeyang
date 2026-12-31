@@ -10,9 +10,9 @@
  *   argv[3..] — 命令参数
  *
  * 环境变量:
- *   CODEYANG_SANDBOX        — "1" 表示在沙箱中运行
- *   CODEYANG_SANDBOX_ID     — 沙箱 ID
- *   CODEYANG_SANDBOX_NETWORK_BLOCKED — "1" 表示禁止网络
+ *   CY_SANDBOX        — "1" 表示在沙箱中运行
+ *   CY_SANDBOX_ID     — 沙箱 ID
+ *   CY_SANDBOX_NETWORK_BLOCKED — "1" 表示禁止网络
  */
 const { spawn } = require('child_process');
 const { env, argv, exit, stdout, stderr } = process;
@@ -29,7 +29,7 @@ if (!command) {
 // 构建环境变量（继承当前环境，但移除非白名单变量）
 const allowedPrefixes = [
   'PATH', 'HOME', 'USER', 'LANG', 'NODE_PATH',
-  'CODEYANG_', 'TMP', 'TEMP', 'SystemRoot',
+  'CY_', 'TMP', 'TEMP', 'SystemRoot',
   'APPDATA', 'LOCALAPPDATA', 'USERPROFILE', 'HOMEDRIVE', 'HOMEPATH',
 ];
 

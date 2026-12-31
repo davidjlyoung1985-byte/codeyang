@@ -83,12 +83,12 @@ const ALLOWED_APPS_UNIX = new Set([
 const CONTROL_CHARS = /[\0\n\r]/;
 
 /** Env var names the launch script reads. Prefixed to avoid collisions. */
-const ENV_TARGET = 'CODEYANG_LAUNCH_TARGET';
-const ENV_ARGS = 'CODEYANG_LAUNCH_ARGS';
+const ENV_TARGET = 'CY_LAUNCH_TARGET';
+const ENV_ARGS = 'CY_LAUNCH_ARGS';
 
 /**
  * Constant PowerShell script. User data never appears in this string — it is
- * read from `$env:CODEYANG_LAUNCH_*`, so quoting/injection cannot apply.
+ * read from `$env:CY_LAUNCH_*`, so quoting/injection cannot apply.
  */
 const PS_LAUNCH_SCRIPT = [
   '$ErrorActionPreference = "Stop"',

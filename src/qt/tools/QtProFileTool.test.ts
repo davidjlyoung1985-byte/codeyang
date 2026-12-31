@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 let tempDir: string;
 
 beforeEach(async () => {
-  tempDir = join(tmpdir(), `codeyang-pro-${randomUUID()}`);
+  tempDir = join(tmpdir(), `cy-pro-${randomUUID()}`);
   await mkdir(tempDir, { recursive: true });
 });
 

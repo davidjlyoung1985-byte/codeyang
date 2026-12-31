@@ -5,14 +5,14 @@
   xsi:type="TaskPaneApp">
 
   <!-- 基本信息 -->
-  <Id>codeyang-wps-addin-v1.0</Id>
+  <Id>cy-wps-addin-v1.0</Id>
   <Version>1.0.0</Version>
-  <ProviderName>CodeYang</ProviderName>
+  <ProviderName>CY</ProviderName>
   <DefaultLocale>zh-CN</DefaultLocale>
-  <DisplayName DefaultValue="CodeYang AI 助手" />
-  <Description DefaultValue="在 WPS 中使用 CodeYang AI 编码助手，支持代码生成、文档写作、智能分析" />
-  <IconUrl DefaultValue="https://codeyang.example.com/icon-32.png" />
-  <HighResolutionIconUrl DefaultValue="https://codeyang.example.com/icon-64.png" />
+  <DisplayName DefaultValue="CY AI 助手" />
+  <Description DefaultValue="在 WPS 中使用 CY AI 编码助手，支持代码生成、文档写作、智能分析" />
+  <IconUrl DefaultValue="https://cy.example.com/icon-32.png" />
+  <HighResolutionIconUrl DefaultValue="https://cy.example.com/icon-64.png" />
   <SupportUrl DefaultValue="https://github.com/davidjlyoung1985-byte/codeyang" />
 
   <!-- 支持的 Office 应用 -->
@@ -43,8 +43,8 @@
         <DesktopFormFactor>
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
             <OfficeTab id="TabHome">
-              <Group id="CodeYangGroup">
-                <Label resid="CodeYangGroupLabel" />
+              <Group id="CYGroup">
+                <Label resid="CYGroupLabel" />
                 <Icon>
                   <bt:Image size="16" resid="Icon16" />
                   <bt:Image size="32" resid="Icon32" />
@@ -64,7 +64,7 @@
                     <bt:Image size="80" resid="Icon80" />
                   </Icon>
                   <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>CodeYangPane</TaskpaneId>
+                    <TaskpaneId>CYPane</TaskpaneId>
                     <SourceLocation resid="TaskpaneUrl" />
                   </Action>
                 </Control>
@@ -117,8 +117,8 @@
         <DesktopFormFactor>
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
             <OfficeTab id="TabHome">
-              <Group id="CodeYangGroup">
-                <Label resid="CodeYangGroupLabel" />
+              <Group id="CYGroup">
+                <Label resid="CYGroupLabel" />
                 <Icon>
                   <bt:Image size="16" resid="Icon16" />
                   <bt:Image size="32" resid="Icon32" />
@@ -137,7 +137,7 @@
                     <bt:Image size="80" resid="Icon80" />
                   </Icon>
                   <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>CodeYangPane</TaskpaneId>
+                    <TaskpaneId>CYPane</TaskpaneId>
                     <SourceLocation resid="TaskpaneUrl" />
                   </Action>
                 </Control>
@@ -157,7 +157,7 @@
       </bt:Images>
 
       <bt:Urls>
-        <!-- 静态页面由 http-server 在 3002 上提供；3000 留给 codeyang 的 API 服务
+        <!-- 静态页面由 http-server 在 3002 上提供；3000 留给 cy 的 API 服务
              （web-server 的 POST /api/chat）。两者共用 3000 时 POST 会落到
              http-server 上，它只接受 GET/HEAD，于是返回 405。 -->
         <bt:Url id="TaskpaneUrl" DefaultValue="http://localhost:3002/taskpane.html" />
@@ -165,13 +165,13 @@
       </bt:Urls>
 
       <bt:ShortStrings>
-        <bt:String id="CodeYangGroupLabel" DefaultValue="CodeYang AI" />
+        <bt:String id="CYGroupLabel" DefaultValue="CY AI" />
         <bt:String id="OpenPaneButtonLabel" DefaultValue="打开助手" />
         <bt:String id="GenerateButtonLabel" DefaultValue="AI 生成" />
       </bt:ShortStrings>
 
       <bt:LongStrings>
-        <bt:String id="OpenPaneButtonTooltip" DefaultValue="打开 CodeYang AI 助手面板" />
+        <bt:String id="OpenPaneButtonTooltip" DefaultValue="打开 CY AI 助手面板" />
         <bt:String id="GenerateButtonTooltip" DefaultValue="使用 AI 生成内容" />
       </bt:LongStrings>
     </Resources>

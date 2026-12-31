@@ -1,8 +1,8 @@
-# CodeYang 差异化价值
+# CY 差异化价值
 
 ## 概述
 
-CodeYang 虽然在架构上受到 [Anthropic Claude Code](https://github.com/anthropics/claude-code) 的启发，但在多个关键领域提供了独特的价值和创新。本文档详细说明这些差异化特性。
+CY 虽然在架构上受到 [Anthropic Claude Code](https://github.com/anthropics/claude-code) 的启发，但在多个关键领域提供了独特的价值和创新。本文档详细说明这些差异化特性。
 
 ## 核心差异化特性
 
@@ -10,7 +10,7 @@ CodeYang 虽然在架构上受到 [Anthropic Claude Code](https://github.com/ant
 
 **Claude Code**: 仅支持 Anthropic Claude API
 
-**CodeYang**: 支持多个 LLM 提供商
+**CY**: 支持多个 LLM 提供商
 - ✅ Anthropic Claude (claude-3-5-sonnet-20241022, claude-opus-4, etc.)
 - ✅ DeepSeek (deepseek-chat, deepseek-coder)
 - ✅ OpenAI-compatible APIs (OpenAI, Azure OpenAI, 本地模型)
@@ -23,18 +23,18 @@ CodeYang 虽然在架构上受到 [Anthropic Claude Code](https://github.com/ant
 
 ```bash
 # 使用 DeepSeek (便宜)
-export CODEYANG_MODEL=deepseek-chat
-export CODEYANG_BASE_URL=https://api.deepseek.com/v1
+export CY_MODEL=deepseek-chat
+export CY_BASE_URL=https://api.deepseek.com/v1
 
 # 使用本地模型
-export CODEYANG_BASE_URL=http://localhost:11434/v1
+export CY_BASE_URL=http://localhost:11434/v1
 ```
 
 ### 2. MCP 客户端集成 ⭐⭐⭐
 
 **Claude Code**: 不包含 MCP 客户端
 
-**CodeYang**: 完整的 Model Context Protocol 客户端实现
+**CY**: 完整的 Model Context Protocol 客户端实现
 - 连接任意 MCP 服务器
 - 动态工具发现和注册
 - 无限扩展能力
@@ -125,7 +125,7 @@ function processItems(items: Item[]) {
 
 **Claude Code**: 基本沙箱
 
-**CodeYang**: 增强的跨平台沙箱
+**CY**: 增强的跨平台沙箱
 - **Linux**: `unshare --net` (网络命名空间)
 - **macOS**: `sandbox-exec` 自定义配置
 - **Windows**: WFP (Windows Filtering Platform) 防火墙规则
@@ -171,7 +171,7 @@ function processItems(items: Item[]) {
 
 ## 与 Claude Code 的对比
 
-| 特性 | Claude Code | CodeYang |
+| 特性 | Claude Code | CY |
 |------|-------------|----------|
 | LLM 提供商 | 仅 Anthropic | Claude, DeepSeek, OpenAI 兼容 |
 | MCP 客户端 | ❌ | ✅ 完整实现 |
@@ -219,7 +219,7 @@ function processItems(items: Item[]) {
 
 ## 适用场景
 
-### CodeYang 更适合：
+### CY 更适合：
 - 成本敏感项目（使用 DeepSeek）
 - 需要本地模型（隐私合规）
 - Qt 应用开发
@@ -244,7 +244,7 @@ function processItems(items: Item[]) {
 
 ## 总结
 
-CodeYang 不是 Claude Code 的简单复制，而是：
+CY 不是 Claude Code 的简单复制，而是：
 - ✅ 在成熟架构上的创新
 - ✅ 多提供商和开放生态
 - ✅ 特定领域的深度集成

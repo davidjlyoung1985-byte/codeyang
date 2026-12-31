@@ -1,4 +1,4 @@
-# CodeYang 本地安装和测试指南
+# CY 本地安装和测试指南
 
 ## 安装步骤
 
@@ -8,7 +8,7 @@
 node --version
 
 # 确认在项目根目录
-pwd  # 应该显示 /c/Users/Ehua/codeyang
+pwd  # 应该显示 /c/Users/Ehua\codeyang
 ```
 
 ### 2. 安装依赖
@@ -43,7 +43,7 @@ npm test
 ```bash
 # 检查版本
 node dist/index.js --version
-# 输出：CodeYang v2.0.1
+# 输出：CY v2.0.1
 
 # 查看帮助
 node dist/index.js --help
@@ -69,7 +69,7 @@ cat > AGENTS.md << 'EOF'
 - Maintain >75% coverage
 EOF
 
-# 启动 CodeYang（会自动加载 AGENTS.md）
+# 启动 CY（会自动加载 AGENTS.md）
 node dist/index.js
 ```
 
@@ -82,7 +82,7 @@ node dist/index.js
 ### 功能 2: 多行输入
 
 ```bash
-# 启动 CodeYang
+# 启动 CY
 node dist/index.js
 
 # 在提示符下输入（按 Enter 后继续）：
@@ -104,7 +104,7 @@ node dist/index.js
 ### 功能 3: Diff 预览
 
 ```bash
-# 启动 CodeYang
+# 启动 CY
 node dist/index.js
 
 # 要求 AI 修改文件
@@ -124,11 +124,11 @@ node dist/index.js
 **配置**：
 ```bash
 # 禁用 diff 预览（如果不需要）
-export CODEYANG_DIFF_PREVIEW=false
+export CY_DIFF_PREVIEW=false
 node dist/index.js
 
 # 或在 .env 文件中：
-echo "CODEYANG_DIFF_PREVIEW=false" >> .env
+echo "CY_DIFF_PREVIEW=false" >> .env
 ```
 
 ---
@@ -143,7 +143,7 @@ node test-features.mjs
 
 应该输出：
 ```
-🧪 Testing CodeYang New Features
+🧪 Testing CY New Features
 
 1️⃣  Testing project-level instruction loading...
    ✅ System prompt loaded successfully
@@ -153,7 +153,7 @@ node test-features.mjs
    ✅ Diff preview generation works
 
 3️⃣  Testing environment variable...
-   ✅ CODEYANG_DIFF_PREVIEW: enabled (default)
+   ✅ CY_DIFF_PREVIEW: enabled (default)
 
 4️⃣  Multiline input support...
    ✅ Multiline input is integrated in CliUI
@@ -198,13 +198,13 @@ npm test -- <test-file-name>
 npm link
 
 # 然后可以直接使用
-codeyang --version
+cy --version
 ```
 
 ### Q: 如何卸载？
 ```bash
 # 如果使用了 npm link
-npm unlink codeyang
+npm unlink cy
 
 # 清理构建产物
 npm run clean  # 如果有这个命令

@@ -1,7 +1,7 @@
 /**
  * File-backed implementation of the superagent `Repositories` port.
  *
- * Upstream dsh-superagent uses SQLite (`src/app/store.ts`); codeyang has no SQLite dependency, so this keeps the same
+ * Upstream dsh-superagent uses SQLite (`src/app/store.ts`); cy has no SQLite dependency, so this keeps the same
  * contract over a single JSON document, written atomically (temp file + rename) after every committed transaction.
  *
  * The `Repositories` port is synchronous by design (see port docs: "Every method is synchronous so `atomic` can wrap a

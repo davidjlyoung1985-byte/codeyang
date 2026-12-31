@@ -1,11 +1,11 @@
 /**
- * CodeYang WPS Add-in - Task Pane Script
+ * CY WPS Add-in - Task Pane Script
  * AI 助手的主要交互逻辑
  */
 
 // 配置
 const CONFIG = {
-  apiBaseUrl: 'http://localhost:3000', // CodeYang API 地址
+  apiBaseUrl: 'http://localhost:3000', // CY API 地址
   apiKey: '', // 用户 API Key（实际上是 Web API Key）
   model: 'deepseek-chat', // 默认模型
   csrfToken: '', // CSRF Token
@@ -15,7 +15,7 @@ const CONFIG = {
 if (typeof Office !== 'undefined' && Office.onReady) {
   // 在 Office/WPS 环境中
   Office.onReady((info) => {
-    console.log('CodeYang WPS Add-in loaded');
+    console.log('CY WPS Add-in loaded');
     console.log('Host:', info.host);
     console.log('Platform:', info.platform);
 
@@ -32,7 +32,7 @@ if (typeof Office !== 'undefined' && Office.onReady) {
 } else {
   // 在浏览器环境中
   document.addEventListener('DOMContentLoaded', () => {
-    console.log('CodeYang running in browser mode');
+    console.log('CY running in browser mode');
 
     // 绑定回车键发送
     document.getElementById('userInput').addEventListener('keypress', (e) => {
@@ -52,9 +52,9 @@ if (typeof Office !== 'undefined' && Office.onReady) {
 function loadUserConfig() {
   // 在浏览器环境中，从 localStorage 读取
   if (typeof Office === 'undefined' || !Office.context || !Office.context.document) {
-    CONFIG.apiKey = localStorage.getItem('codeyangApiKey') || '';
-    CONFIG.apiBaseUrl = localStorage.getItem('codeyangApiUrl') || CONFIG.apiBaseUrl;
-    CONFIG.model = localStorage.getItem('codeyangModel') || CONFIG.model;
+    CONFIG.apiKey = localStorage.getItem('cyApiKey') || '';
+    CONFIG.apiBaseUrl = localStorage.getItem('cyApiUrl') || CONFIG.apiBaseUrl;
+    CONFIG.model = localStorage.getItem('cyModel') || CONFIG.model;
     return;
   }
 
@@ -62,9 +62,9 @@ function loadUserConfig() {
   try {
     Office.context.document.settings.refreshAsync((result) => {
       if (result.status === Office.AsyncResultStatus.Succeeded) {
-        CONFIG.apiKey = Office.context.document.settings.get('codeyangApiKey') || '';
-        CONFIG.apiBaseUrl = Office.context.document.settings.get('codeyangApiUrl') || CONFIG.apiBaseUrl;
-        CONFIG.model = Office.context.document.settings.get('codeyangModel') || CONFIG.model;
+        CONFIG.apiKey = Office.context.document.settings.get('cyApiKey') || '';
+        CONFIG.apiBaseUrl = Office.context.document.settings.get('cyApiUrl') || CONFIG.apiBaseUrl;
+        CONFIG.model = Office.context.document.settings.get('cyModel') || CONFIG.model;
       }
     });
   } catch (error) {
@@ -95,8 +95,8 @@ async function sendMessage() {
     // 获取当前文档内容作为上下文
     const context = await getCurrentDocumentContext();
 
-    // 调用 CodeYang API
-    const response = await callCodeYangAPI(message, context);
+    // 调用 CY API
+    const response = await callCYAPI(message, context);
 
     // 显示 AI 回复
     addMessage('assistant', response);
@@ -186,9 +186,9 @@ async function fetchCSRFToken() {
 }
 
 /**
- * 调用 CodeYang API (SSE 流式响应)
+ * 调用 CY API (SSE 流式响应)
  */
-async function callCodeYangAPI(message, context = '') {
+async function callCYAPI(message, context = '') {
   if (!CONFIG.apiKey) {
     throw new Error('请先配置 Web API Key');
   }
@@ -406,8 +406,8 @@ function saveConfig() {
   CONFIG.model = model;
 
   // 保存到 localStorage
-  localStorage.setItem('codeyangApiKey', apiKey);
-  localStorage.setItem('codeyangModel', model);
+  localStorage.setItem('cyApiKey', apiKey);
+  localStorage.setItem('cyModel', model);
 
   addMessage('system', '✅ 配置已保存');
   toggleConfig();

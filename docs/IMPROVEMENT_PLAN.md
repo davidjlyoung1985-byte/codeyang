@@ -1,4 +1,4 @@
-# CodeYang 改善计划
+# CY 改善计划
 
 > 建立日期：2026-12-09
 > 基线提交：`39a02a2` (master)
@@ -17,7 +17,7 @@
 | 分支覆盖率 | 79.30% | 同上 |
 | 函数覆盖率 | 87.01% | 同上 |
 | CI (master) | **红** — CI / Security / Benchmark 全失败 | `gh run list` |
-| npm 发布 | 未发布（404） | `npm view codeyang` |
+| npm 发布 | 未发布（404） | `npm view cy` |
 
 **核心结论：代码本身健康，卡住的是 CI 配置和几个收尾问题。**
 
@@ -55,7 +55,7 @@ run: npm test -- --bail=1 --pool=threads --maxWorkers=2
 **证据**：
 ```
 gyp ERR! find VS could not find a version of Visual Studio 2017 or newer to use
-gyp ERR! cwd D:\a\codeyang\codeyang\node_modules\better-sqlite3
+gyp ERR! cwd D:\a\cy\cy\node_modules\better-sqlite3
 ```
 
 **根因**：`better-sqlite3` 是原生模块，GitHub Actions 的 `windows-latest` 镜像没有 VS C++ 工具链。
@@ -95,7 +95,7 @@ qs : qs.stringify with arrayFormat 'comma' throws an uncaught TypeError
 
 **依赖链**：
 ```
-codeyang → @modelcontextprotocol/sdk@1.32.2 → express@5.3.0 → qs@6.16.0
+cy → @modelcontextprotocol/sdk@1.32.2 → express@5.3.0 → qs@6.16.0
 ```
 
 **修复**：`qs@6.17.1` 已修复。在 `package.json` 的 `overrides` 中加一条（项目已有 `esbuild` override 先例）：
@@ -157,20 +157,20 @@ BASE and HEAD commits are the same. TruffleHog won't scan anything.
 
 ---
 
-### P1-2 登记 `CODEYANG_MAX_CONCURRENT_TOOLS`
+### P1-2 登记 `CY_MAX_CONCURRENT_TOOLS`
 
 **证据**：`env-drift.test.ts` 失败
 ```
-CODEYANG_MAX_CONCURRENT_TOOLS  <- agent/AgentToolExecutor.ts
+CY_MAX_CONCURRENT_TOOLS  <- agent/AgentToolExecutor.ts
 ```
 
 **现状**：`src/agent/AgentToolExecutor.ts:98`
 ```ts
-const MAX_CONCURRENT_TOOLS = Number(process.env['CODEYANG_MAX_CONCURRENT_TOOLS'] || '8');
+const MAX_CONCURRENT_TOOLS = Number(process.env['CY_MAX_CONCURRENT_TOOLS'] || '8');
 ```
 该变量被真实读取，但没在 `src/config/env.ts` 的环境变量注册表里声明。
 
-**修复**：在 `src/config/env.ts` 的 `ENV_SPECS` 中补一条（含类型、默认值 `8`、说明）。顺带让 `codeyang-setup` 的 `renderEnvHelp()` 能展示它。
+**修复**：在 `src/config/env.ts` 的 `ENV_SPECS` 中补一条（含类型、默认值 `8`、说明）。顺带让 `cy-setup` 的 `renderEnvHelp()` 能展示它。
 
 **验收**：`npx vitest run src/config/env-drift.test.ts` 通过。
 
@@ -266,7 +266,7 @@ qt/tools/            4
 
 ### P3-1 npm 发布
 
-**现状**：`npm view codeyang` → 404。这是 `docs/STATUS.md` 自列的第 1 号短板。
+**现状**：`npm view cy` → 404。这是 `docs/STATUS.md` 自列的第 1 号短板。
 
 **前置条件**：
 - [ ] P0 全部完成，CI 绿
@@ -321,7 +321,7 @@ src/experimental/ 反射式改进（6 入边）
 | M1（第 2 天） | `gh run list` 显示 CI / Security 均为 success |
 | M2（第 3 天） | 本地 `npm test` → 3,200+ 通过 / **0 失败** |
 | M3（第 5 天） | 根目录只剩 README.md + SECURITY.md；STATUS.md 数字与实测一致 |
-| M4（第 2 周） | `npm view codeyang` 返回 2.0.2 |
+| M4（第 2 周） | `npm view cy` 返回 2.0.2 |
 
 ---
 

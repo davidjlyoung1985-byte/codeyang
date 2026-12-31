@@ -64,7 +64,7 @@ describe('McpClient', () => {
 
   beforeEach(() => {
     originalEnv = { ...process.env };
-    delete process.env.CODEYANG_MCP_ALLOW_UNSAFE;
+    delete process.env.CY_MCP_ALLOW_UNSAFE;
   });
 
   afterEach(() => {

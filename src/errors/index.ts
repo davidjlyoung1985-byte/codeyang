@@ -3,7 +3,7 @@
  */
 
 export {
-  CodeYangError,
+  CYError,
   ToolExecutionError,
   LLMApiError,
   FileSystemError,
@@ -12,6 +12,6 @@ export {
   wrapError,
   isRetryable,
   getRetryDelay,
-} from './CodeYangError.js';
+} from './CYError.js';
 
-export type { ErrorContext, RecoveryStrategy } from './CodeYangError.js';
+export type { ErrorContext, RecoveryStrategy } from './CYError.js';

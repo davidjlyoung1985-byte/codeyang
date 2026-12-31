@@ -17,7 +17,7 @@ import {
 // Mock dependencies
 vi.mock('node:fs/promises');
 vi.mock('../utils/paths.js', () => ({
-  codeyangPath: (subpath: string) => `/mock/codeyang/${subpath}`,
+  cyPath: (subpath: string) => `/mock/cy/${subpath}`,
 }));
 
 describe('Bridge Client - Configuration', () => {
@@ -38,7 +38,7 @@ describe('Bridge Client - Configuration', () => {
 
     await configureBridge('http://localhost:9876', 'test-token-123');
 
-    expect(mockMkdir).toHaveBeenCalledWith('/mock/codeyang/bridge', { recursive: true });
+    expect(mockMkdir).toHaveBeenCalledWith('/mock/cy/bridge', { recursive: true });
     expect(mockWriteFile).toHaveBeenCalled();
   });
 
@@ -146,7 +146,7 @@ describe('Bridge Client - Health Check', () => {
       status: 200,
       json: async () => ({
         status: 'ok',
-        agents: { 'claude-code': true, codeyang: true },
+        agents: { 'claude-code': true, cy: true },
         taskCount: 5,
       }),
     });
@@ -155,7 +155,7 @@ describe('Bridge Client - Health Check', () => {
     const health = await checkBridgeHealth();
     expect(health).toEqual({
       status: 'ok',
-      agents: { 'claude-code': true, codeyang: true },
+      agents: { 'claude-code': true, cy: true },
       taskCount: 5,
     });
   });
@@ -357,7 +357,7 @@ describe('Bridge Client - Messaging', () => {
   it('should send message to Claude', async () => {
     const mockMessage: BridgeMessage = {
       id: 'msg-123',
-      from: 'codeyang',
+      from: 'cy',
       to: 'claude-code',
       type: 'text',
       content: 'Hello Claude',
@@ -377,7 +377,7 @@ describe('Bridge Client - Messaging', () => {
   it('should send message with options', async () => {
     const mockMessage: BridgeMessage = {
       id: 'msg-456',
-      from: 'codeyang',
+      from: 'cy',
       to: 'claude-code',
       type: 'file',
       content: 'File content',
@@ -407,7 +407,7 @@ describe('Bridge Client - Messaging', () => {
       {
         id: 'msg-1',
         from: 'claude-code',
-        to: 'codeyang',
+        to: 'cy',
         type: 'text',
         content: 'Response 1',
         timestamp: '2024-01-01T00:00:00Z',
@@ -415,7 +415,7 @@ describe('Bridge Client - Messaging', () => {
       {
         id: 'msg-2',
         from: 'claude-code',
-        to: 'codeyang',
+        to: 'cy',
         type: 'text',
         content: 'Response 2',
         timestamp: '2024-01-01T00:00:01Z',

@@ -15,7 +15,7 @@ import { envBoolOr } from '../config/envReader.js';
  *
  * To use custom MCP servers with other runtimes, users must:
  * 1. Wrap them in a Node.js script, OR
- * 2. Set CODEYANG_MCP_ALLOW_UNSAFE=true (not recommended)
+ * 2. Set CY_MCP_ALLOW_UNSAFE=true (not recommended)
  */
 const ALLOWED_MCP_COMMANDS = new Set([
   'node',
@@ -36,7 +36,7 @@ const ALLOWED_MCP_COMMANDS = new Set([
 const UNSAFE_MCP_COMMANDS = new Set(['npx', 'python', 'python3', 'docker', 'deno', 'uvx']);
 
 function unsafeMcpAllowed(): boolean {
-  return envBoolOr('CODEYANG_MCP_ALLOW_UNSAFE', false);
+  return envBoolOr('CY_MCP_ALLOW_UNSAFE', false);
 }
 
 if (unsafeMcpAllowed()) {
@@ -56,7 +56,7 @@ function validateMcpCommand(command: string): void {
     throw new Error(
       `[SECURITY] MCP command "${command}" is not in the allowed list. ` +
         `Allowed commands: ${Array.from(ALLOWED_MCP_COMMANDS).join(', ')}. ` +
-        `To enable unsafe commands (npx, python, docker, etc.), set CODEYANG_MCP_ALLOW_UNSAFE=true`,
+        `To enable unsafe commands (npx, python, docker, etc.), set CY_MCP_ALLOW_UNSAFE=true`,
     );
   }
 }
@@ -89,7 +89,7 @@ export class McpClient {
   constructor(serverName: string, config: McpServerConfig) {
     this.serverName = serverName;
     this.config = config;
-    this.client = new Client({ name: 'codeyang', version: VERSION }, { capabilities: {} });
+    this.client = new Client({ name: 'cy', version: VERSION }, { capabilities: {} });
   }
 
   get tools(): McpToolDef[] {

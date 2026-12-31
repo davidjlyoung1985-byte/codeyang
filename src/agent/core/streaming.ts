@@ -34,7 +34,7 @@ import { envIntOr, envBoolOr } from '../../config/envReader.js';
 // Default must stay 300_000: it is the declared default in
 // src/config/env.ts and what `--help` advertises. (A refactor briefly left
 // 180_000 here, which silently cut the streaming timeout by 40%.)
-export const STREAM_TIMEOUT_MS = envIntOr('CODEYANG_STREAM_TIMEOUT', 300_000);
+export const STREAM_TIMEOUT_MS = envIntOr('CY_STREAM_TIMEOUT', 300_000);
 
 export interface StreamResult {
   toolCalls: Array<{ id: string; name: string; input: Record<string, unknown> }>;
@@ -114,7 +114,7 @@ export async function streamLLM(
               });
             } catch (err) {
               toolCallsInner.push({ id: accum.id!, name: accum.name!, input: {} });
-              if (envBoolOr('CODEYANG_DEBUG', false)) logger.warn('[Agent] Failed to parse tool args:', err);
+              if (envBoolOr('CY_DEBUG', false)) logger.warn('[Agent] Failed to parse tool args:', err);
             }
           }
         } else if (event.type === 'usage') {
@@ -148,9 +148,7 @@ export async function streamLLM(
   const timeoutPromise = new Promise<never>((_, reject) => {
     timeoutId = setTimeout(() => {
       monitor.stop();
-      reject(
-        new Error(`Stream timed out after ${STREAM_TIMEOUT_MS / 1000}s. Increase CODEYANG_STREAM_TIMEOUT if needed.`),
-      );
+      reject(new Error(`Stream timed out after ${STREAM_TIMEOUT_MS / 1000}s. Increase CY_STREAM_TIMEOUT if needed.`));
     }, STREAM_TIMEOUT_MS);
   });
 

@@ -5,11 +5,11 @@ import crypto from 'node:crypto';
 import type { Session, Message } from '../types.js';
 import { atomicRename } from './fileSystem.js';
 import { logger } from './logger.js';
-import { codeyangPath, getCodeyangHome } from './paths.js';
+import { cyPath, getCYHome } from './paths.js';
 
-const SESSIONS_DIR = codeyangPath('sessions');
-const INDEX_FILE = codeyangPath('sessions.index.json');
-const AUDIT_LOG = codeyangPath('audit.log');
+const SESSIONS_DIR = cyPath('sessions');
+const INDEX_FILE = cyPath('sessions.index.json');
+const AUDIT_LOG = cyPath('audit.log');
 
 /** Current session schema version - increment when making breaking changes */
 const SCHEMA_VERSION = 1;
@@ -279,7 +279,7 @@ export async function listSessions(): Promise<SessionMeta[]> {
       } catch (err) {
         // Skip corrupted session files - they'll be cleaned up by garbage collection
         // Log only in debug mode to avoid noise
-        if (process.env.CODEYANG_DEBUG) {
+        if (process.env.CY_DEBUG) {
           logger.error(`Failed to parse session file ${f}:`, err);
         }
       }
@@ -371,7 +371,7 @@ export async function deleteSession(id: string): Promise<boolean> {
  */
 export function sessionToMarkdown(session: Session): string {
   const lines: string[] = [];
-  lines.push(`# CodeYang Session: ${session.title}`);
+  lines.push(`# CY Session: ${session.title}`);
   lines.push('');
   lines.push(`- **ID:** \`${session.id}\``);
   lines.push(`- **Created:** ${session.createdAt}`);
@@ -390,7 +390,7 @@ export function sessionToMarkdown(session: Session): string {
       lines.push('');
     } else if (msg.role === 'assistant') {
       const text = msg.content || '';
-      lines.push(`## CodeYang\n`);
+      lines.push(`## CY\n`);
       if (text) {
         lines.push(text);
         lines.push('');
@@ -519,7 +519,7 @@ export async function auditLog(entry: {
   const timestamp = new Date().toISOString();
   const line = JSON.stringify({ timestamp, ...entry }) + '\n';
   try {
-    await mkdir(getCodeyangHome(), { recursive: true });
+    await mkdir(getCYHome(), { recursive: true });
 
     // Rotate log file if it exceeds 10 MB
     try {
@@ -560,7 +560,7 @@ export async function importSession(session: Session): Promise<string> {
  */
 export async function importSessionFromFile(filePath: string): Promise<string> {
   // SECURITY: Resolve symlinks in allowed base directory
-  const allowedBase = realpathSync(getCodeyangHome());
+  const allowedBase = realpathSync(getCYHome());
 
   // SECURITY: Resolve symlinks in target path to prevent traversal via symlink
   let absPath: string;
@@ -576,9 +576,7 @@ export async function importSessionFromFile(filePath: string): Promise<string> {
 
   // SECURITY: Validate resolved path is under allowed base
   if (!absPath.startsWith(allowedBase)) {
-    throw new Error(
-      `Access denied: import path must be under ~/.codeyang/, got "${filePath}" (resolves to "${absPath}")`,
-    );
+    throw new Error(`Access denied: import path must be under ~/.cy/, got "${filePath}" (resolves to "${absPath}")`);
   }
   let fileStat;
   try {

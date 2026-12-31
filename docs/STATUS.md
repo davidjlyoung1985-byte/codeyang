@@ -1,4 +1,4 @@
-﻿# CodeYang 工程现状
+﻿# CY 工程现状
 
 本文件是项目的**唯一**状态来源。所有数字均为可复现的实测值，不包含主观评分。
 
@@ -53,7 +53,7 @@ npx vitest run --coverage   # 覆盖率（同时生成 coverage/coverage-summary
 ### 库形式（编程使用）
 
 ```ts
-import { Agent, tools, isPrivateIP, envNames } from 'codeyang';
+import { Agent, tools, isPrivateIP, envNames } from 'cy';
 ```
 
 `package.json` 的 `main`/`types` 指向 `dist/lib.js` / `dist/lib.d.ts`，共 34 个运行时导出，覆盖：
@@ -66,7 +66,7 @@ import { Agent, tools, isPrivateIP, envNames } from 'codeyang';
 | 权限 | `checkPermission` |
 | 配置 | `getConfig`、`ENV_SPECS`、`envString`/`envInt`/`envBool`、`renderEnvHelp` |
 | 编排器 | `Runtime`、`AgentWorker`（`src/superagent/`，触发→评估→工单闭环） |
-| 错误 | `CodeYangError`、`ErrorCode` |
+| 错误 | `CYError`、`ErrorCode` |
 
 导入 `src/lib.ts` **无副作用**：不读 stdin、不起服务、不 spawn 进程。CLI 入口 `src/index.ts` 仍然零导出。
 
@@ -80,12 +80,12 @@ import { Agent, tools, isPrivateIP, envNames } from 'codeyang';
 
 | 命令 | 入口 | 用途 |
 |---|---|---|
-| `codeyang` | `dist/index.js` | 交互式 / 一次性任务 |
-| `codeyangx` | `dist/codeyangx.js` | 精简启动器 |
-| `codeyang-web` | `dist/web-server.js` | REST/SSE Web 服务（`/api/chat`、`/wps` 页面） |
-| `codeyang-setup` | `dist/setup-wizard.js` | 配置向导 |
+| `cy` | `dist/index.js` | 交互式 / 一次性任务 |
+| `cyx` | `dist/cyx.js` | 精简启动器 |
+| `cy-web` | `dist/web-server.js` | REST/SSE Web 服务（`/api/chat`、`/wps` 页面） |
+| `cy-setup` | `dist/setup-wizard.js` | 配置向导 |
 
-**npm 发布状态：未发布。** `npm view codeyang` 返回 404。当前只能从源码构建使用。
+**npm 发布状态：未发布。** `npm view cy` 返回 404。当前只能从源码构建使用。
 
 ### Web 控制台（源码运行）
 
@@ -98,7 +98,7 @@ npm run web:dev     # 开发模式（Vite + 服务端）
 支持流式输出、工具调用/结果展示、权限确认（允许一次 / 本会话始终允许 / 拒绝）、
 Agent 提问（选项或文本回答）、会话列表与历史加载、取消运行。静态资源公开、
 WebSocket 握手与 `/api/*` 需要令牌（`?token=` 或 `Authorization: Bearer`）：默认为
-`~/.codeyang/config.json` 中的 DeepSeek API Key；设置 `CODEYANG_WEB_TOKEN` 时以该值为准；
+`~/.cy/config.json` 中的 DeepSeek API Key；设置 `CY_WEB_TOKEN` 时以该值为准；
 两者都没有时启动会生成临时令牌并打印到终端。
 
 ---
@@ -107,7 +107,7 @@ WebSocket 握手与 `/api/*` 需要令牌（`?token=` 或 `Authorization: Bearer
 
 | # | 问题 | 现状 |
 |---|---|---|
-| 1 | 未发布到 npm | 用户需自行 clone + build。`npm view codeyang` 返回 404 |
+| 1 | 未发布到 npm | 用户需自行 clone + build。`npm view cy` 返回 404 |
 | 2 | 部分入口仍缺测试 | `sandbox/sandbox-runner.ts` 由 fork 子进程执行，v8 覆盖率不采集（已有 10 个真实 fork 测试） |
 | 3 | 前端/扩展成熟度 | Web 控制台（`web/client` + `web/server`）为最小可用版本，无 UI 自动化测试（服务端协议有测试）；WPS 加载项与 VS Code 扩展为实验性 |
 

@@ -39,7 +39,7 @@ export async function executeGitHub(args: Record<string, unknown>): Promise<stri
 
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github.v3+json',
-    'User-Agent': 'codeyang',
+    'User-Agent': 'cy',
   };
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;

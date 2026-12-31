@@ -12,7 +12,7 @@ import { randomUUID } from 'node:crypto';
 let tempDir: string;
 
 beforeEach(async () => {
-  tempDir = join(tmpdir(), `codeyang-qtt-${randomUUID()}`);
+  tempDir = join(tmpdir(), `cy-qtt-${randomUUID()}`);
   await mkdir(tempDir, { recursive: true });
 });
 

@@ -4,11 +4,11 @@
 
 ### 方法 1: VS Code 设置界面
 1. `Ctrl + ,` 打开设置
-2. 搜索 `codeyang`
+2. 搜索 `cy`
 3. 填写以下配置：
-   - **Codeyang: Api Key**: 你的 API Key
-   - **Codeyang: Api Base Url**: `https://api.deepseek.com/v1`
-   - **Codeyang: Model**: `deepseek-chat`
+   - **CY: Api Key**: 你的 API Key
+   - **CY: Api Base Url**: `https://api.deepseek.com/v1`
+   - **CY: Model**: `deepseek-chat`
 4. 设置会自动保存
 
 ### 方法 2: 直接编辑 settings.json
@@ -16,14 +16,14 @@
 2. 添加：
 ```json
 {
-  "codeyang.apiKey": "your-api-key-here",
-  "codeyang.apiBaseUrl": "https://api.deepseek.com/v1",
-  "codeyang.model": "deepseek-chat"
+  "cy.apiKey": "your-api-key-here",
+  "cy.apiBaseUrl": "https://api.deepseek.com/v1",
+  "cy.model": "deepseek-chat"
 }
 ```
 
 ### 方法 3: 使用配置文件（推荐）
-创建文件 `~/.codeyang/config.json`:
+创建文件 `~/.cy/config.json`:
 ```json
 {
   "apiKey": "your-api-key-here",
@@ -37,14 +37,14 @@
 ### 1. 查看配置文件
 ```bash
 # Windows
-type %USERPROFILE%\.codeyang\config.json
+type %USERPROFILE%\.cy\config.json
 
 # Linux/Mac
-cat ~/.codeyang/config.json
+cat ~/.cy/config.json
 ```
 
 ### 2. 测试连接
-1. `Ctrl + Shift + P` → 输入 `CodeYang: Start Chat`
+1. `Ctrl + Shift + P` → 输入 `CY: Start Chat`
 2. 在聊天框中输入：`你好，测试连接`
 3. 如果配置正确，AI 会回复
 
@@ -60,7 +60,7 @@ cat ~/.codeyang/config.json
 
 ✅ **配置生效** = 启动聊天后，能成功收到 AI 回复
 
-✅ **配置文件存在** = `~/.codeyang/config.json` 文件存在且包含正确内容
+✅ **配置文件存在** = `~/.cy/config.json` 文件存在且包含正确内容
 
 ## 常见问题
 

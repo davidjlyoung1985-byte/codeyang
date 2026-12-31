@@ -1,8 +1,8 @@
 #!/bin/bash
-# CodeYang - Manual GitHub Push Script
+# CY - Manual GitHub Push Script
 # Run this script to push all improvements to GitHub
 
-echo "🚀 CodeYang GitHub Push Helper"
+echo "🚀 CY GitHub Push Helper"
 echo "================================"
 echo ""
 
@@ -120,7 +120,7 @@ if [ $? -eq 0 ]; then
     echo ""
     echo "✅ Successfully pushed to GitHub!"
     echo ""
-    echo "🎉 CodeYang v0.7.0 is now live!"
+    echo "🎉 CY v0.7.0 is now live!"
     echo "   View at: https://github.com/davidjlyoung1985-byte/codeyang"
 else
     echo ""

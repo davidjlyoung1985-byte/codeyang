@@ -11,7 +11,7 @@ describe('largeFileReader', () => {
   let largeFile: string;
 
   beforeEach(async () => {
-    testDir = join(tmpdir(), `codeyang-largefile-test-${randomUUID()}`);
+    testDir = join(tmpdir(), `cy-largefile-test-${randomUUID()}`);
     await mkdir(testDir, { recursive: true });
 
     testFile = join(testDir, 'test.txt');

@@ -167,7 +167,7 @@ doc = SimpleDocTemplate(
     pagesize=A4,
     leftMargin=22 * mm, rightMargin=22 * mm,
     topMargin=20 * mm, bottomMargin=18 * mm,
-    title="狭义相对论推导过程", author="CodeYang",
+    title="狭义相对论推导过程", author="CY",
 )
 
 

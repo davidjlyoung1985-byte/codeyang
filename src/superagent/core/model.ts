@@ -396,7 +396,7 @@ export function reached(
 }
 export const latestAssignment = (ticket: Ticket): Assignment | undefined => ticket.assignments.at(-1);
 /**
- * The last item matching `test`, or undefined. Local stand-in for `Array#findLast`, which codeyang's ES2022 target
+ * The last item matching `test`, or undefined. Local stand-in for `Array#findLast`, which cy's ES2022 target
  * does not type (upstream dsh-superagent compiles against ES2023).
  */
 function lastMatching<T>(items: readonly T[], test: (item: T) => boolean): T | undefined {

@@ -43,7 +43,7 @@ import { logger } from '../../utils/logger.js';
 import { withRetry } from '../../utils/retry.js';
 import { envIntOr } from '../../config/envReader.js';
 import { runConsolidation } from '../../experimental/continual-learning/MemoryManager.js';
-import { CodeYangError, ErrorCode } from '../../errors/index.js';
+import { CYError, ErrorCode } from '../../errors/index.js';
 
 /**
  * Main agent run loop handling LLM streaming, tool execution, and feedback cycles.
@@ -63,7 +63,7 @@ export async function runLoop(state: AgentState, userMsg: UserInput, qtContext?:
   });
   const gatewayResponse = await state.gateway.handle(gatewayRequest);
   if (!gatewayResponse.success) {
-    throw new CodeYangError('Gateway 拒绝请求', ErrorCode.PERMISSION_DENIED, {
+    throw new CYError('Gateway 拒绝请求', ErrorCode.PERMISSION_DENIED, {
       context: { error: gatewayResponse.error },
       recoverable: false,
       userMessage: `🚫 请求被拒绝\n  原因: ${gatewayResponse.error || '未知'}`,
@@ -90,7 +90,7 @@ export async function runLoop(state: AgentState, userMsg: UserInput, qtContext?:
   for (let turn = 0; turn < maxTurns; turn++) {
     logger.debug(`[turn ${turn}] messages count: ${messages.length}`);
     if (messages.length === 0)
-      throw new CodeYangError('消息数组为空', ErrorCode.INTERNAL_ERROR, {
+      throw new CYError('消息数组为空', ErrorCode.INTERNAL_ERROR, {
         context: { turn },
         recoverable: false,
       });
@@ -108,7 +108,7 @@ export async function runLoop(state: AgentState, userMsg: UserInput, qtContext?:
       // The breaker's default timeout (probeTimeoutMs = 10s) is far shorter
       // than a legitimate LLM turn (streamLLM allows up to 300s), which made
       // slow-but-healthy calls count as failures and trip the breaker.
-      const llmTimeoutMs = envIntOr('CODEYANG_CB_LLM_TIMEOUT_MS', 300_000);
+      const llmTimeoutMs = envIntOr('CY_CB_LLM_TIMEOUT_MS', 300_000);
       const cbResult = await state.circuitBreakerManager.get('llm-api').call(
         async () => {
           return await withRetry(
@@ -132,7 +132,7 @@ export async function runLoop(state: AgentState, userMsg: UserInput, qtContext?:
       );
 
       if (!cbResult.success)
-        throw new CodeYangError('LLM API 熔断器触发', ErrorCode.CIRCUIT_BREAKER_OPEN, {
+        throw new CYError('LLM API 熔断器触发', ErrorCode.CIRCUIT_BREAKER_OPEN, {
           context: { error: cbResult.error },
           recoverable: true,
           userMessage: `⚡ API 暂时不可用\n  原因: ${cbResult.error}\n  💡 请稍后重试`,

@@ -49,7 +49,7 @@ const CLIENT_DIR = mkdtempSync(join(tmpdir(), 'cy-web-client-'));
 async function startServer(serverPort: number, extraEnv: Record<string, string>): Promise<ChildProcess> {
   const proc = spawn(process.execPath, ['--import', 'tsx', 'web/server/index.ts'], {
     cwd: process.cwd(),
-    env: { ...process.env, PORT: String(serverPort), CODEYANG_WEB_CLIENT_DIR: CLIENT_DIR, ...extraEnv },
+    env: { ...process.env, PORT: String(serverPort), CY_WEB_CLIENT_DIR: CLIENT_DIR, ...extraEnv },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
 
@@ -74,15 +74,15 @@ async function startServer(serverPort: number, extraEnv: Record<string, string>)
 
 beforeAll(async () => {
   mkdirSync(join(CLIENT_DIR, 'assets'), { recursive: true });
-  writeFileSync(join(CLIENT_DIR, 'index.html'), '<!doctype html><title>CodeYang Test App</title><div id="root"></div>');
+  writeFileSync(join(CLIENT_DIR, 'index.html'), '<!doctype html><title>CY Test App</title><div id="root"></div>');
   writeFileSync(join(CLIENT_DIR, 'assets', 'app.js'), 'console.log("app");');
 
   port = await freePort();
   child = await startServer(port, {
-    CODEYANG_WEB_TOKEN: TOKEN,
+    CY_WEB_TOKEN: TOKEN,
     // Any non-empty value satisfies the startup check; no request is made.
-    CODEYANG_API_KEY: 'test-key-not-used',
-    CODEYANG_HOME: TEST_HOME,
+    CY_API_KEY: 'test-key-not-used',
+    CY_HOME: TEST_HOME,
   });
 }, 30_000);
 
@@ -145,7 +145,7 @@ describe('web server authentication', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toContain('text/html');
     const html = await res.text();
-    expect(html).toContain('CodeYang Test App');
+    expect(html).toContain('CY Test App');
     expect(html).not.toContain(TOKEN);
   });
 
@@ -161,7 +161,7 @@ describe('web server authentication', () => {
     const res = await fetch(`http://127.0.0.1:${port}/%2e%2e/%2e%2e/package.json`);
 
     expect(res.status).not.toBe(200);
-    expect(await res.text()).not.toContain('"codeyang"');
+    expect(await res.text()).not.toContain('"cy"');
   });
 
   it('answers the unauthenticated health probe', async () => {
@@ -334,10 +334,10 @@ describe('web server with the DeepSeek API key as the default token', () => {
     apiHome = mkdtempSync(join(tmpdir(), 'cy-web-deepseek-home-'));
     apiPort = await freePort();
     apiChild = await startServer(apiPort, {
-      // Empty (not absent) so a local `.env` CODEYANG_WEB_TOKEN cannot leak in via dotenv.
-      CODEYANG_WEB_TOKEN: '',
-      CODEYANG_API_KEY: API_KEY,
-      CODEYANG_HOME: apiHome,
+      // Empty (not absent) so a local `.env` CY_WEB_TOKEN cannot leak in via dotenv.
+      CY_WEB_TOKEN: '',
+      CY_API_KEY: API_KEY,
+      CY_HOME: apiHome,
     });
   }, 30_000);
 

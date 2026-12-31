@@ -4,11 +4,11 @@ description: "技能发现：用自然语言描述需求（如\"我想做一个�
 version: "1.8.0"
 ---
 
-# find-skills（codeyang 版场景技能匹配器）
+# find-skills（cy 版场景技能匹配器）
 
 场景驱动的技能发现引擎：用户描述需求，系统理解意图 → 在本机真实存在的技能目录和远程市场里联合搜索 → 推荐并安装。
 
-## 本机环境（codeyang 项目）
+## 本机环境（cy 项目）
 
 这是本技能执行时的真实环境，**所有路径和命令都以这里为准**：
 
@@ -30,7 +30,7 @@ python $env:USERPROFILE\.skillhub\skills_store_cli.py upgrade
 
 `install` 的 `--dir` 默认是相对路径 `./skills`，**必须从仓库根目录运行**，否则会装到别处。
 
-> ⚠️ 原版（WorkBuddy）里的 `/Applications/WorkBuddy.app/.../builtin-skills/`、`~/.workbuddy/skills/`、`.workbuddy/skills/`、`~/.workbuddy/skills-marketplace/` **在本机都不存在**。codeyang 没有"官方内置技能"这一层，因此下文不再包含该步骤。
+> ⚠️ 原版（WorkBuddy）里的 `/Applications/WorkBuddy.app/.../builtin-skills/`、`~/.workbuddy/skills/`、`.workbuddy/skills/`、`~/.workbuddy/skills-marketplace/` **在本机都不存在**。cy 没有"官方内置技能"这一层，因此下文不再包含该步骤。
 
 ## 核心流程
 
@@ -167,6 +167,6 @@ Remove-Item -Recurse -Force "skills\<skill-name>\.git"
 
 ## 注意事项
 
-- **`skills/` 不是 codeyang 运行时的加载路径**。我搜过整个 `src/`，没有任何代码读 `SKILL.md` 或 `skills/`——这个目录是给外部 agent（Claude Code 等）用的技能仓库。codeyang 自己读的是 `AGENTS.md` / `CODEYANG.md` / `CLAUDE.md`（见 `src/agent/system-prompt.ts`）。如果你想让某条指令对 codeyang 生效，写进 `AGENTS.md` 而不是这里。
+- **`skills/` 不是 cy 运行时的加载路径**。我搜过整个 `src/`，没有任何代码读 `SKILL.md` 或 `skills/`——这个目录是给外部 agent（Claude Code 等）用的技能仓库。cy 自己读的是 `AGENTS.md` / `CY.md` / `CLAUDE.md`（见 `src/agent/system-prompt.ts`）。如果你想让某条指令对 cy 生效，写进 `AGENTS.md` 而不是这里。
 - 装进 `skills/` 的东西**会进 git**（该目录受版本管理，当前 609 个已追踪文件）。不打算提交的技能请装到 `.agents/skills/`（已被 `.gitignore` 忽略）。
 - `skills/.skills_store_lock.json` 记录了每个技能的来源、版本、安装时间；用 CLI 安装会自动更新它，手工 `Copy-Item` / `git clone` 不会。手工装的技能搜索时可能被 `upgrade` 忽略。

@@ -17,8 +17,8 @@ cp .env.docker.example .env
 
 填入你的配置：
 ```env
-CODEYANG_PROVIDER=deepseek
-CODEYANG_API_KEY=your-api-key-here
+CY_PROVIDER=deepseek
+CY_API_KEY=your-api-key-here
 ```
 
 2. **启动容器**
@@ -31,10 +31,10 @@ docker-compose up -d
 
 ```bash
 # 进入交互模式
-docker-compose exec codeyang sh
+docker-compose exec cy sh
 
 # 或直接运行命令
-docker-compose exec codeyang node dist/index.js "实现用户认证"
+docker-compose exec cy node dist/index.js "实现用户认证"
 ```
 
 4. **停止容器**
@@ -50,41 +50,41 @@ docker-compose down
 ### 构建镜像
 
 ```bash
-docker build -t codeyang:latest .
+docker build -t cy:latest .
 ```
 
 ### 运行容器
 
 ```bash
 docker run -it \
-  -e CODEYANG_PROVIDER=deepseek \
-  -e CODEYANG_API_KEY=your-api-key \
+  -e CY_PROVIDER=deepseek \
+  -e CY_API_KEY=your-api-key \
   -v $(pwd)/workspace:/workspace \
-  codeyang:latest
+  cy:latest
 ```
 
 ### 后台运行
 
 ```bash
 docker run -d \
-  --name codeyang \
-  -e CODEYANG_PROVIDER=deepseek \
-  -e CODEYANG_API_KEY=your-api-key \
+  --name cy \
+  -e CY_PROVIDER=deepseek \
+  -e CY_API_KEY=your-api-key \
   -v $(pwd)/workspace:/workspace \
-  codeyang:latest
+  cy:latest
 ```
 
 ### 查看日志
 
 ```bash
-docker logs -f codeyang
+docker logs -f cy
 ```
 
 ### 停止容器
 
 ```bash
-docker stop codeyang
-docker rm codeyang
+docker stop cy
+docker rm cy
 ```
 
 ---
@@ -105,10 +105,10 @@ docker rm codeyang
 
 ```bash
 # 使用 Docker volume
--v codeyang-config:/root/.codeyang
+-v cy-config:/root/.cy
 
 # 使用本地目录
--v ~/.codeyang:/root/.codeyang
+-v ~/.cy:/root/.cy
 ```
 
 ### Git 配置挂载（可选）
@@ -166,7 +166,7 @@ deploy:
 ### 自定义 Base URL
 
 ```bash
--e CODEYANG_BASE_URL=https://your-custom-endpoint.com
+-e CY_BASE_URL=https://your-custom-endpoint.com
 ```
 
 ---
@@ -177,27 +177,27 @@ deploy:
 
 ```bash
 # 查看日志
-docker logs codeyang
+docker logs cy
 
 # 检查配置
-docker exec codeyang env | grep CODEYANG
+docker exec cy env | grep CY
 ```
 
 ### API 连接失败
 
 ```bash
 # 测试网络
-docker exec codeyang ping -c 3 api.deepseek.com
+docker exec cy ping -c 3 api.deepseek.com
 
 # 验证 API Key
-docker exec codeyang node -e "console.log(process.env.CODEYANG_API_KEY)"
+docker exec cy node -e "console.log(process.env.CY_API_KEY)"
 ```
 
 ### 权限问题
 
 ```bash
 # 在容器内修复权限
-docker exec codeyang chown -R node:node /workspace
+docker exec cy chown -R node:node /workspace
 ```
 
 ### 构建失败
@@ -214,7 +214,7 @@ docker-compose build --no-cache
 ### 查看资源使用
 
 ```bash
-docker stats codeyang
+docker stats cy
 ```
 
 ### 清理旧镜像
@@ -227,12 +227,12 @@ docker image prune -a
 
 ```bash
 # 备份 volume
-docker run --rm -v codeyang-config:/config -v $(pwd):/backup \
-  alpine tar czf /backup/codeyang-config-backup.tar.gz -C /config .
+docker run --rm -v cy-config:/config -v $(pwd):/backup \
+  alpine tar czf /backup/cy-config-backup.tar.gz -C /config .
 
 # 恢复 volume
-docker run --rm -v codeyang-config:/config -v $(pwd):/backup \
-  alpine tar xzf /backup/codeyang-config-backup.tar.gz -C /config
+docker run --rm -v cy-config:/config -v $(pwd):/backup \
+  alpine tar xzf /backup/cy-config-backup.tar.gz -C /config
 ```
 
 ### 更新到最新版本
@@ -257,7 +257,7 @@ docker-compose up -d
 不要在命令行暴露 API Key：
 ```bash
 # ❌ 不推荐
-docker run -e CODEYANG_API_KEY=secret-key ...
+docker run -e CY_API_KEY=secret-key ...
 
 # ✅ 推荐
 # 在 .env 文件中配置
@@ -269,8 +269,8 @@ docker-compose up
 使用 Docker volume：
 ```yaml
 volumes:
-  - codeyang-config:/root/.codeyang
-  - codeyang-cache:/root/.cache
+  - cy-config:/root/.cy
+  - cy-cache:/root/.cache
 ```
 
 ### 3. 资源限制
@@ -334,7 +334,7 @@ logging:
 docker swarm init
 
 # 部署服务
-docker stack deploy -c docker-compose.yml codeyang
+docker stack deploy -c docker-compose.yml cy
 
 # 查看服务
 docker service ls
@@ -357,8 +357,8 @@ deploy:
   services:
     - docker:dind
   script:
-    - docker build -t codeyang:$CI_COMMIT_SHA .
-    - docker run -e CODEYANG_API_KEY=$API_KEY codeyang:$CI_COMMIT_SHA "运行测试"
+    - docker build -t cy:$CI_COMMIT_SHA .
+    - docker run -e CY_API_KEY=$API_KEY cy:$CI_COMMIT_SHA "运行测试"
 ```
 
 ### 批量任务处理
@@ -374,9 +374,9 @@ EOF
 # 批量执行
 while read task; do
   docker run --rm \
-    -e CODEYANG_API_KEY=$API_KEY \
+    -e CY_API_KEY=$API_KEY \
     -v $(pwd):/workspace \
-    codeyang:latest "$task"
+    cy:latest "$task"
 done < tasks.txt
 ```
 
@@ -384,8 +384,8 @@ done < tasks.txt
 
 ## 📞 获取帮助
 
-- 查看日志: `docker logs codeyang`
-- 进入容器: `docker exec -it codeyang sh`
+- 查看日志: `docker logs cy`
+- 进入容器: `docker exec -it cy sh`
 - 提交 Issue: https://github.com/davidjlyoung1985-byte/codeyang/issues
 
 ---

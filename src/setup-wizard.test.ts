@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
+import { homedir } from 'node:os';
 import {
   providers,
   validateApiKey,
@@ -41,13 +42,15 @@ describe('setup-wizard / providers', () => {
     expect(providers['anthropic'].name.toLowerCase()).toBe('anthropic');
   });
 
-  it('resolves to ~/.codeyang/config.json', () => {
-    expect(configDir).toContain('.codeyang');
+  it('resolves to <CY home>/config.json', () => {
+    // CY_HOME (set by the test harness) or ~/.cy — never the legacy
+    // ~/.codeyang directory, which is read-only compatibility only.
+    expect(configDir).toBe(process.env.CY_HOME ?? join(homedir(), '.cy'));
     // Build the expectation with path.join, the way setup-wizard does. The
     // previous version interpolated a literal '\' and then tried to strip it
     // with replace('\\\\', '\\'), but '\\\\' in a JS string is two backslashes
     // so it never matched - on POSIX the expectation came out as
-    // '/home/runner/.codeyang\config.json'.
+    // '/home/runner/.cy\config.json'.
     expect(configFile).toBe(join(configDir, 'config.json'));
   });
 });

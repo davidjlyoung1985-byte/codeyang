@@ -3,7 +3,7 @@
  */
 import type { LLMContentBlock, LLMMessage } from './LLMClient.js';
 import { logger } from '../utils/logger.js';
-import { CodeYangError, ErrorCode } from '../errors/index.js';
+import { CYError, ErrorCode } from '../errors/index.js';
 import { envBoolOr } from '../config/envReader.js';
 
 // ── Constants ──────────────────────────────────────────────
@@ -125,7 +125,7 @@ export async function withRetry<T>(
 
       if (isRetryable) {
         const errMsg = err instanceof Error ? err.message : String(err);
-        throw new CodeYangError(`${label} 在 ${maxRetries} 次重试后失败`, ErrorCode.LLM_RATE_LIMIT, {
+        throw new CYError(`${label} 在 ${maxRetries} 次重试后失败`, ErrorCode.LLM_RATE_LIMIT, {
           context: {
             label,
             maxRetries,
@@ -145,7 +145,7 @@ export async function withRetry<T>(
       throw err;
     }
   }
-  throw new CodeYangError(`${label} 在 ${maxRetries} 次重试后失败`, ErrorCode.LLM_API_ERROR, {
+  throw new CYError(`${label} 在 ${maxRetries} 次重试后失败`, ErrorCode.LLM_API_ERROR, {
     context: { label, maxRetries },
     recoverable: true,
   });
@@ -170,7 +170,7 @@ export function jsonClone<T>(obj: T): T {
     try {
       return structuredClone(obj);
     } catch (err) {
-      if (envBoolOr('CODEYANG_DEBUG', false)) {
+      if (envBoolOr('CY_DEBUG', false)) {
         logger.warn('[AgentUtils] structuredClone failed, using JSON fallback:', err);
       }
     }
@@ -179,7 +179,7 @@ export function jsonClone<T>(obj: T): T {
   try {
     return JSON.parse(JSON.stringify(obj));
   } catch (err) {
-    throw new CodeYangError('对象克隆失败', ErrorCode.INTERNAL_ERROR, {
+    throw new CYError('对象克隆失败', ErrorCode.INTERNAL_ERROR, {
       context: { error: err instanceof Error ? err.message : String(err) },
       recoverable: false,
     });

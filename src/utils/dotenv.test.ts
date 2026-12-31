@@ -14,7 +14,7 @@ describe('dotenv', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = join(tmpdir(), `codeyang-test-${randomUUID().slice(0, 8)}`);
+    tmpDir = join(tmpdir(), `cy-test-${randomUUID().slice(0, 8)}`);
     mkdirSync(tmpDir, { recursive: true });
   });
 

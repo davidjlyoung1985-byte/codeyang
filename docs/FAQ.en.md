@@ -19,9 +19,9 @@
 
 ## General Questions
 
-### Q1: What is CodeYang?
+### Q1: What is CY?
 
-**A**: CodeYang is an AI-powered coding assistant that helps you:
+**A**: CY is an AI-powered coding assistant that helps you:
 - Write and refactor code
 - Run commands and manage Git
 - Review code quality
@@ -30,11 +30,11 @@
 
 It uses Large Language Models (LLM) to understand natural language instructions and execute development tasks.
 
-### Q2: What's the difference between CodeYang and GitHub Copilot?
+### Q2: What's the difference between CY and GitHub Copilot?
 
 **A**: Key differences:
 
-| Feature | CodeYang | GitHub Copilot |
+| Feature | CY | GitHub Copilot |
 |---------|----------|----------------|
 | Scope | Full codebase operations | Primarily code completion |
 | Tool Access | Filesystem, Git, CLI | Limited |
@@ -42,15 +42,15 @@ It uses Large Language Models (LLM) to understand natural language instructions 
 | Learning | Learns from errors (Reflexion) | No |
 | Qt Support | Specialized Qt/QML tools | General support |
 
-### Q3: Is CodeYang free?
+### Q3: Is CY free?
 
-**A**: CodeYang itself is source-available under the MIT + NO CLAUDE License (MITNC-1.0) — MIT-style terms for everyone except Anthropic, PBC — but you need:
+**A**: CY itself is source-available under the MIT + NO CLAUDE License (MITNC-1.0) — MIT-style terms for everyone except Anthropic, PBC — but you need:
 - An LLM API key (e.g., DeepSeek, OpenAI, Claude)
 - API usage incurs costs
 
 ### Q4: Which LLMs are supported?
 
-**A**: CodeYang supports any OpenAI-compatible LLM:
+**A**: CY supports any OpenAI-compatible LLM:
 - **DeepSeek** (default, cost-effective)
 - **OpenAI** GPT-4/GPT-3.5
 - **Claude** (via adapter)
@@ -71,13 +71,13 @@ See [STATUS.md](./STATUS.md) for verified metrics.
 
 ## Installation & Configuration
 
-### Q6: How do I install CodeYang?
+### Q6: How do I install CY?
 
 **A**: 
 ```bash
 # Clone repository
-git clone https://github.com/davidjlyoung1985-byte/codeyang.git
-cd codeyang
+git clone https://github.com/davidjlyoung1985-byte/codeyang.git cy
+cd cy
 
 # Install dependencies
 npm install
@@ -106,10 +106,10 @@ See [QUICK_START.md](QUICK_START.en.md) for detailed guide.
 
 **1. Environment variable** (recommended):
 ```bash
-export CODEYANG_API_KEY=your-key-here
+export CY_API_KEY=your-key-here
 ```
 
-**2. Configuration file** (`~/.codeyang/config.json`):
+**2. Configuration file** (`~/.cy/config.json`):
 ```json
 {
   "apiKey": "your-key-here",
@@ -146,9 +146,9 @@ Switch profiles: `npm start -- --profile openai`
 
 ## Features & Usage
 
-### Q10: What can CodeYang do?
+### Q10: What can CY do?
 
-**A**: CodeYang has 60+ built-in tools:
+**A**: CY has 60+ built-in tools:
 
 **File Operations**:
 - Read, Write, Edit files
@@ -175,7 +175,7 @@ Switch profiles: `npm start -- --profile openai`
 **A**: 
 1. Install MCP server (e.g., file server)
 2. Configure in `mcp-config.json`
-3. CodeYang auto-loads MCP tools
+3. CY auto-loads MCP tools
 
 Example:
 ```json
@@ -189,7 +189,7 @@ Example:
 }
 ```
 
-### Q12: Can CodeYang work with VS Code?
+### Q12: Can CY work with VS Code?
 
 **A**: Yes! Install the VS Code extension:
 ```bash
@@ -207,7 +207,7 @@ Features:
 
 ## Performance & Limitations
 
-### Q13: How fast is CodeYang?
+### Q13: How fast is CY?
 
 **A**: Performance metrics:
 - **Tool response**: < 1s (average)
@@ -241,12 +241,12 @@ Features:
 
 ## Troubleshooting
 
-### Q16: CodeYang hangs or times out
+### Q16: CY hangs or times out
 
 **A**: Solutions:
 1. Increase timeout:
    ```bash
-   CODEYANG_STREAM_TIMEOUT=600000 npm start
+   CY_STREAM_TIMEOUT=600000 npm start
    ```
 
 2. Check network:
@@ -256,7 +256,7 @@ Features:
 
 3. Enable debug:
    ```bash
-   CODEYANG_DEBUG=true npm start
+   CY_DEBUG=true npm start
    ```
 
 ### Q17: Tests are failing
@@ -279,7 +279,7 @@ Features:
 **A**:
 1. Check existing issues: https://github.com/davidjlyoung1985-byte/codeyang/issues
 2. Create new issue with:
-   - CodeYang version
+   - CY version
    - Node.js version
    - Error logs
    - Steps to reproduce
@@ -290,7 +290,7 @@ Features:
 
 ### Q19: Is my code secure?
 
-**A**: CodeYang implements multiple security layers:
+**A**: CY implements multiple security layers:
 - **Sandbox isolation**: Risky commands run in isolated processes
 - **Permission system**: User approval for sensitive operations
 - **SSRF protection**: Blocks malicious network requests
@@ -300,14 +300,14 @@ Features:
 ### Q20: Where is my data stored?
 
 **A**: All data is stored locally:
-- **Sessions**: `~/.codeyang/sessions/`
-- **Memory**: `~/.codeyang/memory/`
-- **Config**: `~/.codeyang/config.json`
-- **Logs**: `~/.codeyang/logs/`
+- **Sessions**: `~/.cy/sessions/`
+- **Memory**: `~/.cy/memory/`
+- **Config**: `~/.cy/config.json`
+- **Logs**: `~/.cy/logs/`
 
 No data is sent to external servers except LLM API calls.
 
-### Q21: Can I use CodeYang offline?
+### Q21: Can I use CY offline?
 
 **A**: Partially:
 - **Local tools work**: File operations, Git, Bash
@@ -341,14 +341,14 @@ export const MyTool = {
 
 Register in `src/tools/index.ts`.
 
-### Q23: Can I integrate CodeYang into my CI/CD?
+### Q23: Can I integrate CY into my CI/CD?
 
 **A**: Yes! Use as CLI tool:
 ```bash
 # In GitHub Actions
-- name: Run CodeYang
+- name: Run CY
   run: |
-    echo "Review this PR" | npx codeyang --non-interactive
+    echo "Review this PR" | npx cy --non-interactive
 ```
 
 See [.github/workflows/](../.github/workflows/) for examples.

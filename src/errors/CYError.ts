@@ -1,5 +1,5 @@
 /**
- * CodeYangError — 统一错误处理系统
+ * CYError — 统一错误处理系统
  *
  * 功能：
  * - 统一的错误类型定义
@@ -97,7 +97,7 @@ export interface RecoveryStrategy {
   fallbackSuggestion?: string;
 }
 
-export class CodeYangError extends Error {
+export class CYError extends Error {
   public readonly code: ErrorCode;
   public readonly recoverable: boolean;
   public readonly context: ErrorContext;
@@ -120,7 +120,7 @@ export class CodeYangError extends Error {
   ) {
     super(message);
 
-    this.name = 'CodeYangError';
+    this.name = 'CYError';
     this.code = code;
     this.recoverable = options.recoverable ?? this.isRecoverableByDefault(code);
     this.context = options.context ?? {};
@@ -139,7 +139,7 @@ export class CodeYangError extends Error {
 
     // 保持堆栈跟踪
     if (Error.captureStackTrace) {
-      Error.captureStackTrace(this, CodeYangError);
+      Error.captureStackTrace(this, CYError);
     }
 
     // 如果有原始错误，附加其堆栈
@@ -288,7 +288,7 @@ export class CodeYangError extends Error {
 /**
  * 工具执行错误
  */
-export class ToolExecutionError extends CodeYangError {
+export class ToolExecutionError extends CYError {
   constructor(toolName: string, message: string, originalError?: Error) {
     super(message, ErrorCode.TOOL_EXECUTION_FAILED, {
       context: { tool: toolName },
@@ -302,7 +302,7 @@ export class ToolExecutionError extends CodeYangError {
 /**
  * LLM API 错误
  */
-export class LLMApiError extends CodeYangError {
+export class LLMApiError extends CYError {
   constructor(message: string, code: ErrorCode = ErrorCode.LLM_API_ERROR, originalError?: Error) {
     super(message, code, {
       originalError,
@@ -315,7 +315,7 @@ export class LLMApiError extends CodeYangError {
 /**
  * 文件系统错误
  */
-export class FileSystemError extends CodeYangError {
+export class FileSystemError extends CYError {
   constructor(filePath: string, message: string, code: ErrorCode, originalError?: Error) {
     super(message, code, {
       context: { filePath },
@@ -329,7 +329,7 @@ export class FileSystemError extends CodeYangError {
 /**
  * 网络错误
  */
-export class NetworkError extends CodeYangError {
+export class NetworkError extends CYError {
   constructor(message: string, code: ErrorCode = ErrorCode.NETWORK_ERROR, originalError?: Error) {
     super(message, code, {
       originalError,
@@ -340,10 +340,10 @@ export class NetworkError extends CodeYangError {
 }
 
 /**
- * 从普通错误创建 CodeYangError
+ * 从普通错误创建 CYError
  */
-export function wrapError(error: Error, context?: ErrorContext): CodeYangError {
-  if (error instanceof CodeYangError) {
+export function wrapError(error: Error, context?: ErrorContext): CYError {
+  if (error instanceof CYError) {
     return error;
   }
 
@@ -362,7 +362,7 @@ export function wrapError(error: Error, context?: ErrorContext): CodeYangError {
     code = ErrorCode.NETWORK_CONNECTION_REFUSED;
   }
 
-  return new CodeYangError(error.message, code, {
+  return new CYError(error.message, code, {
     context,
     originalError: error,
   });
@@ -372,11 +372,11 @@ export function wrapError(error: Error, context?: ErrorContext): CodeYangError {
  * 判断错误是否可重试
  */
 export function isRetryable(error: Error): boolean {
-  if (error instanceof CodeYangError) {
+  if (error instanceof CYError) {
     return error.recovery.canRetry;
   }
 
-  // 对于非 CodeYangError，检查常见的可重试错误
+  // 对于非 CYError，检查常见的可重试错误
   const retryablePatterns = ['timeout', 'rate limit', '429', '503', 'ECONNRESET', 'ETIMEDOUT'];
 
   return retryablePatterns.some((pattern) => error.message.toLowerCase().includes(pattern.toLowerCase()));
@@ -386,7 +386,7 @@ export function isRetryable(error: Error): boolean {
  * 获取错误的重试延迟
  */
 export function getRetryDelay(error: Error, attempt: number): number {
-  if (error instanceof CodeYangError && error.recovery.retryDelay) {
+  if (error instanceof CYError && error.recovery.retryDelay) {
     // 指数退避
     return error.recovery.retryDelay * Math.pow(2, attempt - 1);
   }

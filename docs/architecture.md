@@ -1,8 +1,8 @@
-# CodeYang Architecture
+# CY Architecture
 
 ## Overview
 
-CodeYang is a multi-layered AI coding agent built on Claude, designed for autonomous software development tasks. The architecture follows a **harness-based design** with clear separation of concerns across 6 layers.
+CY is a multi-layered AI coding agent built on Claude, designed for autonomous software development tasks. The architecture follows a **harness-based design** with clear separation of concerns across 6 layers.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -432,18 +432,18 @@ await mcpManager.connectServer({
 ```bash
 # LLM
 ANTHROPIC_API_KEY=sk-...
-CODEYANG_MODEL=claude-opus-4    # Default model
+CY_MODEL=claude-opus-4    # Default model
 
 # Security
-CODEYANG_DENY_COMMANDS=rm,sudo  # Additional denied commands
-CODEYANG_SANDBOX_BLOCK_NETWORK=true  # Block network access in the sandbox
+CY_DENY_COMMANDS=rm,sudo  # Additional denied commands
+CY_SANDBOX_BLOCK_NETWORK=true  # Block network access in the sandbox
 
 # Observability
-CODEYANG_TRACING=true           # Enable the tracer
-CODEYANG_DEBUG=false            # Verbose debug logging
+CY_TRACING=true           # Enable the tracer
+CY_DEBUG=false            # Verbose debug logging
 
 # Rate Limiting
-CODEYANG_CB_THRESHOLD=5         # Circuit breaker failure threshold
+CY_CB_THRESHOLD=5         # Circuit breaker failure threshold
 ```
 
 ### Agent Config
@@ -485,8 +485,8 @@ export const config = {
 ### NPM Package
 
 ```bash
-npm install -g codeyang
-codeyang --version
+npm install -g cy
+cy --version
 ```
 
 ### Docker (Future)
@@ -528,16 +528,16 @@ Located in `vscode-extension/` (separate build pipeline).
 
 ## FAQ
 
-**Q: How does CodeYang differ from other AI agents?**
+**Q: How does CY differ from other AI agents?**
 A: Harness-based architecture with circuit breakers, sandbox isolation, and comprehensive observability. Built for production, not demos.
 
 **Q: Can I use models other than Claude?**
 A: LLMClient abstraction allows swapping. Implementations for OpenAI/Azure in progress.
 
 **Q: How do I debug tool failures?**
-A: Enable tracing (`CODEYANG_TRACING=true`) and check audit logs in `.codeyang/audit.jsonl`.
+A: Enable tracing (`CY_TRACING=true`) and check audit logs in `.cy/audit.jsonl`.
 
-**Q: Is CodeYang safe for production code?**
+**Q: Is CY safe for production code?**
 A: Yes — permission system, sandbox, and deny lists provide multiple safety layers. But always review generated code.
 
 ---

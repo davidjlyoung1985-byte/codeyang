@@ -75,7 +75,7 @@ This release focuses on **code quality improvements**, **comprehensive documenta
 
 ### Deployment
 - **`scripts/verify-install.sh`** - Automated deployment verification
-  - Checks Node.js, npm, codeyang command
+  - Checks Node.js, npm, cy command
   - Validates build artifacts and tests
   - Verifies environment configuration
 
@@ -140,7 +140,7 @@ This release focuses on **code quality improvements**, **comprehensive documenta
 
 ```bash
 # Pull latest code
-cd ~/codeyang
+cd ~/cy
 git pull origin master
 
 # Install dependencies
@@ -153,7 +153,7 @@ npm run build
 npm link
 
 # Verify
-codeyang --version  # Should show 1.1.1
+cy --version  # Should show 1.1.1
 ```
 
 #### No Configuration Changes Required
@@ -210,13 +210,13 @@ This release includes **13 commits** improving quality across the board:
 
 ### NPM (Coming Soon)
 ```bash
-npm install -g codeyang
+npm install -g cy
 ```
 
 ### From Source
 ```bash
-git clone https://github.com/davidjlyoung1985-byte/codeyang.git
-cd codeyang
+git clone https://github.com/davidjlyoung1985-byte/codeyang.git cy
+cd cy
 npm install
 npm run build
 npm link
@@ -224,7 +224,7 @@ npm link
 
 ### Verify Installation
 ```bash
-codeyang --version  # Should show 1.1.1
+cy --version  # Should show 1.1.1
 bash scripts/verify-install.sh  # Run verification
 ```
 
@@ -272,4 +272,4 @@ Planned improvements:
 
 ---
 
-**Enjoy CodeYang v1.1.1!** 🎉
+**Enjoy CY v1.1.1!** 🎉

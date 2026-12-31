@@ -45,46 +45,46 @@ describe('CLI Entry Point', () => {
   });
 
   describe('Environment variables', () => {
-    it('should read CODEYANG_API_KEY from env', () => {
-      process.env.CODEYANG_API_KEY = 'env-test-key';
-      expect(process.env.CODEYANG_API_KEY).toBe('env-test-key');
+    it('should read CY_API_KEY from env', () => {
+      process.env.CY_API_KEY = 'env-test-key';
+      expect(process.env.CY_API_KEY).toBe('env-test-key');
     });
 
-    it('should read CODEYANG_MODEL from env', () => {
-      process.env.CODEYANG_MODEL = 'deepseek-chat';
-      expect(process.env.CODEYANG_MODEL).toBe('deepseek-chat');
+    it('should read CY_MODEL from env', () => {
+      process.env.CY_MODEL = 'deepseek-chat';
+      expect(process.env.CY_MODEL).toBe('deepseek-chat');
     });
 
-    it('should read CODEYANG_MAX_TOKENS from env', () => {
-      process.env.CODEYANG_MAX_TOKENS = '32000';
-      expect(process.env.CODEYANG_MAX_TOKENS).toBe('32000');
+    it('should read CY_MAX_TOKENS from env', () => {
+      process.env.CY_MAX_TOKENS = '32000';
+      expect(process.env.CY_MAX_TOKENS).toBe('32000');
     });
 
-    it('should read CODEYANG_BASE_URL from env', () => {
-      process.env.CODEYANG_BASE_URL = 'https://api.example.com';
-      expect(process.env.CODEYANG_BASE_URL).toBe('https://api.example.com');
+    it('should read CY_BASE_URL from env', () => {
+      process.env.CY_BASE_URL = 'https://api.example.com';
+      expect(process.env.CY_BASE_URL).toBe('https://api.example.com');
     });
   });
 
   describe('API key validation', () => {
     it('should handle missing API key', () => {
-      delete process.env.CODEYANG_API_KEY;
+      delete process.env.CY_API_KEY;
       delete process.env.DEEPSEEK_API_KEY;
-      expect(process.env.CODEYANG_API_KEY).toBeUndefined();
+      expect(process.env.CY_API_KEY).toBeUndefined();
       expect(process.env.DEEPSEEK_API_KEY).toBeUndefined();
     });
 
-    it('should prefer CODEYANG_API_KEY over DEEPSEEK_API_KEY', () => {
-      process.env.CODEYANG_API_KEY = 'primary-key';
+    it('should prefer CY_API_KEY over DEEPSEEK_API_KEY', () => {
+      process.env.CY_API_KEY = 'primary-key';
       process.env.DEEPSEEK_API_KEY = 'secondary-key';
-      const apiKey = process.env.CODEYANG_API_KEY || process.env.DEEPSEEK_API_KEY;
+      const apiKey = process.env.CY_API_KEY || process.env.DEEPSEEK_API_KEY;
       expect(apiKey).toBe('primary-key');
     });
 
     it('should fall back to DEEPSEEK_API_KEY', () => {
-      delete process.env.CODEYANG_API_KEY;
+      delete process.env.CY_API_KEY;
       process.env.DEEPSEEK_API_KEY = 'fallback-key';
-      const apiKey = process.env.CODEYANG_API_KEY || process.env.DEEPSEEK_API_KEY;
+      const apiKey = process.env.CY_API_KEY || process.env.DEEPSEEK_API_KEY;
       expect(apiKey).toBe('fallback-key');
     });
   });

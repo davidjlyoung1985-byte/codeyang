@@ -1,4 +1,4 @@
-# Multi-stage build for CodeYang
+# Multi-stage build for CY
 FROM node:18-alpine AS builder
 
 # Install build dependencies
@@ -42,7 +42,7 @@ RUN mkdir -p /workspace
 
 # Set environment variables
 ENV NODE_ENV=production
-ENV CODEYANG_WORKSPACE=/workspace
+ENV CY_WORKSPACE=/workspace
 
 # Expose web server port (if using web UI)
 EXPOSE 3000
@@ -51,7 +51,7 @@ EXPOSE 3000
 VOLUME ["/workspace"]
 
 # Create volume for config
-VOLUME ["/root/.codeyang"]
+VOLUME ["/root/.cy"]
 
 # Set entrypoint
 ENTRYPOINT ["node", "dist/index.js"]

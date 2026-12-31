@@ -1,13 +1,13 @@
 /**
- * A `TicketWorker` that runs a codeyang `Agent` turn per Ticket.
+ * A `TicketWorker` that runs a cy `Agent` turn per Ticket.
  *
  * Upstream gives each Ticket one DeepSeek Harness Session; here one `Agent` instance per Ticket plays that role, so the
  * Ticket's conversation survives across turns and a follow-up message lands in the same history. The Agent's tool set,
- * sandbox and permission model are codeyang's own — this adapter only builds the prompt and turns the callbacks back
+ * sandbox and permission model are cy's own — this adapter only builds the prompt and turns the callbacks back
  * into a report.
  */
 import { Agent } from '../../agent/Agent.js';
-import type { TicketWorker, WorkerTurn, WorkerTurnResult } from './CodeyangExecutor.js';
+import type { TicketWorker, WorkerTurn, WorkerTurnResult } from './CYExecutor.js';
 
 /** System instructions for a Ticket's worker. A ticket has authority only for the work its Mandate names. */
 const WORKER_SYSTEM = [

@@ -1,14 +1,14 @@
 #!/bin/bash
-# CodeYang 快速启动脚本
+# CY 快速启动脚本
 
 echo "==================================="
-echo "  CodeYang AI Coding Agent"
+echo "  CY AI Coding Agent"
 echo "==================================="
 echo ""
 
 # 检查是否在正确的目录
 if [ ! -f "package.json" ]; then
-    echo "❌ 错误: 请在 codeyang 项目根目录运行此脚本"
+    echo "❌ 错误: 请在 cy 项目根目录运行此脚本"
     exit 1
 fi
 
@@ -24,7 +24,7 @@ if [ ! -f "dist/index.js" ]; then
 fi
 
 # 检查环境变量
-if [ -z "$DEEPSEEK_API_KEY" ] && [ -z "$CODEYANG_API_KEY" ]; then
+if [ -z "$DEEPSEEK_API_KEY" ] && [ -z "$CY_API_KEY" ]; then
     echo "⚠️  未检测到 API 密钥环境变量"
     if [ -f ".env" ]; then
         echo "✅ 将使用 .env 文件中的配置"
@@ -34,7 +34,7 @@ if [ -z "$DEEPSEEK_API_KEY" ] && [ -z "$CODEYANG_API_KEY" ]; then
 fi
 
 echo ""
-echo "🚀 启动 CodeYang..."
+echo "🚀 启动 CY..."
 echo "-----------------------------------"
 echo ""
 

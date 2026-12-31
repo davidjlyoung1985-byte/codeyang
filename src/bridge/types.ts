@@ -1,8 +1,8 @@
 /**
- * Bridge Types — shared types for CodeYang ↔ Claude Code communication.
+ * Bridge Types — shared types for CY ↔ Claude Code communication.
  */
 
-export type AgentId = 'codeyang' | 'claude-code';
+export type AgentId = 'cy' | 'claude-code';
 
 export type TaskStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
 

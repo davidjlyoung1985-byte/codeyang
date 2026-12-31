@@ -79,7 +79,7 @@ export function detectWindowsFirewall(): WindowsIsolationResult {
  * 创建防火墙规则阻塞特定进程的网络访问
  */
 export function createNetworkBlockRule(processPath: string, ruleId: string): void {
-  const ruleName = `CodeYang_Sandbox_${ruleId}`;
+  const ruleName = `CY_Sandbox_${ruleId}`;
 
   try {
     // 删除可能存在的旧规则
@@ -110,7 +110,7 @@ export function createNetworkBlockRule(processPath: string, ruleId: string): voi
  * 删除防火墙规则
  */
 export function removeNetworkBlockRule(ruleId: string): void {
-  const ruleName = `CodeYang_Sandbox_${ruleId}`;
+  const ruleName = `CY_Sandbox_${ruleId}`;
 
   try {
     execFileSync('netsh', netshFirewall('delete', [`name=${ruleName}`]), {
@@ -124,9 +124,9 @@ export function removeNetworkBlockRule(ruleId: string): void {
 }
 
 /**
- * 列出所有CodeYang创建的防火墙规则
+ * 列出所有CY创建的防火墙规则
  */
-export function listCodeYangRules(): string[] {
+export function listCYRules(): string[] {
   try {
     const output = execSync('netsh advfirewall firewall show rule name=all', {
       encoding: 'utf-8',
@@ -137,7 +137,7 @@ export function listCodeYangRules(): string[] {
     const lines = output.split('\n');
 
     for (const line of lines) {
-      const match = line.match(/Rule Name:\s+(CodeYang_Sandbox_\w+)/);
+      const match = line.match(/Rule Name:\s+(CY_Sandbox_\w+)/);
       if (match) {
         rules.push(match[1]);
       }
@@ -150,10 +150,10 @@ export function listCodeYangRules(): string[] {
 }
 
 /**
- * 清理所有CodeYang创建的防火墙规则
+ * 清理所有CY创建的防火墙规则
  */
 export function cleanupAllRules(): number {
-  const rules = listCodeYangRules();
+  const rules = listCYRules();
   let cleaned = 0;
 
   for (const ruleName of rules) {
@@ -176,7 +176,7 @@ export function cleanupAllRules(): number {
  */
 export async function testFirewallBlock(ruleId: string): Promise<boolean> {
   // 创建一个临时规则阻塞ping
-  const ruleName = `CodeYang_Test_${ruleId}`;
+  const ruleName = `CY_Test_${ruleId}`;
 
   try {
     execFileSync(

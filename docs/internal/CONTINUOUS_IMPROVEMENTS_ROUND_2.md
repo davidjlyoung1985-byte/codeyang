@@ -1,4 +1,4 @@
-# CodeYang 持续改进记录 - 第二轮
+# CY 持续改进记录 - 第二轮
 
 ## 改进时间
 2026年11月26日
@@ -208,4 +208,4 @@ const finalHandler = (req: Request): Promise<Response> => {
 ---
 
 **改进完成时间：** 2026年11月26日  
-**改进人：** Claude Opus 5.5 (via codeyang)
+**改进人：** Claude Opus 5.5 (via cy)

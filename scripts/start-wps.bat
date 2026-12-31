@@ -1,18 +1,18 @@
 @echo off
 chcp 65001 >nul
-REM CodeYang for WPS — 一键启动
+REM CY for WPS — 一键启动
 cd /d "C:\Users\Ehua\codeyang"
 
 REM 检查 Web 服务器
 netstat -an | findstr "3456" >nul
 if errorlevel 1 (
-  echo 启动 CodeYang Web 服务器...
-  start /min "CodeYang" node dist/web-server.js
+  echo 启动 CY Web 服务器...
+  start /min "CY" node dist/web-server.js
   timeout /t 3 /nobreak >nul
 )
 
 echo.
-echo  CodeYang ─ WPS Office 集成
+echo  CY ─ WPS Office 集成
 echo.
 echo  方式1: 在 WPS 中按 Alt+F11 打开宏 → 插入 → Web 控件
 echo         地址输入: http://localhost:3456/wps

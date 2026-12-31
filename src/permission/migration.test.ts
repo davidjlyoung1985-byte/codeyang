@@ -106,8 +106,8 @@ describe('permission config migration', () => {
 
   // ── The pathological case this migration exists for ──
   it('collapses a config polluted with thousands of duplicates', () => {
-    // Mirrors a real ~/.codeyang/permissions.json: 1800+ repeated test rules
-    // accumulated from test runs that failed to isolate CODEYANG_HOME.
+    // Mirrors a real ~/.cy/permissions.json: 1800+ repeated test rules
+    // accumulated from test runs that failed to isolate CY_HOME.
     const polluted: PermissionRule[] = [...V2_DEFAULTS];
     for (let i = 0; i < 600; i++) {
       polluted.push({ pattern: 'test-*', level: 'deny', category: 'bash' });

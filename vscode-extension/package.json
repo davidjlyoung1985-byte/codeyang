@@ -1,9 +1,9 @@
 {
-  "name": "codeyang-vscode",
-  "displayName": "CodeYang AI Agent",
+  "name": "cy-vscode",
+  "displayName": "CY AI Agent",
   "version": "1.0.1",
-  "description": "AI coding agent — chat with tool-using CodeYang inside VS Code",
-  "publisher": "codeyang",
+  "description": "AI coding agent — chat with tool-using CY inside VS Code",
+  "publisher": "cy",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -18,32 +18,32 @@
   "contributes": {
     "commands": [
       {
-        "command": "codeyang.startChat",
-        "title": "CodeYang: Start Chat",
-        "category": "CodeYang"
+        "command": "cy.startChat",
+        "title": "CY: Start Chat",
+        "category": "CY"
       }
     ],
     "keybindings": [
       {
-        "command": "codeyang.startChat",
+        "command": "cy.startChat",
         "key": "ctrl+shift+y",
         "mac": "cmd+shift+y"
       }
     ],
     "configuration": {
-      "title": "CodeYang",
+      "title": "CY",
       "properties": {
-        "codeyang.apiKey": {
+        "cy.apiKey": {
           "type": "string",
-          "description": "API Key for CodeYang AI agent (supports DeepSeek, Anthropic)",
+          "description": "API Key for CY AI agent (supports DeepSeek, Anthropic)",
           "default": ""
         },
-        "codeyang.apiBaseUrl": {
+        "cy.apiBaseUrl": {
           "type": "string",
           "description": "API Base URL (DeepSeek Anthropic-compatible: https://api.deepseek.com/anthropic, OpenAI-compatible: https://api.deepseek.com/v1)",
           "default": "https://api.deepseek.com/anthropic"
         },
-        "codeyang.model": {
+        "cy.model": {
           "type": "string",
           "description": "Model to use (deepseek-v4-pro for best quality, deepseek-v4-flash for speed, or claude model names for auto-mapping)",
           "default": "deepseek-v4-pro"

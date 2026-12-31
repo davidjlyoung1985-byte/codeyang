@@ -93,7 +93,7 @@ describe('Bridge server / 任务 API', () => {
       method: 'POST',
       headers: { ...auth(), 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: 'codeyang',
+        from: 'cy',
         to: 'claude-code',
         title: '集成测试任务',
         description: '由 bridge.server.integration.test.ts 创建',
@@ -115,7 +115,7 @@ describe('Bridge server / 任务 API', () => {
     await fetch(`${base}/api/tasks`, {
       method: 'POST',
       headers: { ...auth(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: 'codeyang', to: 'claude-code', title: '给 claude 的' }),
+      body: JSON.stringify({ from: 'cy', to: 'claude-code', title: '给 claude 的' }),
     });
 
     const res = await fetch(`${base}/api/tasks?agent=claude-code`, { headers: auth() });

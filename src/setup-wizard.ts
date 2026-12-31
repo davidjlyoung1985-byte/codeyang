@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * CodeYang 配置向导
+ * CY 配置向导
  *
  * 交互式引导用户完成初始配置：
  * - 选择 LLM 提供商
@@ -13,8 +13,12 @@ import { createInterface } from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { aliasLegacyEnv } from './utils/env-compat.js';
+import { getCYHomeDir } from './utils/paths.js';
+
+// 兼容旧的 CODEYANG_* 环境变量
+aliasLegacyEnv();
 
 // 颜色输出
 const colors = {
@@ -85,8 +89,8 @@ export const providers: Record<string, ProviderConfig> = {
   },
 };
 
-// 配置文件路径
-export const configDir = join(homedir(), '.codeyang');
+// 配置文件路径（始终写入新位置 ~/.cy，不写入旧的 ~/.codeyang 目录）
+export const configDir = getCYHomeDir();
 export const configFile = join(configDir, 'config.json');
 
 /**
@@ -98,7 +102,7 @@ export function validateApiKey(provider: ProviderConfig, apiKey: string): boolea
 }
 
 /**
- * Build the config object written to ~/.codeyang/config.json.
+ * Build the config object written to ~/.cy/config.json.
  * Extracted so the provider→model mapping is testable without touching disk.
  */
 export function buildConfig(provider: string, apiKey: string, baseURL: string): Record<string, unknown> {
@@ -218,9 +222,9 @@ export async function main(deps: WizardDeps = {}): Promise<void> {
   const exit = deps.onExit ?? ((code: number) => process.exit(code));
 
   try {
-    printHeader('🎉 欢迎使用 CodeYang！');
+    printHeader('🎉 欢迎使用 CY！');
 
-    print('CodeYang 是一个强大的 AI Agent 框架，帮助你自动化开发任务。', 'cyan');
+    print('CY 是一个强大的 AI Agent 框架，帮助你自动化开发任务。', 'cyan');
     print('让我们开始配置...', 'cyan');
 
     // 检查是否已配置
@@ -291,7 +295,7 @@ export async function main(deps: WizardDeps = {}): Promise<void> {
     }
 
     if (!isValid) {
-      print('配置未完成。你可以稍后运行 codeyang setup 重新配置。', 'yellow');
+      print('配置未完成。你可以稍后运行 cy setup 重新配置。', 'yellow');
       rl.close();
       return;
     }
@@ -304,9 +308,9 @@ export async function main(deps: WizardDeps = {}): Promise<void> {
     printHeader('✨ 配置完成！');
     print('你现在可以使用以下命令:', 'cyan');
     console.log();
-    print('  codeyang                 # 启动交互式会话', 'green');
-    print('  codeyang "任务描述"      # 执行单个任务', 'green');
-    print('  codeyang --help          # 查看帮助', 'green');
+    print('  cy                 # 启动交互式会话', 'green');
+    print('  cy "任务描述"      # 执行单个任务', 'green');
+    print('  cy --help          # 查看帮助', 'green');
     console.log();
     print('祝你使用愉快！🚀', 'bright');
     console.log();
@@ -319,7 +323,7 @@ export async function main(deps: WizardDeps = {}): Promise<void> {
   }
 }
 
-// Only run when executed directly (`codeyang-setup`), not when imported by tests.
+// Only run when executed directly (`cy-setup`), not when imported by tests.
 // The previous unconditional `main()` made the module impossible to import
 // without blocking on stdin.
 if (process.argv[1] && /setup-wizard\.(ts|js)$/.test(process.argv[1])) {

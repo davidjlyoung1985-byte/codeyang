@@ -107,7 +107,7 @@ export function wrapCommandWithSandbox(
   }
 
   // 生成临时配置文件
-  const profilePath = join(tmpdir(), `codeyang-sandbox-${Date.now()}.sb`);
+  const profilePath = join(tmpdir(), `cy-sandbox-${Date.now()}.sb`);
   const profile = generateSandboxProfile(false);
   writeFileSync(profilePath, profile);
 
@@ -134,7 +134,7 @@ export function cleanupSandboxProfile(profilePath: string): void {
  */
 export async function testSandboxNetworkBlock(): Promise<boolean> {
   const profile = generateSandboxProfile(false);
-  const profilePath = join(tmpdir(), `codeyang-test-${Date.now()}.sb`);
+  const profilePath = join(tmpdir(), `cy-test-${Date.now()}.sb`);
 
   try {
     writeFileSync(profilePath, profile);

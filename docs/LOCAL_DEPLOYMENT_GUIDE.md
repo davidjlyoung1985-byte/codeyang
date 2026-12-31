@@ -1,4 +1,4 @@
-# CodeYang 本地部署完成指南
+# CY 本地部署完成指南
 
 **部署日期**: 2026-11-24  
 **版本**: v1.1.0  
@@ -14,11 +14,11 @@
 - ✅ 操作系统: Windows (Git Bash)
 
 ### 安装状态
-- ✅ 命令可用: `/c/Users/Ehua/AppData/Roaming/npm/codeyang`
+- ✅ 命令可用: `/c/Users/Ehua/AppData/Roaming/npm/cy`
 - ✅ 构建产物: 24 个文件
 - ✅ 测试通过: 146/146 测试文件
 - ✅ 环境配置: .env 已存在
-- ✅ 配置目录: ~/.codeyang 已初始化
+- ✅ 配置目录: ~/.cy 已初始化
 - ✅ 保存的会话: 1 个
 
 ---
@@ -29,10 +29,10 @@
 
 ```bash
 # 使用配置向导（推荐）
-codeyang-setup
+cy-setup
 
 # 或者手动编辑 .env 文件
-cd ~/codeyang
+cd ~/cy
 nano .env
 ```
 
@@ -48,21 +48,21 @@ OPENAI_API_KEY=sk-xxxxx
 DEEPSEEK_API_KEY=sk-xxxxx
 
 # 其他配置
-CODEYANG_MODEL=claude-3-5-sonnet
+CY_MODEL=claude-3-5-sonnet
 PONYTAIL_MODE=full
 ```
 
-### 2. 启动 CodeYang
+### 2. 启动 CY
 
 ```bash
 # 基础模式
-codeyang
+cy
 
 # 扩展模式（更多功能）
-codeyangx
+cyx
 
 # Web 界面
-codeyang-web
+cy-web
 ```
 
 ### 3. 基本使用
@@ -103,30 +103,30 @@ codeyang-web
 
 ```bash
 # 查看版本
-codeyang --version
+cy --version
 
 # 查看帮助
-codeyang --help
+cy --help
 
 # 列出保存的会话
-codeyang --list
+cy --list
 
 # 恢复会话
-codeyang --resume <session-id>
+cy --resume <session-id>
 
 # 删除会话
-codeyang --delete <session-id>
+cy --delete <session-id>
 
 # 导出会话为 Markdown
-codeyang --export-md <session-id>
+cy --export-md <session-id>
 
 # 导出会话为 JSON
-codeyang --export-json <session-id>
+cy --export-json <session-id>
 ```
 
 ### 交互式命令
 
-在 CodeYang 运行时：
+在 CY 运行时：
 
 ```bash
 /clear          # 清除对话
@@ -154,7 +154,7 @@ codeyang --export-json <session-id>
 ```
 你: 创建一个 TypeScript 函数，计算斐波那契数列
 
-CodeYang 会：
+CY 会：
 - 生成函数代码
 - 添加类型定义
 - 包含测试用例
@@ -166,7 +166,7 @@ CodeYang 会：
 ```
 你: 修复 src/utils/helper.ts 中的类型错误
 
-CodeYang 会：
+CY 会：
 - 读取文件
 - 分析错误
 - 修复代码
@@ -178,7 +178,7 @@ CodeYang 会：
 ```
 你: 审查 src/components/Button.tsx 的代码质量
 
-CodeYang 会：
+CY 会：
 - 分析代码
 - 指出潜在问题
 - 提供改进建议
@@ -190,7 +190,7 @@ CodeYang 会：
 ```
 你: 为 src/api/users.ts 生成 API 文档
 
-CodeYang 会：
+CY 会：
 - 分析代码
 - 生成 Markdown 文档
 - 包含示例和参数说明
@@ -204,20 +204,20 @@ CodeYang 会：
 
 ```bash
 # API 配置
-CODEYANG_API_KEY          # API Key
-CODEYANG_MODEL            # 默认模型
-CODEYANG_BASE_URL         # 自定义 API 地址
-CODEYANG_MAX_TOKENS       # 最大 token 数
+CY_API_KEY          # API Key
+CY_MODEL            # 默认模型
+CY_BASE_URL         # 自定义 API 地址
+CY_MAX_TOKENS       # 最大 token 数
 
 # 功能开关
-CODEYANG_AUTO_VERIFY      # 自动验证（默认 true）
-CODEYANG_AUTO_FIX         # 自动修复（默认 true）
-CODEYANG_WATCH            # 监听文件变化（默认 true）
+CY_AUTO_VERIFY      # 自动验证（默认 true）
+CY_AUTO_FIX         # 自动修复（默认 true）
+CY_WATCH            # 监听文件变化（默认 true）
 
 # 安全配置
-CODEYANG_PERMIT_RM        # rm -rf 权限（ask/allow/deny）
-CODEYANG_PERMIT_SUDO      # sudo 权限（ask/allow/deny）
-CODEYANG_PERMIT_FORCE     # git push --force 权限（ask/allow/deny）
+CY_PERMIT_RM        # rm -rf 权限（ask/allow/deny）
+CY_PERMIT_SUDO      # sudo 权限（ask/allow/deny）
+CY_PERMIT_FORCE     # git push --force 权限（ask/allow/deny）
 
 # Ponytail 模式
 PONYTAIL_MODE             # full/medium/minimal
@@ -225,7 +225,7 @@ PONYTAIL_MODE             # full/medium/minimal
 
 ### MCP 服务器配置
 
-在 `~/.codeyang/config.json` 中添加：
+在 `~/.cy/config.json` 中添加：
 
 ```json
 {
@@ -253,31 +253,31 @@ PONYTAIL_MODE             # full/medium/minimal
 
 ```bash
 # 解决方案：重新链接
-cd ~/codeyang
+cd ~/cy
 npm link
 
 # 验证
-which codeyang
+which cy
 ```
 
 ### 问题 2: API Key 未配置
 
 ```bash
 # 运行配置向导
-codeyang-setup
+cy-setup
 
 # 或手动编辑
-nano ~/codeyang/.env
+nano ~/cy/.env
 ```
 
 ### 问题 3: 权限错误
 
 ```bash
 # 检查文件权限
-ls -la ~/codeyang/dist/
+ls -la ~/cy/dist/
 
 # 重新构建
-cd ~/codeyang
+cd ~/cy
 npm run build
 npm link
 ```
@@ -286,7 +286,7 @@ npm link
 
 ```bash
 # 运行测试查看详情
-cd ~/codeyang
+cd ~/cy
 npm test
 
 # 查看覆盖率
@@ -301,36 +301,36 @@ npm run test:coverage
 
 在 `.env` 中：
 ```bash
-CODEYANG_CACHE_ENABLED=true
-CODEYANG_CACHE_DIR=~/.codeyang/cache
+CY_CACHE_ENABLED=true
+CY_CACHE_DIR=~/.cy/cache
 ```
 
 ### 2. 调整 Token 限制
 
 ```bash
 # 更大的上下文窗口（更多记忆）
-CODEYANG_MAX_TOKENS=2000000
+CY_MAX_TOKENS=2000000
 
 # 更小的响应（更快但信息少）
-CODEYANG_MAX_TOKENS=500000
+CY_MAX_TOKENS=500000
 ```
 
 ### 3. 使用更快的模型
 
 ```bash
 # 快速任务用 Haiku
-CODEYANG_MODEL=claude-3-haiku
+CY_MODEL=claude-3-haiku
 
 # 复杂任务用 Opus
-CODEYANG_MODEL=claude-opus-4
+CY_MODEL=claude-opus-4
 ```
 
 ---
 
-## 🔄 更新 CodeYang
+## 🔄 更新 CY
 
 ```bash
-cd ~/codeyang
+cd ~/cy
 
 # 拉取最新代码
 git pull origin master
@@ -345,7 +345,7 @@ npm run build
 npm link
 
 # 验证
-codeyang --version
+cy --version
 ```
 
 ---
@@ -353,19 +353,19 @@ codeyang --version
 ## 📁 重要文件位置
 
 ```
-~/codeyang/                  # 源代码目录
+~/cy/                  # 源代码目录
 ├── dist/                    # 构建产物
 ├── src/                     # 源代码
 ├── .env                     # 环境配置
 └── README.md                # 项目文档
 
-~/.codeyang/                 # 用户配置目录
+~/.cy/                 # 用户配置目录
 ├── config.json              # 用户配置
 ├── sessions/                # 保存的会话
 └── cache/                   # 缓存文件
 
 /c/Users/Ehua/AppData/Roaming/npm/
-└── codeyang                 # 全局命令（符号链接）
+└── cy                 # 全局命令（符号链接）
 ```
 
 ---
@@ -374,12 +374,12 @@ codeyang --version
 
 1. **阅读文档**
    ```bash
-   cat ~/codeyang/docs/QUICKSTART.md
+   cat ~/cy/docs/QUICKSTART.md
    ```
 
 2. **尝试第一个任务**
    ```bash
-   codeyang
+   cy
    # 然后输入: 创建一个简单的 Hello World 程序
    ```
 
@@ -401,10 +401,10 @@ codeyang --version
 
 ## 🆘 获取帮助
 
-- **文档**: `~/codeyang/docs/`
+- **文档**: `~/cy/docs/`
 - **GitHub Issues**: https://github.com/davidjlyoung1985-byte/codeyang/issues
-- **FAQ**: `~/codeyang/docs/FAQ.md`
+- **FAQ**: `~/cy/docs/FAQ.md`
 
 ---
 
-**部署完成！享受使用 CodeYang！** 🚀
+**部署完成！享受使用 CY！** 🚀

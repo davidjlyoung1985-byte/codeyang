@@ -1,5 +1,5 @@
 /**
- * CodeYang Web Server — WebSocket bridge to a local Agent, plus static host
+ * CY Web Server — WebSocket bridge to a local Agent, plus static host
  * for the built web console (`dist-web/client`).
  *
  * ── SECURITY MODEL ──
@@ -9,11 +9,11 @@
  *   1. **Loopback by default.** `listen(PORT)` with no host binds 0.0.0.0, which
  *      put an unauthenticated remote-code-execution endpoint on the LAN. The
  *      default host is now 127.0.0.1; exposing it elsewhere is an explicit
- *      opt-in via `CODEYANG_WEB_HOST`.
+ *      opt-in via `CY_WEB_HOST`.
  *   2. **Token required on the WebSocket handshake.** The socket is the only
  *      path that can run prompts; it demands a shared secret (constant-time
  *      compared). By default this is the configured LLM API key (the DeepSeek
- *      key from `~/.codeyang/config.json`); `CODEYANG_WEB_TOKEN` overrides it,
+ *      key from `~/.cy/config.json`); `CY_WEB_TOKEN` overrides it,
  *      and an ephemeral token is generated and printed once if neither exists.
  *   3. **Static assets are public.** The built SPA (`index.html`, JS/CSS under
  *      `/assets/`) contains no secrets and is served without a token so the
@@ -36,11 +36,15 @@ import { config, loadLocalConfig, setSessionApiKey } from '../../src/agent/confi
 import { listSessions, loadSession, saveSession } from '../../src/utils/sessionStore.js';
 import { setConfirmer, type ConfirmationDecision } from '../../src/permission/confirmation.js';
 import type { BridgeMessageLike } from './protocol.js';
+import { aliasLegacyEnv } from '../../src/utils/env-compat.js';
+
+// Must run before the first env read below (legacy CODEYANG_* aliases).
+aliasLegacyEnv();
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3001;
 
 /** Loopback unless explicitly overridden. See SECURITY MODEL note 1. */
-const HOST = process.env['CODEYANG_WEB_HOST'] || '127.0.0.1';
+const HOST = process.env['CY_WEB_HOST'] || '127.0.0.1';
 
 /** Max size of a single WebSocket frame (1 MiB) — a prompt is never larger. */
 const MAX_WS_PAYLOAD = 1 << 20;
@@ -50,12 +54,10 @@ const MAX_SESSIONS = 8;
 
 /**
  * Static files for the web console. `npm run web:build` writes them here;
- * `CODEYANG_WEB_CLIENT_DIR` overrides the location (used by tests).
+ * `CY_WEB_CLIENT_DIR` overrides the location (used by tests).
  */
 const SERVER_DIR = fileURLToPath(new URL('.', import.meta.url));
-const CLIENT_DIR = resolve(
-  process.env['CODEYANG_WEB_CLIENT_DIR'] || join(SERVER_DIR, '..', '..', 'dist-web', 'client'),
-);
+const CLIENT_DIR = resolve(process.env['CY_WEB_CLIENT_DIR'] || join(SERVER_DIR, '..', '..', 'dist-web', 'client'));
 
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -71,9 +73,9 @@ const MIME_TYPES: Record<string, string> = {
 
 /**
  * Shared secret for the WebSocket handshake and `/api/*`. Resolved in `start()`
- * after `loadLocalConfig()` has read `~/.codeyang/config.json`:
+ * after `loadLocalConfig()` has read `~/.cy/config.json`:
  *
- *   1. `CODEYANG_WEB_TOKEN` when set (explicit override / tests);
+ *   1. `CY_WEB_TOKEN` when set (explicit override / tests);
  *   2. otherwise the configured LLM API key — the DeepSeek API key — so the
  *      browser asks for the DeepSeek API key instead of a separate web
  *      password (one secret to manage);
@@ -82,12 +84,12 @@ const MIME_TYPES: Record<string, string> = {
 let AUTH_TOKEN = '';
 
 function resolveAuthToken(apiKey: string): string {
-  const fromEnv = (process.env['CODEYANG_WEB_TOKEN'] || '').trim();
+  const fromEnv = (process.env['CY_WEB_TOKEN'] || '').trim();
   if (fromEnv) return fromEnv;
   if (apiKey) return apiKey;
 
   const generated = randomBytes(32).toString('base64url');
-  console.log('[Server] No CODEYANG_WEB_TOKEN or LLM API key — generated an ephemeral token for this run.');
+  console.log('[Server] No CY_WEB_TOKEN or LLM API key — generated an ephemeral token for this run.');
   console.log(`[Server] Token: ${generated}`);
   console.log('[Server] Pass it as ?token=<token> or an "Authorization: Bearer <token>" header.');
   return generated;
@@ -134,9 +136,9 @@ function readStaticAsset(pathname: string): { data: Buffer; type: string } | nul
 function fallbackHtml(): string {
   return `<!DOCTYPE html>
 <html lang="zh-CN">
-  <head><meta charset="utf-8"><title>CodeYang Web</title></head>
+  <head><meta charset="utf-8"><title>CY Web</title></head>
   <body style="font-family: system-ui, sans-serif; max-width: 640px; margin: 3rem auto; line-height: 1.7">
-    <h1>CodeYang Web Server</h1>
+    <h1>CY Web Server</h1>
     <p>WebSocket server running on ${HOST}:${PORT}.</p>
     <p>前端尚未构建。运行 <code>npm run web:build</code> 后刷新，或使用 <code>npm run web:dev</code> 启动开发模式。</p>
     <p>连接地址：<code>ws://${HOST}:${PORT}/ws?token=&lt;token&gt;</code></p>
@@ -332,7 +334,7 @@ wss.on('connection', (ws: WebSocket) => {
 
   safeSend(ws, {
     type: 'connected',
-    message: 'Connected to CodeYang Web Server',
+    message: 'Connected to CY Web Server',
     sessionId: session.sessionId ?? null,
   });
 
@@ -496,26 +498,26 @@ function safeSend(ws: WebSocket, data: unknown) {
 
 async function start() {
   await loadLocalConfig();
-  const apiKey = config.apiKey || process.env['CODEYANG_API_KEY'] || process.env['DEEPSEEK_API_KEY'] || '';
+  const apiKey = config.apiKey || process.env['CY_API_KEY'] || process.env['DEEPSEEK_API_KEY'] || '';
   if (!apiKey) {
-    console.error('[Server] No API key found. Set CODEYANG_API_KEY or DEEPSEEK_API_KEY env var.');
+    console.error('[Server] No API key found. Set CY_API_KEY or DEEPSEEK_API_KEY env var.');
     process.exit(1);
   }
   setSessionApiKey(apiKey);
 
-  // The web login token defaults to the DeepSeek API key; CODEYANG_WEB_TOKEN overrides it.
+  // The web login token defaults to the DeepSeek API key; CY_WEB_TOKEN overrides it.
   AUTH_TOKEN = resolveAuthToken(apiKey);
 
   // Use DeepSeek API directly (local proxy may not be running)
-  const baseURL = config.baseURL || process.env['CODEYANG_BASE_URL'] || 'https://api.deepseek.com/v1';
-  process.env['CODEYANG_BASE_URL'] = baseURL;
+  const baseURL = config.baseURL || process.env['CY_BASE_URL'] || 'https://api.deepseek.com/v1';
+  process.env['CY_BASE_URL'] = baseURL;
 
   httpServer.listen(PORT, HOST, () => {
     console.log(`[Server] HTTP: http://${HOST}:${PORT}`);
     console.log(`[Server] WS:   ws://${HOST}:${PORT}/ws?token=<token>`);
     console.log(`[Server] Static: ${CLIENT_DIR}`);
-    const authSource = (process.env['CODEYANG_WEB_TOKEN'] || '').trim()
-      ? 'CODEYANG_WEB_TOKEN'
+    const authSource = (process.env['CY_WEB_TOKEN'] || '').trim()
+      ? 'CY_WEB_TOKEN'
       : apiKey
         ? 'DeepSeek API key'
         : 'ephemeral token';

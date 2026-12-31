@@ -3,7 +3,7 @@
  * Claude Code Bridge Agent
  *
  * 在 Claude Code 的终端中运行此脚本，使其连接到桥接服务器，
- * 接收来自 CodeYang 的任务并执行。
+ * 接收来自 CY 的任务并执行。
  *
  * 使用方式 (在 Claude Code 终端中):
  *   npx tsx src/bridge/claude-agent.ts --token <TOKEN> [--url http://127.0.0.1:9876]
@@ -24,12 +24,12 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { WebSocket } from 'ws';
 import type { BridgeTask, BridgeMessage, WsEvent } from './types.js';
-import { codeyangPath } from '../utils/paths.js';
-import { CodeYangError, ErrorCode } from '../errors/index.js';
+import { cyPath } from '../utils/paths.js';
+import { CYError, ErrorCode } from '../errors/index.js';
 
 // ── Config ────────────────────────────────────────────────────────
 
-export const BRIDGE_DIR = codeyangPath('bridge');
+export const BRIDGE_DIR = cyPath('bridge');
 export const TASKS_DIR = join(BRIDGE_DIR, 'claude-tasks');
 
 export function getConfig() {
@@ -71,7 +71,7 @@ export async function apiFetch<T>(method: string, path: string, body?: unknown, 
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: res.statusText }));
-    throw new CodeYangError(`Bridge API 错误 (${res.status})`, ErrorCode.NETWORK_ERROR, {
+    throw new CYError(`Bridge API 错误 (${res.status})`, ErrorCode.NETWORK_ERROR, {
       context: { status: res.status, error: err.error || res.statusText },
       recoverable: res.status >= 500,
     });
@@ -102,12 +102,12 @@ export async function saveTaskLocally(task: BridgeTask): Promise<void> {
 }
 
 /**
- * Handle a single task from CodeYang.
+ * Handle a single task from CY.
  * Prints the task details and waits for user to complete it in Claude Code.
  */
 export async function handleTask(task: BridgeTask): Promise<void> {
   printDivider();
-  print(`📋 NEW TASK FROM CODEYANG`);
+  print(`📋 NEW TASK FROM CY`);
   printDivider();
   console.log(`  ID:          ${task.id}`);
   console.log(`  Title:       ${task.title}`);
@@ -163,7 +163,7 @@ export async function mainLoop(token: string): Promise<void> {
   print(`Connected to bridge at ${config.url}`);
   print(`Token: ${token.slice(0, 16)}...`);
   print('');
-  print('Waiting for tasks from CodeYang...');
+  print('Waiting for tasks from CY...');
   print('(Press Ctrl+C to exit)');
   print('');
 
@@ -216,7 +216,7 @@ export async function mainLoop(token: string): Promise<void> {
             });
           } else if (event.type === 'new_message') {
             const msg = event.payload as BridgeMessage;
-            print(`📨 Message from CodeYang: ${msg.content.slice(0, 200)}`);
+            print(`📨 Message from CY: ${msg.content.slice(0, 200)}`);
           }
         } catch {
           // ignore
@@ -359,7 +359,7 @@ export async function handleLine(line: string, token: string): Promise<LineActio
   if (trimmed === 'help') {
     print('Commands:');
     print('  status          — Check bridge server status');
-    print('  tasks           — List all tasks from CodeYang');
+    print('  tasks           — List all tasks from CY');
     print('  exit/quit/q     — Disconnect and exit');
     print('  help            — Show this help');
     print('');
@@ -375,7 +375,7 @@ export async function main(): Promise<void> {
   console.log('');
   console.log('  ╔══════════════════════════════════════════╗');
   console.log('  ║   Claude Code Bridge Agent               ║');
-  console.log('  ║   Connected to: CodeYang                  ║');
+  console.log('  ║   Connected to: CY                  ║');
   console.log('  ╚══════════════════════════════════════════╝');
   console.log('');
 

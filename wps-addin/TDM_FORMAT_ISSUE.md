@@ -32,9 +32,9 @@ Invalid XML file or error in the model section!
 1. 打开 WPS 文字
 2. 按 **Alt+F11** 打开 VBA 编辑器
 3. 点击 **文件** → **导入文件**
-4. 选择：`C:\Users\Ehua\codeyang\wps-addin\CodeYangAI.bas`
+4. 选择：`C:\Users\Ehua\codeyang\wps-addin\CYAI.bas`
 5. 返回 WPS，按 **Alt+F8**
-6. 选择 `CodeYang_OpenPanel` 并运行
+6. 选择 `CY_OpenPanel` 并运行
 
 **优点**：
 - ✅ 100% 兼容所有 WPS 版本
@@ -50,8 +50,8 @@ Invalid XML file or error in the model section!
 1. 打开 WPS 文字
 2. 点击 **开发工具** → **JS 宏**
 3. 点击 **导入**
-4. 选择：`C:\Users\Ehua\codeyang\wps-addin\CodeYangAI.js`（不是 .tdm）
-5. 在列表中选择 `CodeYangAI` 并运行
+4. 选择：`C:\Users\Ehua\codeyang\wps-addin\CYAI.js`（不是 .tdm）
+5. 在列表中选择 `CYAI` 并运行
 
 **优点**：
 - ✅ 不需要 XML 配置
@@ -101,12 +101,12 @@ WPS 的 `.tdm` 文件格式：
 
 ### 推荐顺序：
 
-**优先级 1：VBA 宏**（Alt+F11 导入 CodeYangAI.bas）
+**优先级 1：VBA 宏**（Alt+F11 导入 CYAI.bas）
 - 最简单
 - 最稳定
 - 一次配置永久使用
 
-**优先级 2：JS 宏**（开发工具 → JS 宏 → 导入 CodeYangAI.js）
+**优先级 2：JS 宏**（开发工具 → JS 宏 → 导入 CYAI.js）
 - 较简单
 - 功能相同
 

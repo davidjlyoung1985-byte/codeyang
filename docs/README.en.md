@@ -1,18 +1,18 @@
-# CodeYang — AI Coding Agent
+# CY — AI Coding Agent
 
 [![CI](https://github.com/davidjlyoung1985-byte/codeyang/actions/workflows/ci.yml/badge.svg)](https://github.com/davidjlyoung1985-byte/codeyang/actions/workflows/ci.yml)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](../LICENSE)
 [![Coverage](https://img.shields.io/badge/coverage-65%25-yellow)](https://github.com/davidjlyoung1985-byte/codeyang)
 
-An AI coding agent inspired by [Claude Code](https://github.com/anthropics/claude-code) architecture. CodeYang lets you describe coding tasks in natural language — it reads files, writes code, runs commands, manages Git, and more.
+An AI coding agent inspired by [Claude Code](https://github.com/anthropics/claude-code) architecture. CY lets you describe coding tasks in natural language — it reads files, writes code, runs commands, manages Git, and more.
 
 **[中文文档](README.md)** | **English**
 
 ## Quick Start
 
 ```bash
-git clone https://github.com/davidjlyoung1985-byte/codeyang.git
-cd codeyang
+git clone https://github.com/davidjlyoung1985-byte/codeyang.git cy
+cd cy
 npm install
 npm run build
 
@@ -111,11 +111,11 @@ Proof-of-concept features, not production-ready:
 
 | Environment Variable | Default | Description |
 |---|---|---|
-| `CODEYANG_API_KEY` | — | API key (required) |
-| `CODEYANG_MODEL` | `deepseek-chat` | Model name |
-| `CODEYANG_BASE_URL` | `https://api.deepseek.com/v1` | API endpoint |
-| `CODEYANG_MAX_TOKENS` | `32000` | Max tokens per response |
-| `CODEYANG_DEBUG` | — | Enable debug logging |
+| `CY_API_KEY` | — | API key (required) |
+| `CY_MODEL` | `deepseek-chat` | Model name |
+| `CY_BASE_URL` | `https://api.deepseek.com/v1` | API endpoint |
+| `CY_MAX_TOKENS` | `32000` | Max tokens per response |
+| `CY_DEBUG` | — | Enable debug logging |
 
 ## Examples
 

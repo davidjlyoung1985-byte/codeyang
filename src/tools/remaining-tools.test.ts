@@ -90,7 +90,7 @@ describe('WebSearchTool', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     executeWebSearch = (await import('./WebSearchTool.js')).executeWebSearch;
-    process.env['CODEYANG_SEARCH_API'] = 'duckduckgo';
+    process.env['CY_SEARCH_API'] = 'duckduckgo';
   });
 
   it('rejects empty query', async () => {
@@ -118,7 +118,7 @@ describe('WebSearchTool', () => {
   });
 
   it('supports SearXNG config', async () => {
-    process.env['CODEYANG_SEARCH_API'] = 'searxng';
+    process.env['CY_SEARCH_API'] = 'searxng';
     const mockAxios = axios as unknown as ReturnType<typeof vi.fn> & { get: ReturnType<typeof vi.fn> };
     mockAxios.get.mockResolvedValue({ data: { results: [{ title: 'S', url: 'https://x.com', content: 'c' }] } });
 

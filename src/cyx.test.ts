@@ -1,5 +1,5 @@
 /**
- * Tests for CodeYangX desktop launcher
+ * Tests for CYX desktop launcher
  */
 import { describe, it, expect } from 'vitest';
 import { spawn } from 'node:child_process';
@@ -17,7 +17,7 @@ vi.mock('node:fs', () => ({
   existsSync: vi.fn(),
 }));
 
-describe('CodeYangX', () => {
+describe('CYX', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });

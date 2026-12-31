@@ -2,7 +2,7 @@
 
 ## 概述
 
-已成功将网盘直链下载功能集成到 CodeYang 项目中，新增 3 个工具，支持 7 大主流网盘平台。
+已成功将网盘直链下载功能集成到 CY 项目中，新增 3 个工具，支持 7 大主流网盘平台。
 
 ## 完成内容
 
@@ -74,7 +74,7 @@
 ### 架构设计
 
 ```
-用户 → CodeYang Agent
+用户 → CY Agent
          ↓
    CloudDriveTool (3个工具)
          ↓
@@ -124,7 +124,7 @@ DownloadFromCloudDrive({
 
 1. **安装 LinkSwift**: 在浏览器中安装 LinkSwift 插件
 2. **获取直链**: 访问网盘分享页面，使用插件获取直链
-3. **调用 CodeYang**: 使用 `DownloadFromCloudDrive` 工具下载
+3. **调用 CY**: 使用 `DownloadFromCloudDrive` 工具下载
 
 ## 文档
 
@@ -143,7 +143,7 @@ DownloadFromCloudDrive({
 
 这些功能在浏览器环境中更容易实现，因此我们选择与 LinkSwift 配合使用：
 - **LinkSwift**: 浏览器插件，负责获取直链
-- **CodeYang**: Node.js 环境，负责下载文件
+- **CY**: Node.js 环境，负责下载文件
 
 ### 未来改进方向
 

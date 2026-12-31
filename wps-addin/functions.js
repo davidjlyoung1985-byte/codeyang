@@ -1,5 +1,5 @@
 /**
- * CodeYang WPS Add-in - Functions
+ * CY WPS Add-in - Functions
  * 后台命令执行逻辑
  */
 
@@ -24,7 +24,7 @@ async function generateContent(event) {
     // 调用 AI 生成
     showNotification('AI 正在生成内容...');
 
-    const response = await callCodeYangAPI(
+    const response = await callCYAPI(
       `优化或扩展以下内容：\n${selectedText}`
     );
 
@@ -75,7 +75,7 @@ async function generateFromSelection(event) {
     }
 
     showNotification('AI 正在处理...');
-    const response = await callCodeYangAPI(prompt);
+    const response = await callCYAPI(prompt);
 
     // 在选中文本后插入
     await insertAfterSelection(response);
@@ -180,13 +180,13 @@ function showActionDialog() {
 }
 
 /**
- * 调用 CodeYang API
+ * 调用 CY API
  */
-async function callCodeYangAPI(message) {
+async function callCYAPI(message) {
   // 读取配置
-  const apiKey = Office.context.document.settings.get('codeyangApiKey') || '';
-  const apiBaseUrl = Office.context.document.settings.get('codeyangApiUrl') || 'http://localhost:3000';
-  const model = Office.context.document.settings.get('codeyangModel') || 'deepseek-chat';
+  const apiKey = Office.context.document.settings.get('cyApiKey') || '';
+  const apiBaseUrl = Office.context.document.settings.get('cyApiUrl') || 'http://localhost:3000';
+  const model = Office.context.document.settings.get('cyModel') || 'deepseek-chat';
 
   if (!apiKey) {
     throw new Error('请先配置 API Key');
@@ -203,7 +203,7 @@ async function callCodeYangAPI(message) {
       messages: [
         {
           role: 'system',
-          content: '你是 CodeYang AI 助手，简洁专业地完成任务。',
+          content: '你是 CY AI 助手，简洁专业地完成任务。',
         },
         {
           role: 'user',

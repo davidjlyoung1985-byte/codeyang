@@ -96,7 +96,7 @@ export class WatcherSystem {
     if (this.active) return;
     this.active = true;
 
-    // ── Load custom hooks from .codeyang-hooks.json ──
+    // ── Load custom hooks from .cy-hooks.json ──
     const hooks = this.loadHooks(projectDir);
 
     for (const rule of this.rules) {
@@ -118,7 +118,7 @@ export class WatcherSystem {
       logger.info(`[Watcher] Started: ${fileRules} file, ${timerRules} timer, ${postToolRules} post-tool rules`);
     }
     if (hooks.commands.length > 0) {
-      logger.info(`[Watcher] Loaded ${hooks.commands.length} custom hook(s) from .codeyang-hooks.json`);
+      logger.info(`[Watcher] Loaded ${hooks.commands.length} custom hook(s) from .cy-hooks.json`);
     }
   }
 
@@ -176,7 +176,7 @@ export class WatcherSystem {
   }
 
   /**
-   * Load custom hooks from .codeyang-hooks.json in the project root.
+   * Load custom hooks from .cy-hooks.json in the project root.
    *
    * Format:
    * {
@@ -187,9 +187,12 @@ export class WatcherSystem {
    * }
    */
   private loadHooks(projectDir: string): { commands: Array<{ pattern: RegExp; command: string }> } {
-    const hooksPath = join(projectDir, '.codeyang-hooks.json');
+    // `.codeyang-hooks.json` is the pre-rename name; still honoured.
+    const hooksPath = ['.cy-hooks.json', '.codeyang-hooks.json']
+      .map((name) => join(projectDir, name))
+      .find((p) => existsSync(p));
     try {
-      if (!existsSync(hooksPath)) return { commands: [] };
+      if (!hooksPath) return { commands: [] };
       const raw = readFileSync(hooksPath, 'utf-8');
       const config = JSON.parse(raw);
       if (!Array.isArray(config.onFileChange)) return { commands: [] };
@@ -209,7 +212,7 @@ export class WatcherSystem {
 
       return { commands };
     } catch (err) {
-      logger.warn(`[Watcher] Failed to load .codeyang-hooks.json: ${err instanceof Error ? err.message : String(err)}`);
+      logger.warn(`[Watcher] Failed to load .cy-hooks.json: ${err instanceof Error ? err.message : String(err)}`);
       return { commands: [] };
     }
   }

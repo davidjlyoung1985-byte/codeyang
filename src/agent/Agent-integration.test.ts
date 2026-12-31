@@ -93,7 +93,7 @@ let testDir: string;
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  testDir = path.join(tmpdir(), `codeyang-int-${randomUUID()}`);
+  testDir = path.join(tmpdir(), `cy-int-${randomUUID()}`);
   await fs.mkdir(testDir, { recursive: true });
 });
 

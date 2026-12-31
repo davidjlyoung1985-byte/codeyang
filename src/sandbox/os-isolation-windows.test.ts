@@ -26,16 +26,16 @@ describe.skipIf(!isWindows)('Windows Network Isolation', () => {
     });
   });
 
-  describe('listCodeYangRules', () => {
+  describe('listCYRules', () => {
     test('should return an array', () => {
-      const rules = osIsolationWindows.listCodeYangRules();
+      const rules = osIsolationWindows.listCYRules();
       expect(Array.isArray(rules)).toBe(true);
     });
 
-    test('should only list CodeYang rules', () => {
-      const rules = osIsolationWindows.listCodeYangRules();
+    test('should only list CY rules', () => {
+      const rules = osIsolationWindows.listCYRules();
       rules.forEach((rule) => {
-        expect(rule).toMatch(/^CodeYang_Sandbox_/);
+        expect(rule).toMatch(/^CY_Sandbox_/);
       });
     });
   });

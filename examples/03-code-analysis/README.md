@@ -22,7 +22,7 @@ Analyze the code quality of src/ directory. Report:
 - Unused imports
 ```
 
-**CodeYang workflow:**
+**CY workflow:**
 1. `Glob` — Find all source files
 2. `Read` — Read each file
 3. `CodeAnalysis` — Analyze AST, complexity, patterns
@@ -92,7 +92,7 @@ Suggested Refactoring:
 Rename function 'getUserData' to 'fetchUserProfile' everywhere in the codebase.
 ```
 
-**CodeYang:**
+**CY:**
 1. `Grep` — Find all occurrences
 2. `Edit` — Replace in each file
 3. Verify imports and references updated
@@ -103,7 +103,7 @@ Rename function 'getUserData' to 'fetchUserProfile' everywhere in the codebase.
 In src/api/handler.ts, extract lines 45-70 into a new function called 'validateRequest'.
 ```
 
-**CodeYang:**
+**CY:**
 1. `Read` — Read the file
 2. Analyze extracted code for parameters and return type
 3. `Edit` — Create new function and replace original code
@@ -269,7 +269,7 @@ Refactor src/legacy/user-handler.ts:
 5. Add unit tests
 ```
 
-### CodeYang's Plan
+### CY's Plan
 ```
 Refactoring Plan
 ================
@@ -325,8 +325,8 @@ cd examples/03-code-analysis
 # Setup sample codebase
 npm install
 
-# Start CodeYang
-codeyang
+# Start CY
+cy
 
 # Try the scenarios above
 ```
@@ -373,5 +373,5 @@ After refactoring:
 ## Further Reading
 
 - [docs/api-reference.md](../../docs/api-reference.md) — Tool reference
-- [CONTRIBUTING.md](../../CONTRIBUTING.md) — Extend CodeYang
+- [CONTRIBUTING.md](../../CONTRIBUTING.md) — Extend CY
 - [docs/architecture.md](../../docs/architecture.md) — System design

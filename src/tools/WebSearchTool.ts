@@ -8,11 +8,11 @@
  * - SerpAPI / Bing (commercial, requires API key)
  *
  * Env vars:
- *   CODEYANG_SEARCH_API    — "duckduckgo" | "google" | "searxng" | "serpapi" | "bing" (default: "duckduckgo")
- *   CODEYANG_SEARCH_URL    — base URL for SearXNG self-hosted search (default: http://localhost:8888)
- *   CODEYANG_SEARCH_KEY    — API key for commercial search APIs
- *   CODEYANG_SEARCH_CX     — Google Custom Search Engine ID (required for Google API)
- *   CODEYANG_SEARCH_FALLBACK — if "true", report a failure as "unavailable" instead of the cause (default: false)
+ *   CY_SEARCH_API    — "duckduckgo" | "google" | "searxng" | "serpapi" | "bing" (default: "duckduckgo")
+ *   CY_SEARCH_URL    — base URL for SearXNG self-hosted search (default: http://localhost:8888)
+ *   CY_SEARCH_KEY    — API key for commercial search APIs
+ *   CY_SEARCH_CX     — Google Custom Search Engine ID (required for Google API)
+ *   CY_SEARCH_FALLBACK — if "true", report a failure as "unavailable" instead of the cause (default: false)
  *
  * SECURITY: All search result URLs are validated against SSRF before returning
  */
@@ -32,11 +32,11 @@ function getConfig() {
     // throw before it can report which setting is wrong. Defaults match the
     // DECLARED defaults in src/config/env.ts (duckduckgo is the only backend
     // that works without an API key).
-    api: envStringOr('CODEYANG_SEARCH_API', 'duckduckgo'),
-    baseUrl: envStringOr('CODEYANG_SEARCH_URL', 'http://localhost:8888'),
-    apiKey: envStringOr('CODEYANG_SEARCH_KEY', ''),
-    googleCx: envStringOr('CODEYANG_SEARCH_CX', ''),
-    fallback: envBoolOr('CODEYANG_SEARCH_FALLBACK', false),
+    api: envStringOr('CY_SEARCH_API', 'duckduckgo'),
+    baseUrl: envStringOr('CY_SEARCH_URL', 'http://localhost:8888'),
+    apiKey: envStringOr('CY_SEARCH_KEY', ''),
+    googleCx: envStringOr('CY_SEARCH_CX', ''),
+    fallback: envBoolOr('CY_SEARCH_FALLBACK', false),
   };
 }
 
@@ -174,10 +174,10 @@ async function searchGoogle(query: string, topK: number): Promise<SearchResult[]
 
   // SECURITY FIX: Don't expose API key in URL, use proper configuration
   if (!cfg.apiKey) {
-    throw new Error('Google Custom Search requires CODEYANG_SEARCH_KEY');
+    throw new Error('Google Custom Search requires CY_SEARCH_KEY');
   }
   if (!cfg.googleCx) {
-    throw new Error('Google Custom Search requires CODEYANG_SEARCH_CX (Custom Search Engine ID)');
+    throw new Error('Google Custom Search requires CY_SEARCH_CX (Custom Search Engine ID)');
   }
 
   const resp = await axios.get('https://www.googleapis.com/customsearch/v1', {
@@ -241,7 +241,7 @@ export async function executeWebSearch(query: string, topK: number = 5): Promise
       return `[WebSearch unavailable (${err instanceof Error ? err.message : String(err)}). Try WebFetch for specific URLs.]`;
     }
     const msg = err instanceof Error ? err.message : String(err);
-    return `Search failed: ${msg}. Configure via CODEYANG_SEARCH_API (duckduckgo/searxng/serpapi/bing/google) and CODEYANG_SEARCH_KEY.`;
+    return `Search failed: ${msg}. Configure via CY_SEARCH_API (duckduckgo/searxng/serpapi/bing/google) and CY_SEARCH_KEY.`;
   }
 
   return formatResults(query, cfg.api, results);

@@ -1,4 +1,4 @@
-# CodeYangAI.dtm 加载到 WPS 的完整教程
+# CYAI.dtm 加载到 WPS 的完整教程
 
 ## 📋 什么是 .dtm 文件？
 
@@ -29,12 +29,12 @@
 
 1. 在加载项管理器窗口，点击 **添加** 或 **浏览**
 2. 导航到：`C:\Users\Ehua\codeyang\wps-addin\`
-3. 选择文件：**CodeYangAI.dtm**
+3. 选择文件：**CYAI.dtm**
 4. 点击 **打开**
 
 ### 步骤 4：启用加载项
 
-1. 在加载项列表中找到 **CodeYangAI**
+1. 在加载项列表中找到 **CYAI**
 2. 勾选 ☑️ 启用
 3. 点击 **确定**
 
@@ -56,13 +56,13 @@
 ### 步骤 2：导入 JS 宏
 
 1. 点击 **导入** 或 **添加**
-2. 选择：`C:\Users\Ehua\codeyang\wps-addin\CodeYangAI.dtm`
-   - 或者选择 `CodeYangAI.js`（效果一样）
+2. 选择：`C:\Users\Ehua\codeyang\wps-addin\CYAI.dtm`
+   - 或者选择 `CYAI.js`（效果一样）
 3. 点击 **打开**
 
 ### 步骤 3：运行宏
 
-1. 在 JS 宏列表中选择 **CodeYangAI**
+1. 在 JS 宏列表中选择 **CYAI**
 2. 点击 **运行** 或 **执行**
 
 ---
@@ -87,7 +87,7 @@ C:\Users\Ehua\AppData\Roaming\Kingsoft\WPS Office\11.1.0.xxx\office6\addons\
 
 ```bash
 # 在命令行执行
-copy C:\Users\Ehua\codeyang\wps-addin\CodeYangAI.dtm "%APPDATA%\Kingsoft\WPS Office\AddOns\"
+copy C:\Users\Ehua\codeyang\wps-addin\CYAI.dtm "%APPDATA%\Kingsoft\WPS Office\AddOns\"
 ```
 
 ### 重启 WPS
@@ -102,12 +102,12 @@ copy C:\Users\Ehua\codeyang\wps-addin\CodeYangAI.dtm "%APPDATA%\Kingsoft\WPS Off
 
 1. 文件 → 选项 → 加载项
 2. 查看"可用加载项"或"活动加载项"
-3. 应该能看到 **CodeYangAI**
+3. 应该能看到 **CYAI**
 
 ### 方法 2：查看 JS 宏列表
 
 1. 开发工具 → JS 宏
-2. 应该能看到 **CodeYangAI** 宏
+2. 应该能看到 **CYAI** 宏
 
 ### 方法 3：直接运行
 
@@ -120,7 +120,7 @@ copy C:\Users\Ehua\codeyang\wps-addin\CodeYangAI.dtm "%APPDATA%\Kingsoft\WPS Off
 
 ### 修改 URL 地址
 
-如果需要更改服务器地址，编辑 `CodeYangAI.dtm` 文件：
+如果需要更改服务器地址，编辑 `CYAI.dtm` 文件：
 
 ```javascript
 // 找到这一行
@@ -137,7 +137,7 @@ var PANEL_URL = "http://your-server:port/path";
 ### 运行方式 1：通过宏
 
 1. 按 **Alt+F8**
-2. 选择 `CodeYangAI` 相关的宏
+2. 选择 `CYAI` 相关的宏
 3. 点击 **运行**
 
 ### 运行方式 2：通过功能区（如果有）
@@ -147,7 +147,7 @@ var PANEL_URL = "http://your-server:port/path";
 ### 运行方式 3：通过 JS 宏
 
 1. 开发工具 → JS 宏
-2. 选择 CodeYangAI
+2. 选择 CYAI
 3. 点击运行
 
 ---
@@ -157,7 +157,7 @@ var PANEL_URL = "http://your-server:port/path";
 运行后应该会：
 1. **打开浏览器窗口**
 2. 访问：http://localhost:3000/taskpane.html
-3. 显示 CodeYang AI 助手界面
+3. 显示 CY AI 助手界面
 
 或者（取决于 WPS 版本）：
 1. **在 WPS 内嵌入 Web 视图**
@@ -192,7 +192,7 @@ var PANEL_URL = "http://your-server:port/path";
 ### Q4: WPS 版本太旧不支持？
 
 **A**: 
-- 使用 VBA 宏方式（CodeYangAI.bas）
+- 使用 VBA 宏方式（CYAI.bas）
 - 或者直接在浏览器使用（http://localhost:3000/taskpane.html）
 
 ---
@@ -224,7 +224,7 @@ C:\Users\Ehua\AppData\Local\Kingsoft\WPS Office\logs\
 ┌──────────────────────────────┐
 │   加载项管理器                │
 ├──────────────────────────────┤
-│ ☑ CodeYangAI                 │
+│ ☑ CYAI                 │
 │ ☐ 其他加载项                 │
 │                              │
 │ [添加] [删除] [设置]         │
@@ -239,9 +239,9 @@ C:\Users\Ehua\AppData\Local\Kingsoft\WPS Office\logs\
 
 ### 推荐方式排序
 
-1. **VBA 宏**（CodeYangAI.bas）- 最稳定
-2. **JS 宏导入**（CodeYangAI.js）- 较简单
-3. **dtm 加载项**（CodeYangAI.dtm）- 较复杂
+1. **VBA 宏**（CYAI.bas）- 最稳定
+2. **JS 宏导入**（CYAI.js）- 较简单
+3. **dtm 加载项**（CYAI.dtm）- 较复杂
 
 ### 为什么 VBA 更推荐？
 
@@ -254,7 +254,7 @@ C:\Users\Ehua\AppData\Local\Kingsoft\WPS Office\logs\
 
 ## 🎓 总结
 
-**加载 CodeYangAI.dtm 的 3 种方法**：
+**加载 CYAI.dtm 的 3 种方法**：
 
 1. **加载项管理器** - 标准方式
 2. **JS 宏导入** - 简单方式
@@ -266,4 +266,4 @@ C:\Users\Ehua\AppData\Local\Kingsoft\WPS Office\logs\
 
 **现在就试试吧！** 🚀
 
-**文件路径**：`C:\Users\Ehua\codeyang\wps-addin\CodeYangAI.dtm`
+**文件路径**：`C:\Users\Ehua\codeyang\wps-addin\CYAI.dtm`

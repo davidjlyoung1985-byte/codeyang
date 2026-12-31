@@ -8,7 +8,7 @@ import * as lib from './lib.js';
  * Locks the public library surface.
  *
  * `src/index.ts` is the CLI and exports nothing, so before `lib.ts` existed
- * `import from 'codeyang'` gave you an empty module. These tests make the
+ * `import from 'cy'` gave you an empty module. These tests make the
  * difference between "the package builds" and "the package is usable".
  */
 
@@ -53,7 +53,7 @@ describe('lib / public API', () => {
 
   it('exports the env registry', () => {
     expect(lib.envNames().length).toBeGreaterThan(50);
-    expect(lib.getEnvSpec('CODEYANG_MODEL')?.name).toBe('CODEYANG_MODEL');
+    expect(lib.getEnvSpec('CY_MODEL')?.name).toBe('CY_MODEL');
     expect(lib.getEnvSpec('NOT_REAL')).toBeUndefined();
   });
 
@@ -64,7 +64,7 @@ describe('lib / public API', () => {
   });
 
   it('exports the error type and codes', () => {
-    expect(typeof lib.CodeYangError).toBe('function');
+    expect(typeof lib.CYError).toBe('function');
     expect(lib.ErrorCode).toBeDefined();
   });
 
@@ -81,7 +81,7 @@ describe('lib / public API', () => {
     expect(typeof lib.formatPathViolations).toBe('function');
   });
 
-  it('exports the proactive orchestrator and its codeyang worker adapter', async () => {
+  it('exports the proactive orchestrator and its cy worker adapter', async () => {
     // The ported superagent core used to be an orphan module: fully tested,
     // never reachable. Reaching it through the library entry is the point of
     // exporting it, so this asserts both that it is exported and that a
@@ -89,7 +89,7 @@ describe('lib / public API', () => {
     expect(typeof lib.Runtime).toBe('function');
     expect(typeof lib.AgentWorker).toBe('function');
 
-    const stateDir = join(tmpdir(), `codeyang-test-superagent-${process.pid}-${Date.now()}`);
+    const stateDir = join(tmpdir(), `cy-test-superagent-${process.pid}-${Date.now()}`);
     const runtime = new lib.Runtime({ stateDir, passIntervalMs: 60_000 });
     try {
       // A pass is the orchestrator's unit of work; an empty state must be a no-op, not a throw.

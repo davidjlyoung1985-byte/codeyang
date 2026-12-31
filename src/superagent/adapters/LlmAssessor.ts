@@ -1,8 +1,8 @@
 /**
- * The superagent `Assessor` port, answered by a codeyang LLM instead of a DeepSeek Harness Session.
+ * The superagent `Assessor` port, answered by a cy LLM instead of a DeepSeek Harness Session.
  *
  * Upstream (`src/app/assessment.ts`, MasterAssessor) steers the candidate card into the main Session's turn and lets that
- * session judge it with `orchestrator_eval_decide`. codeyang has no long-lived main Session, so this adapter asks the
+ * session judge it with `orchestrator_eval_decide`. cy has no long-lived main Session, so this adapter asks the
  * model directly with a strict JSON contract, then hands the answer to `Engine.decide` — the same call the main Session
  * makes, with the same `evalId` guard, so a decision can never land on a later Eval.
  *

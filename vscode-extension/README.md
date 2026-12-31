@@ -1,4 +1,4 @@
-# CodeYang VS Code Extension
+# CY VS Code Extension
 
 AI编码助手的VS Code扩展，支持64+工具和智能工具调用折叠。
 
@@ -6,12 +6,12 @@ AI编码助手的VS Code扩展，支持64+工具和智能工具调用折叠。
 
 ### 安装
 1. 在VS Code中打开扩展面板（Ctrl+Shift+X）
-2. 搜索 "CodeYang"
+2. 搜索 "CY"
 3. 点击安装
 
 ### 配置
 1. 打开命令面板（Ctrl+Shift+P）
-2. 运行 `CodeYang: Start Chat`
+2. 运行 `CY: Start Chat`
 3. 输入API配置：
    - **API Base URL**: `https://api.deepseek.com/anthropic`
    - **Model**: `deepseek-v4-pro` 或 `deepseek-v4-flash`
@@ -99,7 +99,7 @@ AI编码助手的VS Code扩展，支持64+工具和智能工具调用折叠。
 ```
 你: 分析一下这个项目的代码结构
 
-CodeYang: 我来帮你分析项目结构
+CY: 我来帮你分析项目结构
 🔧 工具调用 (3 个)  ▶
 ✅ 分析完成，项目包含：
 - 142个TypeScript文件
@@ -111,7 +111,7 @@ CodeYang: 我来帮你分析项目结构
 ```
 你: 修复 src/tools/BashTool.ts 中的类型错误
 
-CodeYang: 我来检查并修复
+CY: 我来检查并修复
 🔧 工具调用 (4 个)  ▶
 ✅ 已修复类型错误，更新了2处代码
 ```
@@ -120,7 +120,7 @@ CodeYang: 我来检查并修复
 ```
 你: 提交当前更改，消息为 "feat: add tool collapse"
 
-CodeYang: 我来提交代码
+CY: 我来提交代码
 🔧 工具调用 (3 个)  ▶
 ✅ 已提交：feat: add tool collapse (a1b2c3d)
 ```
@@ -129,7 +129,7 @@ CodeYang: 我来提交代码
 
 | 快捷键 | 功能 |
 |-------|------|
-| `Ctrl+Shift+P` → `CodeYang: Start Chat` | 打开CodeYang聊天 |
+| `Ctrl+Shift+P` → `CY: Start Chat` | 打开CY聊天 |
 | `Enter` | 发送消息 |
 | `Shift+Enter` | 换行 |
 
@@ -138,16 +138,16 @@ CodeYang: 我来提交代码
 ### VS Code设置
 ```json
 {
-  "codeyang.apiBaseUrl": "https://api.deepseek.com/anthropic",
-  "codeyang.model": "deepseek-v4-pro"
+  "cy.apiBaseUrl": "https://api.deepseek.com/anthropic",
+  "cy.model": "deepseek-v4-pro"
 }
 ```
 
 ### 环境变量
 ```bash
-CODEYANG_API_KEY=sk-xxx
-CODEYANG_BASE_URL=https://api.deepseek.com/anthropic
-CODEYANG_MODEL=deepseek-v4-pro
+CY_API_KEY=sk-xxx
+CY_BASE_URL=https://api.deepseek.com/anthropic
+CY_MODEL=deepseek-v4-pro
 ```
 
 ## 支持的模型
@@ -173,7 +173,7 @@ CODEYANG_MODEL=deepseek-v4-pro
 **A:** 点击 `🔧 工具调用 (N 个)` 展开查看详细信息。
 
 ### Q: API密钥存储在哪里？
-**A:** 本地文件 `~/.codeyang/config.json`，不会同步到云端。
+**A:** 本地文件 `~/.cy/config.json`，不会同步到云端。
 
 ### Q: 支持哪些编程语言？
 **A:** 所有主流语言，包括 TypeScript、JavaScript、Python、Java、C++、Rust等。

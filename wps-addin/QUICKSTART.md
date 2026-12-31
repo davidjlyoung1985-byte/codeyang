@@ -1,4 +1,4 @@
-# CodeYang WPS 加载项 - 快速开始
+# CY WPS 加载项 - 快速开始
 
 ## 🚀 5 分钟快速开始
 
@@ -27,7 +27,7 @@ npm start
 
 ### 步骤 4：配置 API Key
 
-1. 在功能区找到 **CodeYang AI** 组
+1. 在功能区找到 **CY AI** 组
 2. 点击 **打开助手**
 3. 在侧边栏配置你的 API Key
 
@@ -44,7 +44,7 @@ npm start
 ### 任务窗格
 ```
 ┌─────────────────────────┐
-│  🤖 CodeYang AI 助手    │
+│  🤖 CY AI 助手    │
 ├─────────────────────────┤
 │                         │
 │  👋 你好！我可以帮你...  │
@@ -103,7 +103,7 @@ AI 返回: 优化后的专业版本
 ### 问题 2: API 调用失败
 **解决**:
 - 检查 API Key 是否正确
-- 确保 CodeYang 服务正在运行
+- 确保 CY 服务正在运行
 - 检查网络连接
 
 ### 问题 3: 无法插入内容
@@ -140,7 +140,7 @@ npm install
 # 打包
 npm run package
 
-# 生成 codeyang-wps-addin.zip
+# 生成 cy-wps-addin.zip
 ```
 
 分发 zip 文件给用户，解压后安装 manifest.xml
@@ -149,6 +149,6 @@ npm run package
 
 ## 🎉 完成！
 
-现在你可以在 WPS 中使用 CodeYang AI 了！
+现在你可以在 WPS 中使用 CY AI 了！
 
 有问题？查看完整文档：[README.md](README.md)

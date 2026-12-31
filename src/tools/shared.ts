@@ -10,7 +10,7 @@ import { toolError } from './errors.js';
  * SECURITY: Resolves symlinks in both target path and sandbox base to prevent bypass
  *
  * Bypass options:
- *   CODEYANG_ALLOW_DRIVES=E,F — whitelist Windows drive letters (colon optional)
+ *   CY_ALLOW_DRIVES=E,F — whitelist Windows drive letters (colon optional)
  */
 /**
  * realpath() that also works for paths which do not exist yet.
@@ -95,7 +95,7 @@ export function resolveSafePath(inputPath: string, cwd?: string): string {
   const isInsideSandbox = isInsideDir(absSandbox, real);
 
   // Drive whitelist: allows specific drives BUT still requires sandbox check
-  const allowDrives = (process.env['CODEYANG_ALLOW_DRIVES'] || '')
+  const allowDrives = (process.env['CY_ALLOW_DRIVES'] || '')
     .split(',')
     .map((d) => d.trim().replace(/:?$/, '').toUpperCase())
     .filter(Boolean);
@@ -123,7 +123,7 @@ export function resolveSafePath(inputPath: string, cwd?: string): string {
       toolError(
         'Security',
         `Path traversal blocked: "${inputPath}" resolves outside sandbox (${absSandbox})`,
-        `To allow: set CODEYANG_NO_SANDBOX=true or CODEYANG_ALLOW_DRIVES=E,F,... (Windows) to whitelist drives.`,
+        `To allow: set CY_NO_SANDBOX=true or CY_ALLOW_DRIVES=E,F,... (Windows) to whitelist drives.`,
       ),
     );
   }
@@ -183,7 +183,7 @@ export async function resolveSafePathAsync(inputPath: string, cwd?: string): Pro
   const isInsideSandbox = isInsideDir(absSandbox, real);
 
   // Drive whitelist: allows specific drives BUT still requires sandbox check
-  const allowDrives = (process.env['CODEYANG_ALLOW_DRIVES'] || '')
+  const allowDrives = (process.env['CY_ALLOW_DRIVES'] || '')
     .split(',')
     .map((d) => d.trim().replace(/:?$/, '').toUpperCase())
     .filter(Boolean);
@@ -211,7 +211,7 @@ export async function resolveSafePathAsync(inputPath: string, cwd?: string): Pro
       toolError(
         'Security',
         `Path traversal blocked: "${inputPath}" resolves outside sandbox (${absSandbox})`,
-        `To allow: set CODEYANG_NO_SANDBOX=true or CODEYANG_ALLOW_DRIVES=E,F,... (Windows) to whitelist drives.`,
+        `To allow: set CY_NO_SANDBOX=true or CY_ALLOW_DRIVES=E,F,... (Windows) to whitelist drives.`,
       ),
     );
   }

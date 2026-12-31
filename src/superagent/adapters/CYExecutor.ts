@@ -1,8 +1,8 @@
 /**
- * The superagent `Executor` port, running each Ticket with a codeyang `Agent` instead of a DeepSeek Harness Session.
+ * The superagent `Executor` port, running each Ticket with a cy `Agent` instead of a DeepSeek Harness Session.
  *
  * Upstream (`src/executor/dsh.ts`, DshExecutor) gives every Ticket one DSH Session and one directory, and queues `launch`
- * and `delivery` effects. codeyang has no DSH, so this adapter keeps the same contract with an in-process worker pool:
+ * and `delivery` effects. cy has no DSH, so this adapter keeps the same contract with an in-process worker pool:
  *
  * - `start` and `deliver` only queue work — the port requires that, since the Engine calls them inside its transaction,
  *   and the work must begin only after that transaction committed (the queue drains on a later macrotask).
@@ -50,7 +50,7 @@ export interface TicketWorker {
   cancel(ticketId: string): Promise<void>;
 }
 
-export interface CodeyangExecutorOptions {
+export interface CYExecutorOptions {
   repo: Pick<Repositories, 'tickets' | 'triggers'>;
   /** Reads the Engine. A getter because the Engine and its Executor reference each other (upstream does the same). */
   engine: () => EngineForExecutor;
@@ -128,7 +128,7 @@ export function assignmentMessage(ticket: Ticket, repo: Pick<Repositories, 'trig
  * The pool is deliberately small: a Ticket runs one turn at a time, and a delivery for a Ticket whose worker is busy is
  * coalesced, so a burst of messages costs one wake rather than one worker.
  */
-export class CodeyangExecutor implements Executor {
+export class CYExecutor implements Executor {
   private readonly queue: QueuedWork[] = [];
   private readonly active = new Map<
     string,
@@ -139,7 +139,7 @@ export class CodeyangExecutor implements Executor {
   private stopping = false;
   private readonly maxWorkers: number;
 
-  constructor(private readonly options: CodeyangExecutorOptions) {
+  constructor(private readonly options: CYExecutorOptions) {
     this.maxWorkers = options.maxWorkers ?? DEFAULT_MAX_WORKERS;
   }
 

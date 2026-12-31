@@ -1,5 +1,5 @@
 /**
- * Bridge — CodeYang ↔ Claude Code 通信桥接模块
+ * Bridge — CY ↔ Claude Code 通信桥接模块
  *
  * 快速开始:
  *
@@ -10,7 +10,7 @@
  *   set BRIDGE_TOKEN=<上一步获取的 token>
  *   npx tsx src/bridge/claude-agent.ts
  *
- *   # 现在 CodeYang 可以使用 claude_code 工具与 Claude Code 通信
+ *   # 现在 CY 可以使用 claude_code 工具与 Claude Code 通信
  */
 
 export type { BridgeTask, BridgeMessage, BridgeConfig, AgentId, WsEvent } from './types.js';

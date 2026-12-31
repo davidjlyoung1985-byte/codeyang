@@ -1,10 +1,10 @@
 import { readFile, writeFile, mkdir, readdir, unlink, rename } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { codeyangPath } from './paths.js';
+import { cyPath } from './paths.js';
 import { logger } from './logger.js';
 
-const MEMORY_DIR = codeyangPath('memory');
+const MEMORY_DIR = cyPath('memory');
 
 // ── In-memory cache layer ────────────────────────────────────────────────
 // Avoids re-reading & re-parsing every .json file on every access.
@@ -14,8 +14,8 @@ let cacheTimestamp = 0;
 // 可配置的缓存 TTL（通过环境变量覆盖）
 // Lazy getters: .env files load after module initialization, so reading
 // process.env at the top level would miss values set by loadEnvFiles().
-const getCacheTTL = () => Number(process.env['CODEYANG_MEMORY_CACHE_TTL']) || 30_000;
-const getMaxCacheEntries = () => Number(process.env['CODEYANG_MEMORY_MAX_ENTRIES']) || 500;
+const getCacheTTL = () => Number(process.env['CY_MEMORY_CACHE_TTL']) || 30_000;
+const getMaxCacheEntries = () => Number(process.env['CY_MEMORY_MAX_ENTRIES']) || 500;
 
 /** Monotonic version counter — incremented on every write. Used by Agent to detect changes without re-reading. */
 let memoryVersion = 0;

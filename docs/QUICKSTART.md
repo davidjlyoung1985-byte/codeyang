@@ -1,6 +1,6 @@
-# 🚀 CodeYang 快速开始指南
+# 🚀 CY 快速开始指南
 
-5 分钟快速上手 CodeYang - AI 编码助手
+5 分钟快速上手 CY - AI 编码助手
 
 ---
 
@@ -9,14 +9,14 @@
 ### 方式 1: 通过 npm 安装（推荐）
 
 ```bash
-npm install -g codeyang
+npm install -g cy
 ```
 
 ### 方式 2: 从源码安装
 
 ```bash
-git clone https://github.com/davidjlyoung1985-byte/codeyang.git
-cd codeyang
+git clone https://github.com/davidjlyoung1985-byte/codeyang.git cy
+cd cy
 npm install
 npm run build
 npm link
@@ -28,7 +28,7 @@ npm link
 
 ### 1. 设置 API 密钥
 
-CodeYang 支持多个 LLM 提供商，选择其一配置：
+CY 支持多个 LLM 提供商，选择其一配置：
 
 ```bash
 # Anthropic (推荐)
@@ -44,7 +44,7 @@ export DEEPSEEK_API_KEY=sk-...
 ### 2. 运行设置向导
 
 ```bash
-codeyang-setup
+cy-setup
 ```
 
 向导将帮助你：
@@ -60,8 +60,8 @@ codeyang-setup
 ### CLI 模式（交互式）
 
 ```bash
-# 启动 CodeYang
-codeyang
+# 启动 CY
+cy
 
 # 现在你可以输入任务
 > 创建一个 Express API 服务器
@@ -76,7 +76,7 @@ codeyang
 创建 `example.js`:
 
 ```javascript
-import { Agent } from 'codeyang';
+import { Agent } from 'cy';
 
 const agent = new Agent({
   provider: 'anthropic',
@@ -102,24 +102,24 @@ node example.js
 
 ```bash
 # 运行命令
-codeyang
+cy
 
 # 运行 Web 界面
-codeyang-web
+cy-web
 
 # 运行设置向导
-codeyang-setup
+cy-setup
 
 # 显示帮助
-codeyang --help
+cy --help
 
 # 显示版本
-codeyang --version
+cy --version
 ```
 
 ### 交互式命令
 
-在 CodeYang CLI 中：
+在 CY CLI 中：
 
 ```bash
 # 文件操作
@@ -191,14 +191,14 @@ codeyang --version
 
 ## 🔒 权限模式
 
-CodeYang 提供三种权限模式：
+CY 提供三种权限模式：
 
 ### Auto（自动模式）
 
 自动批准所有操作，适合开发环境。
 
 ```bash
-codeyang --permission auto
+cy --permission auto
 ```
 
 ### Prompt（提示模式）- 推荐
@@ -206,7 +206,7 @@ codeyang --permission auto
 每次操作前询问确认。
 
 ```bash
-codeyang --permission prompt  # 默认
+cy --permission prompt  # 默认
 ```
 
 ### Reject（拒绝模式）
@@ -214,7 +214,7 @@ codeyang --permission prompt  # 默认
 拒绝所有需要权限的操作，只读模式。
 
 ```bash
-codeyang --permission reject
+cy --permission reject
 ```
 
 ---
@@ -232,7 +232,7 @@ npm run web:server
 
 # 浏览器打开 http://127.0.0.1:3001 并粘贴 DeepSeek API Key，
 # 或直接访问 http://127.0.0.1:3001/?token=<DeepSeek API Key>
-# 如需单独的访问令牌，可设置 CODEYANG_WEB_TOKEN=<令牌> 后再启动
+# 如需单独的访问令牌，可设置 CY_WEB_TOKEN=<令牌> 后再启动
 
 # 开发模式（Vite dev server + 服务端）
 npm run web:dev
@@ -243,17 +243,17 @@ npm run web:dev
 - 工具调用与结果展示（可展开 args / output，错误标红）
 - 权限确认（`ask` 级操作在页面中选择 允许一次 / 本会话始终允许 / 拒绝）
 - Agent 提问（选项按钮或文本回答）
-- 会话列表与历史加载（`~/.codeyang/sessions`）
+- 会话列表与历史加载（`~/.cy/sessions`）
 - 取消运行、新建会话、更换令牌
 
-> 另一个入口 `codeyang-web`（`src/web-server.ts`，默认端口 3000）提供 SSE 的
+> 另一个入口 `cy-web`（`src/web-server.ts`，默认端口 3000）提供 SSE 的
 > `/api/chat` 与 `/wps` 页面，供 WPS 加载项使用。
 
 ---
 
 ## 🔧 配置文件
 
-创建 `.codeyangrc.json`:
+创建 `.cyrc.json`:
 
 ```json
 {
@@ -261,7 +261,7 @@ npm run web:dev
   "model": "claude-opus-5",
   "permissionMode": "prompt",
   "workingDir": ".",
-  "sessionFile": ".codeyang/session.json",
+  "sessionFile": ".cy/session.json",
   "tools": {
     "enabled": ["Read", "Write", "Bash", "Git"],
     "disabled": ["Delete"]
@@ -276,7 +276,7 @@ npm run web:dev
 ### 1. 自定义工具
 
 ```javascript
-import { Agent } from 'codeyang';
+import { Agent } from 'cy';
 
 const agent = new Agent();
 
@@ -301,7 +301,7 @@ agent.addTool({
 
 ```javascript
 const agent = new Agent({
-  sessionFile: '.codeyang/my-session.json'
+  sessionFile: '.cy/my-session.json'
 });
 
 // 加载上次会话
@@ -335,7 +335,7 @@ Error: No API key found
 **解决方案**：
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-...
-# 或运行 codeyang-setup
+# 或运行 cy-setup
 ```
 
 ### 权限被拒绝
@@ -346,7 +346,7 @@ Error: Permission denied
 
 **解决方案**：
 ```bash
-codeyang --permission auto
+cy --permission auto
 # 或在提示时选择允许
 ```
 
@@ -416,4 +416,4 @@ Error: Failed to connect to API
 
 ---
 
-**开始使用 CodeYang，让 AI 成为你的编码伙伴！** 🚀
+**开始使用 CY，让 AI 成为你的编码伙伴！** 🚀

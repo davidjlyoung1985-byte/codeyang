@@ -57,7 +57,7 @@ describe('cmdMatlab', () => {
       },
     });
     expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('MATLAB MCP server configured'));
-    expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('Restart CodeYang'));
+    expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('Restart CY'));
     expect(mockContext.ui.promptUser).toHaveBeenCalled();
   });
 
@@ -76,7 +76,7 @@ describe('cmdMatlab', () => {
     expect(mockGetMcpServers).toHaveBeenCalled();
     expect(mockSaveMcpServers).not.toHaveBeenCalled();
     expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('already configured'));
-    expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('Restart CodeYang'));
+    expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('Restart CY'));
     expect(mockContext.ui.promptUser).toHaveBeenCalled();
   });
 

@@ -166,7 +166,7 @@ export async function executeLatex(args: LatexCompileArgs): Promise<string> {
       compileCwd = dirname(absInput);
       texName = basename(absInput);
       jobName = basename(absInput, extname(absInput));
-      tempDir = await mkdtemp(join(tmpdir(), 'codeyang-latex-'));
+      tempDir = await mkdtemp(join(tmpdir(), 'cy-latex-'));
       outDir = tempDir;
     } else {
       const hasDocumentClass = /\\documentclass\b/.test(content);
@@ -180,7 +180,7 @@ export async function executeLatex(args: LatexCompileArgs): Promise<string> {
             '\\end{document}',
             '',
           ].join('\n');
-      tempDir = await mkdtemp(join(tmpdir(), 'codeyang-latex-'));
+      tempDir = await mkdtemp(join(tmpdir(), 'cy-latex-'));
       compileCwd = tempDir;
       texName = 'main.tex';
       jobName = 'main';

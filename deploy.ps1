@@ -1,4 +1,4 @@
-# CodeYang 本地部署脚本
+# CY 本地部署脚本
 # 用法: .\deploy.ps1
 
 param(
@@ -10,7 +10,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 Write-Host "==================================" -ForegroundColor Cyan
-Write-Host "  CodeYang 本地部署脚本 v1.0" -ForegroundColor Cyan
+Write-Host "  CY 本地部署脚本 v1.0" -ForegroundColor Cyan
 Write-Host "==================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -77,7 +77,7 @@ Write-Host ""
 # 运行测试
 if (-not $SkipTests) {
     Write-Host "[6/7] 运行测试..." -ForegroundColor Yellow
-    $env:CODEYANG_BASH_LIMIT = "10000"
+    $env:CY_BASH_LIMIT = "10000"
     npm test -- --run
     if ($LASTEXITCODE -ne 0) {
         Write-Host "❌ 测试失败" -ForegroundColor Red
@@ -113,14 +113,14 @@ Write-Host "==================================" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "下一步:" -ForegroundColor Yellow
 Write-Host "  1. 配置 API Key: npm start -- --api-key YOUR_KEY"
-Write-Host "  2. 启动 CodeYang: npm start"
+Write-Host "  2. 启动 CY: npm start"
 Write-Host "  3. 查看帮助: npm start -- --help"
 Write-Host ""
 Write-Host "故障排查:" -ForegroundColor Yellow
 Write-Host "  查看 TROUBLESHOOTING.md 了解常见问题"
 Write-Host ""
 Write-Host "环境变量（可选）:" -ForegroundColor Yellow
-Write-Host "  CODEYANG_BASH_LIMIT=500      # 调整 Bash 限流"
-Write-Host "  CODEYANG_DEBUG=true          # 启用调试日志"
+Write-Host "  CY_BASH_LIMIT=500      # 调整 Bash 限流"
+Write-Host "  CY_DEBUG=true          # 启用调试日志"
 Write-Host "  NODE_OPTIONS=--max-old-space-size=4096  # 增加内存"
 Write-Host ""

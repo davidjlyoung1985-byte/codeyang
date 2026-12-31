@@ -25,7 +25,7 @@ try {
 const projectDir = process.cwd();
 
 console.log('\n' + '='.repeat(80));
-console.log('🔄 CodeYang 闭环反馈系统');
+console.log('🔄 CY 闭环反馈系统');
 console.log('='.repeat(80));
 
 // 创建验证管道

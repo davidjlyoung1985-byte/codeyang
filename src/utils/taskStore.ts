@@ -1,13 +1,13 @@
 /**
  * Task V2 — persistent task store with CRUD operations.
- * Tasks stored as individual JSON files in ~/.codeyang/tasks/.
+ * Tasks stored as individual JSON files in ~/.cy/tasks/.
  */
 import { readFile, writeFile, mkdir, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import crypto from 'node:crypto';
-import { codeyangPath } from './paths.js';
+import { cyPath } from './paths.js';
 
-const TASKS_DIR = codeyangPath('tasks');
+const TASKS_DIR = cyPath('tasks');
 const INDEX_FILE = join(TASKS_DIR, 'index.json');
 
 export interface Task {

@@ -61,7 +61,7 @@ async function fetchWithRedirectLimit(url: string, outputFormat: string, redirec
       redirect: 'manual', // 手动处理重定向，不自动跟随
       signal: controller.signal,
       headers: {
-        'User-Agent': `CodeYang/${VERSION} (AI Coding Agent)`,
+        'User-Agent': `CY/${VERSION} (AI Coding Agent)`,
         Accept: outputFormat === 'html' ? 'text/html' : 'text/plain, text/html',
       },
     });

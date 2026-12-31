@@ -2,7 +2,7 @@
  * The superagent `Outbox` port over a JSON receipt log.
  *
  * Upstream (`src/app/outbox.ts`) is the only writer of outbox receipts and sends each message through its Source's
- * Channel with retries. codeyang has no Channel abstraction yet, so this keeps the same guarantees that matter for the
+ * Channel with retries. cy has no Channel abstraction yet, so this keeps the same guarantees that matter for the
  * domain — one message per id (idempotent), a `pending`/`sent`/`dropped` receipt, and `withdraw` for a message that has
  * not gone out — and hands delivery to an injected sender callback.
  */

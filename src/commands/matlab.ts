@@ -8,7 +8,7 @@ export async function cmdMatlab(ctx: CommandContext): Promise<DispatchResult> {
   const servers = getMcpServers();
   if (servers['matlab']) {
     console.log('  MATLAB MCP server is already configured.');
-    console.log('  Restart CodeYang to apply.');
+    console.log('  Restart CY to apply.');
   } else {
     servers['matlab'] = {
       command: 'npx',
@@ -16,7 +16,7 @@ export async function cmdMatlab(ctx: CommandContext): Promise<DispatchResult> {
     };
     await saveMcpServers(servers);
     console.log('  ✅ MATLAB MCP server configured.');
-    console.log('  Restart CodeYang to connect.');
+    console.log('  Restart CY to connect.');
   }
   ctx.ui.promptUser();
   return { handled: true };

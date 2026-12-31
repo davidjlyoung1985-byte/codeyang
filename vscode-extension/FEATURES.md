@@ -1,4 +1,4 @@
-# CodeYang VS Code Extension - Features
+# CY VS Code Extension - Features
 
 ## 工具调用折叠功能
 
@@ -63,7 +63,7 @@ toggleToolSection()     // 展开/收起具体区域
 
 #### 折叠模式（推荐）
 ```
-🤖 CodeYang:
+🤖 CY:
   我来帮你检查项目状态
 
 🔧 工具调用 (5 个)  ▶  [点击展开]
@@ -77,7 +77,7 @@ toggleToolSection()     // 展开/收起具体区域
 
 #### 展开模式（传统）
 ```
-🤖 CodeYang:
+🤖 CY:
   我来帮你检查项目状态
 
 > Bash(npm run lint)

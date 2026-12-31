@@ -253,9 +253,9 @@ describe('Agent E2E Tests', () => {
     });
 
     it('should respect environment variables for circuit breaker config', () => {
-      process.env['CODEYANG_CB_THRESHOLD'] = '10';
-      process.env['CODEYANG_CB_RESET_MS'] = '60000';
-      process.env['CODEYANG_CB_SLOW_MS'] = '45000';
+      process.env['CY_CB_THRESHOLD'] = '10';
+      process.env['CY_CB_RESET_MS'] = '60000';
+      process.env['CY_CB_SLOW_MS'] = '45000';
 
       try {
         const agent = new Agent();
@@ -274,14 +274,14 @@ describe('Agent E2E Tests', () => {
           slowCallThresholdMs: 45000,
         });
       } finally {
-        delete process.env['CODEYANG_CB_THRESHOLD'];
-        delete process.env['CODEYANG_CB_RESET_MS'];
-        delete process.env['CODEYANG_CB_SLOW_MS'];
+        delete process.env['CY_CB_THRESHOLD'];
+        delete process.env['CY_CB_RESET_MS'];
+        delete process.env['CY_CB_SLOW_MS'];
       }
     });
 
     it('uses the built-in circuit breaker defaults when env vars are unset', () => {
-      const keys = ['CODEYANG_CB_THRESHOLD', 'CODEYANG_CB_RESET_MS', 'CODEYANG_CB_SLOW_MS'];
+      const keys = ['CY_CB_THRESHOLD', 'CY_CB_RESET_MS', 'CY_CB_SLOW_MS'];
       const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
       for (const k of keys) delete process.env[k];
 

@@ -19,7 +19,7 @@ You're working on a feature branch and need to:
 Create a new branch called 'feature/add-authentication' from main.
 ```
 
-**CodeYang executes:**
+**CY executes:**
 ```bash
 git checkout main
 git pull
@@ -45,7 +45,7 @@ Add authentication middleware:
 Show me all changes I've made since branching.
 ```
 
-**CodeYang executes:**
+**CY executes:**
 ```bash
 git diff main..HEAD
 ```
@@ -78,7 +78,7 @@ Stage all changes and commit with message:
 - Update documentation"
 ```
 
-**CodeYang executes:**
+**CY executes:**
 ```bash
 git add .
 git commit -m "feat: add JWT authentication middleware..."
@@ -92,7 +92,7 @@ git commit -m "feat: add JWT authentication middleware..."
 Merge main branch into my feature branch. If there are conflicts in package.json, keep both dependency versions.
 ```
 
-**CodeYang:**
+**CY:**
 1. Runs `git merge main`
 2. Detects conflicts with `GitStatus`
 3. Reads conflicted files with `Read`
@@ -107,7 +107,7 @@ Merge main branch into my feature branch. If there are conflicts in package.json
 ```
 User: "Start work on issue #123: Add user profile page"
 
-CodeYang:
+CY:
 1. Creates branch: feature/user-profile-123
 2. Creates component files
 3. Adds tests
@@ -117,7 +117,7 @@ CodeYang:
 
 User: "Push and create PR"
 
-CodeYang:
+CY:
 1. Pushes branch to origin
 2. Uses GitHub CLI to create PR
 3. Links to issue #123
@@ -129,7 +129,7 @@ CodeYang:
 ```
 User: "Show me who last edited the authentication code and why"
 
-CodeYang:
+CY:
 $ git log --follow -p src/middleware/auth.ts
 
 Author: Alice <alice@example.com>
@@ -183,7 +183,7 @@ fixed stuff
 ```
 User: "I committed too early, undo the last commit but keep the changes"
 
-CodeYang: git reset --soft HEAD~1
+CY: git reset --soft HEAD~1
 ```
 
 ### 2. Cherry-Pick Commit
@@ -191,7 +191,7 @@ CodeYang: git reset --soft HEAD~1
 ```
 User: "Apply commit abc123 from main to this branch"
 
-CodeYang: git cherry-pick abc123
+CY: git cherry-pick abc123
 ```
 
 ### 3. Interactive Rebase (Clean History)
@@ -199,7 +199,7 @@ CodeYang: git cherry-pick abc123
 ```
 User: "Squash my last 3 commits into one"
 
-CodeYang:
+CY:
 1. Creates backup branch
 2. Runs git rebase -i HEAD~3
 3. Squashes commits
@@ -211,7 +211,7 @@ CodeYang:
 ```
 User: "Save my current work, I need to switch branches urgently"
 
-CodeYang: git stash push -m "WIP: authentication feature"
+CY: git stash push -m "WIP: authentication feature"
 ```
 
 ## Try It Yourself
@@ -224,15 +224,15 @@ git init
 git config user.name "Test User"
 git config user.email "test@example.com"
 
-# Start CodeYang
-codeyang
+# Start CY
+cy
 
 # Try the scenarios above
 ```
 
 ## Safety Features
 
-CodeYang includes safety checks:
+CY includes safety checks:
 - ⚠️ Warns before destructive operations (reset, force push)
 - ✅ Creates backup branches before rebases
 - 🔍 Shows diffs before committing

@@ -1,6 +1,6 @@
 # Example 1: Basic File Operations
 
-This example demonstrates basic file operations using CodeYang's core tools.
+This example demonstrates basic file operations using CY's core tools.
 
 ## Scenario
 
@@ -15,10 +15,10 @@ You need to:
 ### 1. Create Project Structure
 
 ```bash
-codeyang
+cy
 ```
 
-Then tell CodeYang:
+Then tell CY:
 ```
 Create a new TypeScript project structure:
 - src/index.ts (main entry point)
@@ -28,14 +28,14 @@ Create a new TypeScript project structure:
 - tsconfig.json with strict mode
 ```
 
-**What CodeYang does:**
+**What CY does:**
 1. Uses `Write` tool to create each file
 2. Generates appropriate content for each file
 3. Ensures consistent formatting
 
 ### 2. Read and Analyze Files
 
-Ask CodeYang:
+Ask CY:
 ```
 Read all TypeScript files in the src/ directory and summarize what each file does.
 ```
@@ -95,14 +95,14 @@ Found 2 TODO comments:
 ## Key Learnings
 
 1. **Declarative requests** — Describe what you want, not how to do it
-2. **Tool chaining** — CodeYang automatically chains tools (Glob → Read → Edit)
+2. **Tool chaining** — CY automatically chains tools (Glob → Read → Edit)
 3. **Verification** — Always verify changes before committing
 
 ## Try It Yourself
 
 ```bash
 cd examples/01-basic-file-ops
-codeyang
+cy
 # Then follow the steps above
 ```
 

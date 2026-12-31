@@ -28,14 +28,14 @@ const SUPPORTED_PROVIDERS = {
     name: 'DeepSeek',
     baseURL: 'https://api.deepseek.com/v1',
     defaultModel: 'deepseek-chat',
-    apiKeyEnvVars: ['CODEYANG_API_KEY', 'DEEPSEEK_API_KEY'],
+    apiKeyEnvVars: ['CY_API_KEY', 'DEEPSEEK_API_KEY'],
     type: 'openai',
   },
   deepseek_anthropic: {
     name: 'DeepSeek (Anthropic API)',
     baseURL: 'https://api.deepseek.com/anthropic',
     defaultModel: 'deepseek-v4-pro',
-    apiKeyEnvVars: ['CODEYANG_API_KEY', 'DEEPSEEK_API_KEY'],
+    apiKeyEnvVars: ['CY_API_KEY', 'DEEPSEEK_API_KEY'],
     type: 'anthropic',
   },
   anthropic: {
@@ -50,11 +50,11 @@ const SUPPORTED_PROVIDERS = {
 function getApiKey() {
   // SECURITY: Do NOT read from VS Code settings (may sync to cloud)
   // Priority: env vars -> local file
-  for (const envVar of ['CODEYANG_API_KEY', 'DEEPSEEK_API_KEY', 'ANTHROPIC_API_KEY']) {
+  for (const envVar of ['CY_API_KEY', 'DEEPSEEK_API_KEY', 'ANTHROPIC_API_KEY']) {
     if (process.env[envVar]) return process.env[envVar];
   }
   try {
-    const cfgPath = path.join(os.homedir(), '.codeyang', 'config.json');
+    const cfgPath = path.join(os.homedir(), '.cy', 'config.json');
     const data = JSON.parse(fs.readFileSync(cfgPath, 'utf-8'));
     if (data.apiKey) return data.apiKey;
   } catch {}
@@ -83,11 +83,11 @@ function getProviderType() {
 }
 
 function getApiBaseUrl() {
-  const cfgBase = vscode.workspace.getConfiguration('codeyang').get('apiBaseUrl', '');
+  const cfgBase = vscode.workspace.getConfiguration('cy').get('apiBaseUrl', '');
   if (cfgBase) return cfgBase;
-  if (process.env['CODEYANG_BASE_URL']) return process.env['CODEYANG_BASE_URL'];
+  if (process.env['CY_BASE_URL']) return process.env['CY_BASE_URL'];
   try {
-    const cfgPath = path.join(os.homedir(), '.codeyang', 'config.json');
+    const cfgPath = path.join(os.homedir(), '.cy', 'config.json');
     const data = JSON.parse(fs.readFileSync(cfgPath, 'utf-8'));
     if (data.apiBaseUrl) return data.apiBaseUrl;
   } catch {}
@@ -95,15 +95,15 @@ function getApiBaseUrl() {
 }
 
 function getModel() {
-  return vscode.workspace.getConfiguration('codeyang').get('model', '') ||
-    process.env['CODEYANG_MODEL'] ||
+  return vscode.workspace.getConfiguration('cy').get('model', '') ||
+    process.env['CY_MODEL'] ||
     'deepseek-v4-pro';
 }
 
 async function saveApiKey(key, baseUrl, model) {
   // SECURITY: Do NOT save API key to VS Code settings (syncs to cloud)
   // Only save to local file system
-  const dir = path.join(os.homedir(), '.codeyang');
+  const dir = path.join(os.homedir(), '.cy');
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   const config = { apiKey: key };
   if (baseUrl) config.apiBaseUrl = baseUrl;
@@ -112,10 +112,10 @@ async function saveApiKey(key, baseUrl, model) {
 
   // Only save non-sensitive settings to VS Code config
   if (baseUrl) {
-    await vscode.workspace.getConfiguration('codeyang').update('apiBaseUrl', baseUrl, true);
+    await vscode.workspace.getConfiguration('cy').update('apiBaseUrl', baseUrl, true);
   }
   if (model) {
-    await vscode.workspace.getConfiguration('codeyang').update('model', model, true);
+    await vscode.workspace.getConfiguration('cy').update('model', model, true);
   }
 }
 
@@ -247,7 +247,7 @@ const SUBAGENT_BLOCKED_TOOLS = new Set([
   'Task',     // Prevent recursive sub-agents
 ]);
 
-const TASK_SYSTEM_PROMPT = `You are a sub-agent of CodeYang, an AI coding agent. Your job is to execute a specific task and return a concise result.
+const TASK_SYSTEM_PROMPT = `You are a sub-agent of CY, an AI coding agent. Your job is to execute a specific task and return a concise result.
 - Use the available tools to read files, search code, run commands, etc.
 - Stay focused on your assigned task. Do not go off on tangents.
 - Once you have completed your task, provide a clear, structured summary of your findings.
@@ -438,7 +438,7 @@ async function withRetry(fn, label, maxRetries = 3) {
 
 // ─── Session persistence ───────────────────────────────────────────
 
-const SESSION_DIR = path.join(os.homedir(), '.codeyang', 'vscode-sessions');
+const SESSION_DIR = path.join(os.homedir(), '.cy', 'vscode-sessions');
 
 function saveSession(messages) {
   if (messages.length === 0) return;
@@ -473,7 +473,7 @@ function anthropicStreamRequest(apiKey, baseURL, model, systemPrompt, messages, 
     // Anthropic Messages API format: system is a top-level param, not a message
     const body = JSON.stringify({
       model,
-      max_tokens: Number(process.env['CODEYANG_MAX_TOKENS'] || '8192'),
+      max_tokens: Number(process.env['CY_MAX_TOKENS'] || '8192'),
       temperature: 0.5,
       system: systemPrompt,
       messages,
@@ -572,7 +572,7 @@ function openaiStreamRequest(apiKey, baseURL, model, systemPrompt, messages, too
   return new Promise((resolve, reject) => {
     const body = JSON.stringify({
       model,
-      max_tokens: Number(process.env['CODEYANG_MAX_TOKENS'] || '8192'),
+      max_tokens: Number(process.env['CY_MAX_TOKENS'] || '8192'),
       temperature: 0.5,
       messages: [{ role: 'system', content: systemPrompt }, ...messages],
       tools,
@@ -645,9 +645,9 @@ function openaiStreamRequest(apiKey, baseURL, model, systemPrompt, messages, too
             const err = JSON.parse(data);
             errMsg = err.error?.message || err.error?.code || errMsg;
           } catch {}
-          console.error('[CodeYang] API Error:', res.statusCode, fullError);
-          console.error('[CodeYang] Request URL:', baseURL);
-          console.error('[CodeYang] Model:', model);
+          console.error('[CY] API Error:', res.statusCode, fullError);
+          console.error('[CY] Request URL:', baseURL);
+          console.error('[CY] Model:', model);
           reject(new Error(errMsg + ' - ' + fullError));
           return;
         }
@@ -674,7 +674,7 @@ async function runAgent(apiKey, baseUrl, model, messages, panel) {
   const MAX_TURNS = 15;
   const provider = getProviderType();
   const systemPrompt = [
-    'You are CodeYang, an AI coding agent inside VS Code.',
+    'You are CY, an AI coding agent inside VS Code.',
     'Help users with coding, debugging, code explanation, and project navigation.',
     'Use the available tools to read files, search code, run commands, write files, and more.',
     'Be concise but thorough. Use markdown formatting.',
@@ -779,8 +779,8 @@ function createOrShowPanel(context) {
   }
 
   panel = vscode.window.createWebviewPanel(
-    'codeyangChat',
-    'CodeYang',
+    'cyChat',
+    'CY',
     vscode.ViewColumn.Beside,
     {
       enableScripts: true,
@@ -826,7 +826,7 @@ function createOrShowPanel(context) {
           const model = msg.model && msg.model.trim() ? msg.model.trim() : 'deepseek-v4-pro';
           await saveApiKey(msg.key.trim(), baseUrl, model);
           panel.webview.postMessage({ type: 'apiKeySet' });
-          vscode.window.showInformationMessage(`CodeYang: Connected to ${baseUrl} (${model})`);
+          vscode.window.showInformationMessage(`CY: Connected to ${baseUrl} (${model})`);
         }
         break;
       }
@@ -879,7 +879,7 @@ function createOrShowPanel(context) {
 }
 
 function activate(context) {
-  const cmd = vscode.commands.registerCommand('codeyang.startChat', () => {
+  const cmd = vscode.commands.registerCommand('cy.startChat', () => {
     createOrShowPanel(context);
   });
   context.subscriptions.push(cmd);

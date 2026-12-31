@@ -123,7 +123,7 @@ const DEFAULT_CONFIG: SandboxConfig = {
   allowedPaths: [],
   blockedPathPatterns: ['/etc/shadow', '/etc/sudoers', '/etc/passwd', '/dev/sd*', '/sys/*', '/proc/*'],
   blockNetwork: false,
-  tempDirPrefix: 'codeyang-sandbox-',
+  tempDirPrefix: 'cy-sandbox-',
   cleanupTempDir: true,
   maxStdoutBytes: 1_048_576, // 1MB
   maxStderrBytes: 1_048_576,
@@ -167,12 +167,12 @@ class ResourceLimiter {
 
     // 网络隔离标记（真正的网络隔离需要 OS 级支持）
     if (this.config.blockNetwork) {
-      env.CODEYANG_SANDBOX_NETWORK_BLOCKED = '1';
+      env.CY_SANDBOX_NETWORK_BLOCKED = '1';
     }
 
     // 资源限制标记（传递给 runner，由 runner 在 execFile 中实现）
     if (this.config.maxMemoryMb > 0) {
-      env.CODEYANG_SANDBOX_MAX_MEMORY_MB = String(this.config.maxMemoryMb);
+      env.CY_SANDBOX_MAX_MEMORY_MB = String(this.config.maxMemoryMb);
     }
 
     return { env, execArgv };
@@ -392,9 +392,9 @@ export class Sandbox {
         ...this.buildEnv(opts?.env),
         ...resourceOptions.env, // 应用资源限制的环境变量
         // Pass limits to the runner
-        CODEYANG_SANDBOX_TIMEOUT: String(timeoutMs),
-        CODEYANG_SANDBOX_MAX_STDOUT: String(this.config.maxStdoutBytes),
-        CODEYANG_SANDBOX_MAX_STDERR: String(this.config.maxStderrBytes),
+        CY_SANDBOX_TIMEOUT: String(timeoutMs),
+        CY_SANDBOX_MAX_STDOUT: String(this.config.maxStdoutBytes),
+        CY_SANDBOX_MAX_STDERR: String(this.config.maxStderrBytes),
       };
 
       // 清理函数（先在作用域中声明，因为在 try-catch 和 exit handler 中都会用到）
@@ -574,9 +574,9 @@ export class Sandbox {
   private buildEnv(extraEnv?: Record<string, string>): Record<string, string> {
     // 使用统一的环境变量过滤
     const sandboxVars = {
-      CODEYANG_SANDBOX_ID: this.id,
-      CODEYANG_SANDBOX: '1',
-      ...(this.config.blockNetwork ? { CODEYANG_SANDBOX_NETWORK_BLOCKED: '1' } : {}),
+      CY_SANDBOX_ID: this.id,
+      CY_SANDBOX: '1',
+      ...(this.config.blockNetwork ? { CY_SANDBOX_NETWORK_BLOCKED: '1' } : {}),
       ...extraEnv,
     };
 

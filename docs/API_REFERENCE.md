@@ -1,4 +1,4 @@
-# CodeYang API 参考文档
+# CY API 参考文档
 
 **版本**: 2.0.1  
 **生成时间**: 2024-12-08  
@@ -32,13 +32,13 @@
 ### 安装
 
 ```bash
-npm install codeyang
+npm install cy
 ```
 
 ### 快速开始
 
 ```typescript
-import { Agent, tools } from 'codeyang';
+import { Agent, tools } from 'cy';
 
 // 创建 Agent 实例
 const agent = new Agent({
@@ -164,7 +164,7 @@ agent.addTool({
 
 ## Tools API
 
-CodeYang 内置 85+ 个工具，涵盖文件操作、Shell 执行、Git 管理等。
+CY 内置 85+ 个工具，涵盖文件操作、Shell 执行、Git 管理等。
 
 ### 文件操作工具
 
@@ -289,7 +289,7 @@ await agent.run('提交所有更改并推送到 GitHub');
 #### 创建客户端
 
 ```typescript
-import { createLLMClient } from 'codeyang';
+import { createLLMClient } from 'cy';
 
 const client = createLLMClient('anthropic', {
   apiKey: process.env.ANTHROPIC_API_KEY
@@ -329,7 +329,7 @@ const client = createLLMClient('anthropic', {
 
 ### 权限模式
 
-CodeYang 提供三种权限模式：
+CY 提供三种权限模式：
 
 1. **auto** - 自动批准所有操作
 2. **prompt** - 每次操作前提示用户
@@ -346,7 +346,7 @@ const agent = new Agent({
 ### 自定义权限规则
 
 ```typescript
-import { setPermissionRule } from 'codeyang';
+import { setPermissionRule } from 'cy';
 
 // 允许读取任何文件
 setPermissionRule('Read', () => true);
@@ -366,10 +366,10 @@ setPermissionRule('Bash', (input) => {
 
 ### 沙箱模式
 
-CodeYang 支持沙箱隔离，提供安全的执行环境。
+CY 支持沙箱隔离，提供安全的执行环境。
 
 ```typescript
-import { createSandbox } from 'codeyang';
+import { createSandbox } from 'cy';
 
 const sandbox = await createSandbox({
   platform: 'docker',  // 或 'wsl', 'vm'
@@ -408,7 +408,7 @@ const agent = new Agent({
 追踪和分析 Agent 的执行过程。
 
 ```typescript
-import { enableTracing, getTracer } from 'codeyang';
+import { enableTracing, getTracer } from 'cy';
 
 enableTracing();
 
@@ -424,10 +424,10 @@ console.log('Total spans:', spans.length);
 
 ### Model Context Protocol 支持
 
-CodeYang 支持 MCP 协议，可以集成外部工具。
+CY 支持 MCP 协议，可以集成外部工具。
 
 ```typescript
-import { McpManager } from 'codeyang';
+import { McpManager } from 'cy';
 
 const mcpManager = new McpManager();
 
@@ -447,7 +447,7 @@ await agent.run('使用 my-server 的工具处理数据');
 
 ### 配置文件
 
-CodeYang 支持多种配置方式：
+CY 支持多种配置方式：
 
 1. **环境变量**
 
@@ -457,7 +457,7 @@ export OPENAI_API_KEY=sk-...
 export DEEPSEEK_API_KEY=sk-...
 ```
 
-2. **配置文件** (`.codeyangrc.json`)
+2. **配置文件** (`.cyrc.json`)
 
 ```json
 {
@@ -465,7 +465,7 @@ export DEEPSEEK_API_KEY=sk-...
   "model": "claude-opus-5",
   "permissionMode": "prompt",
   "workingDir": ".",
-  "sessionFile": ".codeyang/session.json"
+  "sessionFile": ".cy/session.json"
 }
 ```
 
@@ -527,17 +527,17 @@ interface Message {
 
 ## 错误处理
 
-### CodeYangError
+### CYError
 
-所有 CodeYang 错误都继承自 `CodeYangError`。
+所有 CY 错误都继承自 `CYError`。
 
 ```typescript
-import { CodeYangError, ErrorCode } from 'codeyang';
+import { CYError, ErrorCode } from 'cy';
 
 try {
   await agent.run('任务');
 } catch (error) {
-  if (error instanceof CodeYangError) {
+  if (error instanceof CYError) {
     console.error('错误代码:', error.code);
     console.error('错误消息:', error.message);
     console.error('错误上下文:', error.context);
@@ -561,7 +561,7 @@ try {
 
 ```typescript
 const agent = new Agent({
-  sessionFile: '.codeyang/session.json'
+  sessionFile: '.cy/session.json'
 });
 
 // 自动保存和恢复会话
@@ -614,7 +614,7 @@ async function runWithRetry(prompt: string, maxRetries = 3) {
 ### 自定义工具集成
 
 ```typescript
-import { Agent, ToolDefinition } from 'codeyang';
+import { Agent, ToolDefinition } from 'cy';
 
 const customTool: ToolDefinition = {
   name: 'database_query',
@@ -672,4 +672,4 @@ const review = await reviewer.run(`审查以下代码:\n${code}`);
 
 **文档版本**: 2.0.1  
 **最后更新**: 2024-12-08  
-**维护者**: CodeYang Team
+**维护者**: CY Team

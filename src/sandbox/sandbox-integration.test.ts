@@ -142,8 +142,8 @@ describe('Sandbox - Integration Tests', () => {
       const result = await sandbox.run('node', ['-e', 'console.log(process.cwd())']);
 
       expect(result.success).toBe(true);
-      expect(result.workDir).toContain('codeyang-sandbox-');
-      expect(result.stdout.trim()).toContain('codeyang-sandbox-');
+      expect(result.workDir).toContain('cy-sandbox-');
+      expect(result.stdout.trim()).toContain('cy-sandbox-');
     });
 
     test('should write and read files in workdir', async () => {
@@ -214,13 +214,13 @@ describe('Sandbox - Integration Tests', () => {
 
   describe('Environment Variables', () => {
     test('should expose sandbox marker', async () => {
-      const result = await sandbox.run('node', ['-e', 'console.log(process.env.CODEYANG_SANDBOX);']);
+      const result = await sandbox.run('node', ['-e', 'console.log(process.env.CY_SANDBOX);']);
 
       expect(result.stdout.trim()).toBe('1');
     });
 
     test('should include sandbox ID', async () => {
-      const result = await sandbox.run('node', ['-e', 'console.log(process.env.CODEYANG_SANDBOX_ID);']);
+      const result = await sandbox.run('node', ['-e', 'console.log(process.env.CY_SANDBOX_ID);']);
 
       expect(result.stdout.trim()).toBe(sandbox.id);
     });
@@ -242,7 +242,7 @@ describe('Sandbox - Integration Tests', () => {
 
       const result = await restrictedSandbox.run('node', [
         '-e',
-        'console.log(JSON.stringify(Object.keys(process.env).filter(k => !k.startsWith("CODEYANG"))));',
+        'console.log(JSON.stringify(Object.keys(process.env).filter(k => !k.startsWith("CY"))));',
       ]);
 
       const envKeys = JSON.parse(result.stdout.trim());
@@ -264,7 +264,7 @@ describe('Sandbox - Integration Tests', () => {
 
       const result = await networkBlockedSandbox.run('node', [
         '-e',
-        'console.log(process.env.CODEYANG_SANDBOX_NETWORK_BLOCKED);',
+        'console.log(process.env.CY_SANDBOX_NETWORK_BLOCKED);',
       ]);
 
       expect(result.stdout.trim()).toBe('1');
@@ -356,7 +356,7 @@ describe('Sandbox - Integration Tests', () => {
       const workDir = sandbox.getWorkDir();
 
       expect(workDir).toBe(result.workDir);
-      expect(workDir).toContain('codeyang-sandbox-');
+      expect(workDir).toContain('cy-sandbox-');
     });
 
     test('should be idempotent', async () => {

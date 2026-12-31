@@ -1,12 +1,12 @@
-[**codeyang v2.0.1**](../README.md)
+[**cy v2.0.1**](../README.md)
 
 ***
 
-[codeyang](../README.md) / CodeYangError
+[cy](../README.md) / CYError
 
-# Class: CodeYangError
+# Class: CYError
 
-Defined in: [src/errors/CodeYangError.ts:100](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L100)
+Defined in: [src/errors/CYError.ts:100](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L100)
 
 ## Extends
 
@@ -16,9 +16,9 @@ Defined in: [src/errors/CodeYangError.ts:100](https://github.com/davidjlyoung198
 
 ### Constructor
 
-> **new CodeYangError**(`message`, `code?`, `options?`): `CodeYangError`
+> **new CYError**(`message`, `code?`, `options?`): `CYError`
 
-Defined in: [src/errors/CodeYangError.ts:110](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L110)
+Defined in: [src/errors/CYError.ts:110](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L110)
 
 #### Parameters
 
@@ -54,7 +54,7 @@ Defined in: [src/errors/CodeYangError.ts:110](https://github.com/davidjlyoung198
 
 #### Returns
 
-`CodeYangError`
+`CYError`
 
 #### Overrides
 
@@ -88,7 +88,7 @@ not capture any frames.
 
 > `readonly` **code**: [`ErrorCode`](../enumerations/ErrorCode.md)
 
-Defined in: [src/errors/CodeYangError.ts:101](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L101)
+Defined in: [src/errors/CYError.ts:101](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L101)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [src/errors/CodeYangError.ts:101](https://github.com/davidjlyoung198
 
 > `readonly` **recoverable**: `boolean`
 
-Defined in: [src/errors/CodeYangError.ts:102](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L102)
+Defined in: [src/errors/CYError.ts:102](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L102)
 
 ***
 
@@ -104,7 +104,7 @@ Defined in: [src/errors/CodeYangError.ts:102](https://github.com/davidjlyoung198
 
 > `readonly` **context**: `ErrorContext`
 
-Defined in: [src/errors/CodeYangError.ts:103](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L103)
+Defined in: [src/errors/CYError.ts:103](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L103)
 
 ***
 
@@ -112,7 +112,7 @@ Defined in: [src/errors/CodeYangError.ts:103](https://github.com/davidjlyoung198
 
 > `readonly` `optional` **originalError?**: `Error`
 
-Defined in: [src/errors/CodeYangError.ts:104](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L104)
+Defined in: [src/errors/CYError.ts:104](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L104)
 
 ***
 
@@ -120,7 +120,7 @@ Defined in: [src/errors/CodeYangError.ts:104](https://github.com/davidjlyoung198
 
 > `readonly` **timestamp**: `number`
 
-Defined in: [src/errors/CodeYangError.ts:105](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L105)
+Defined in: [src/errors/CYError.ts:105](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L105)
 
 ***
 
@@ -128,7 +128,7 @@ Defined in: [src/errors/CodeYangError.ts:105](https://github.com/davidjlyoung198
 
 > `readonly` **recovery**: `RecoveryStrategy`
 
-Defined in: [src/errors/CodeYangError.ts:106](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L106)
+Defined in: [src/errors/CYError.ts:106](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L106)
 
 ***
 
@@ -136,7 +136,7 @@ Defined in: [src/errors/CodeYangError.ts:106](https://github.com/davidjlyoung198
 
 > `readonly` `optional` **userMessage?**: `string`
 
-Defined in: [src/errors/CodeYangError.ts:108](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L108)
+Defined in: [src/errors/CYError.ts:108](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L108)
 
 面向用户的友好错误说明（含修复建议），未提供时回退到 getUserMessage()
 
@@ -294,7 +294,7 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 > **toJSON**(): `Record`\<`string`, `unknown`\>
 
-Defined in: [src/errors/CodeYangError.ts:154](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L154)
+Defined in: [src/errors/CYError.ts:154](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L154)
 
 获取完整的错误信息
 
@@ -308,7 +308,7 @@ Defined in: [src/errors/CodeYangError.ts:154](https://github.com/davidjlyoung198
 
 > **getUserMessage**(): `string`
 
-Defined in: [src/errors/CodeYangError.ts:171](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CodeYangError.ts#L171)
+Defined in: [src/errors/CYError.ts:171](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/errors/CYError.ts#L171)
 
 获取用户友好的错误描述
 

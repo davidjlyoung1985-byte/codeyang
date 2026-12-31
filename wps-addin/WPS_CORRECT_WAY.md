@@ -13,9 +13,9 @@
 
 ## 🎯 WPS 的正确加载方法
 
-CodeYang 项目中已经有 WPS 兼容的文件：
-- `CodeYangAI.bas` - VBA 宏（推荐）
-- `CodeYangAI.js` - JS 宏
+CY 项目中已经有 WPS 兼容的文件：
+- `CYAI.bas` - VBA 宏（推荐）
+- `CYAI.js` - JS 宏
 
 ---
 
@@ -30,13 +30,13 @@ CodeYang 项目中已经有 WPS 兼容的文件：
 ### 步骤 2：导入宏文件
 
 1. 在 VBA 编辑器中，点击 **文件** → **导入文件**
-2. 选择：`C:\Users\Ehua\codeyang\wps-addin\CodeYangAI.bas`
+2. 选择：`C:\Users\Ehua\codeyang\wps-addin\CYAI.bas`
 3. 点击 **打开**
 
 ### 步骤 3：运行宏
 
 1. 在 WPS 中按 **Alt+F8**
-2. 选择 `CodeYang_OpenPanel` 宏
+2. 选择 `CY_OpenPanel` 宏
 3. 点击 **运行**
 
 ---
@@ -51,13 +51,13 @@ CodeYang 项目中已经有 WPS 兼容的文件：
 
 ### 步骤 2：导入 JS 文件
 
-1. 选择：`C:\Users\Ehua\codeyang\wps-addin\CodeYangAI.js`
+1. 选择：`C:\Users\Ehua\codeyang\wps-addin\CYAI.js`
 2. 点击 **打开**
 
 ### 步骤 3：运行 JS 宏
 
 1. 在 **JS 宏** 管理器中
-2. 选择 `CodeYangAI` 宏
+2. 选择 `CYAI` 宏
 3. 点击 **运行**
 
 ---
@@ -72,7 +72,7 @@ CodeYang 项目中已经有 WPS 兼容的文件：
 
 ```bash
 # 复制 JS 文件为 dtm 格式
-cp CodeYangAI.js CodeYangAI.dtm
+cp CYAI.js CYAI.dtm
 ```
 
 ### 安装 dtm 加载项
@@ -80,7 +80,7 @@ cp CodeYangAI.js CodeYangAI.dtm
 1. 打开 **WPS 文字**
 2. 点击 **开发工具** → **加载项管理**
 3. 点击 **添加**
-4. 选择 `CodeYangAI.dtm`
+4. 选择 `CYAI.dtm`
 5. 勾选启用
 
 ---
@@ -89,7 +89,7 @@ cp CodeYangAI.js CodeYangAI.dtm
 
 ### 1. 更新现有文件
 
-让我更新 `CodeYangAI.bas` 和 `CodeYangAI.js`，让它们连接到正确的服务器地址：
+让我更新 `CYAI.bas` 和 `CYAI.js`，让它们连接到正确的服务器地址：
 
 **当前问题**：
 - 文件中硬编码了 `http://localhost:3456/wps`
@@ -118,8 +118,8 @@ var PANEL_URL = "http://localhost:3000/taskpane.html";
 - WPS Office：使用 .dtm (JS宏) 或 .bas (VBA宏)
 
 **下一步**：
-1. 我更新 CodeYangAI.bas 和 CodeYangAI.js 文件
-2. 创建 CodeYangAI.dtm 文件
+1. 我更新 CYAI.bas 和 CYAI.js 文件
+2. 创建 CYAI.dtm 文件
 3. 你按照上面的方法导入到 WPS
 
 ---

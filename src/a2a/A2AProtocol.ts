@@ -98,8 +98,8 @@ export interface A2AConfig {
 
 const DEFAULT_CONFIG: A2AConfig = {
   enabled: true,
-  agentId: `codeyang-${Date.now().toString(36)}`,
-  agentName: 'CodeYang',
+  agentId: `cy-${Date.now().toString(36)}`,
+  agentName: 'CY',
   maxConcurrentConversations: 3,
   messageTimeoutMs: 120_000,
 };

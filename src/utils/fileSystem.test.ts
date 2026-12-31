@@ -9,7 +9,7 @@ describe('fileSystem', () => {
   let testDir: string;
 
   beforeEach(async () => {
-    testDir = join(tmpdir(), `codeyang-fs-test-${randomUUID()}`);
+    testDir = join(tmpdir(), `cy-fs-test-${randomUUID()}`);
     await mkdir(testDir, { recursive: true });
   });
 

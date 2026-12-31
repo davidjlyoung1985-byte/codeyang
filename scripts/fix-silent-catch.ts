@@ -116,7 +116,7 @@ function generateErrorHandling(context: string, existingComment: string): string
   if (isCleanup || isOptional) {
     return `} catch (err) {
     // Best-effort cleanup - failure is acceptable
-    if (process.env.CODEYANG_DEBUG) {
+    if (process.env.CY_DEBUG) {
       console.warn('[Cleanup] Non-critical error:', err);
     }
   }`;
@@ -125,7 +125,7 @@ function generateErrorHandling(context: string, existingComment: string): string
   if (isFileOp) {
     return `} catch (err) {
     // File operation failed
-    if (process.env.CODEYANG_DEBUG) {
+    if (process.env.CY_DEBUG) {
       console.error('[FileSystem] Error:', err);
     }
     // Fallback to default behavior

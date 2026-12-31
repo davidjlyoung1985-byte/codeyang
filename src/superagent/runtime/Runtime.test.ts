@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Runtime } from './Runtime.js';
-import type { TicketWorker } from '../adapters/CodeyangExecutor.js';
+import type { TicketWorker } from '../adapters/CYExecutor.js';
 import type { DomainEvent, OutboundMessage, Trigger } from '../core/index.js';
 
 const ALICE = { source: 'chat', id: 'alice' };

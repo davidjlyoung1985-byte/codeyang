@@ -1,8 +1,8 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { codeyangPath } from './paths.js';
+import { cyPath } from './paths.js';
 
-const DIR = codeyangPath();
+const DIR = cyPath();
 const FILE = join(DIR, 'todos.json');
 
 export interface TodoItem {

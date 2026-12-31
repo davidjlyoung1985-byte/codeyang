@@ -1,8 +1,8 @@
-[**codeyang v2.0.1**](../README.md)
+[**cy v2.0.1**](../README.md)
 
 ***
 
-[codeyang](../README.md) / Agent
+[cy](../README.md) / Agent
 
 # Class: Agent
 
@@ -11,7 +11,7 @@ Defined in: [src/agent/Agent.ts:45](https://github.com/davidjlyoung1985-byte/cod
 Library entry point.
 
 `src/index.ts` is the CLI (`#!/usr/bin/env node`, zero exports), so
-`import ... from 'codeyang'` resolved to a module with nothing in it.
+`import ... from 'cy'` resolved to a module with nothing in it.
 This file is the actual public API surface for programmatic use.
 
 Design rule: only re-export things that are safe to load. Nothing here may

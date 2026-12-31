@@ -6,12 +6,12 @@
 import { buildBaseSystemPrompt } from './dist/lib.js';
 import { existsSync } from 'node:fs';
 
-console.log('🧪 Testing CodeYang - Complete Feature Set\n');
+console.log('🧪 Testing CY - Complete Feature Set\n');
 
 // Test 1: Project-level instruction loading
 console.log('1️⃣  Project-level instruction loading...');
 const prompt = buildBaseSystemPrompt();
-if (prompt.includes('You are CodeYang')) {
+if (prompt.includes('You are CY')) {
   console.log('   ✅ System prompt loaded');
 } else {
   console.log('   ❌ System prompt failed');
@@ -19,8 +19,8 @@ if (prompt.includes('You are CodeYang')) {
 
 // Test 2: Check environment variables
 console.log('\n2️⃣  Environment variables...');
-const diffEnabled = process.env.CODEYANG_DIFF_PREVIEW !== 'false';
-console.log(`   ✅ CODEYANG_DIFF_PREVIEW: ${diffEnabled ? 'enabled' : 'disabled'}`);
+const diffEnabled = process.env.CY_DIFF_PREVIEW !== 'false';
+console.log(`   ✅ CY_DIFF_PREVIEW: ${diffEnabled ? 'enabled' : 'disabled'}`);
 
 // Test 3: Multiline input
 console.log('\n3️⃣  Multiline input support...');
@@ -70,7 +70,7 @@ console.log('\n✨ All features ready!\n');
 console.log('🚀 Quick start:');
 console.log('   node dist/index.js --version');
 console.log('   node dist/index.js --help');
-console.log('   node dist/index.js  # Start CodeYang\n');
+console.log('   node dist/index.js  # Start CY\n');
 
 console.log('📷 Try image input:');
 console.log('   -> @image:screenshot.png What do you see?');

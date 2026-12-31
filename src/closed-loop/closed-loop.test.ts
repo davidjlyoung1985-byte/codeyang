@@ -137,7 +137,7 @@ describe('VerificationPipeline', () => {
   let pipeline: VerificationPipeline;
 
   beforeEach(async () => {
-    tempDir = join(tmpdir(), `codeyang-test-vp-${randomUUID()}`);
+    tempDir = join(tmpdir(), `cy-test-vp-${randomUUID()}`);
     await mkdir(tempDir, { recursive: true });
     pipeline = new VerificationPipeline(tempDir);
   });

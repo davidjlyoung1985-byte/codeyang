@@ -1,9 +1,9 @@
 /**
- * The composition root: builds the superagent `Engine` with codeyang-side adapters, and runs its passes.
+ * The composition root: builds the superagent `Engine` with cy-side adapters, and runs its passes.
  *
  * Upstream's `src/app/runtime.ts` is the same shape — it contains no domain rules, only wiring, a lock, passes and
- * shutdown. codeyang's version swaps SQLite for JSON files, the DSH settings service for a settings object, the DSH
- * session for a codeyang `Agent`, and keeps the pass contract: one pass at a time, on a timer and on demand, which
+ * shutdown. cy's version swaps SQLite for JSON files, the DSH settings service for a settings object, the DSH
+ * session for a cy `Agent`, and keeps the pass contract: one pass at a time, on a timer and on demand, which
  * expires overdue Evals and starts the Evals whose Triggers wait.
  */
 import { Engine } from '../core/engine.js';
@@ -12,13 +12,13 @@ import type { DomainEvent, SourceScope } from '../core/ports.js';
 import type { Trigger } from '../core/model.js';
 import { FileRepositories } from '../store/FileRepositories.js';
 import { FileOutbox, type MessageSender } from '../adapters/FileOutbox.js';
-import { CodeyangExecutor, type TicketWorker } from '../adapters/CodeyangExecutor.js';
+import { CYExecutor, type TicketWorker } from '../adapters/CYExecutor.js';
 import { LlmAssessor, type AssessorComplete } from '../adapters/LlmAssessor.js';
 import { defaultPolicySettings, policyOf, type PolicySettings } from '../policy/SettingsPolicy.js';
-import { codeyangPath } from '../../utils/paths.js';
+import { cyPath } from '../../utils/paths.js';
 
 export interface RuntimeOptions {
-  /** Directory for the superagent's own state; defaults to `<codeyang home>/superagent`. */
+  /** Directory for the superagent's own state; defaults to `<cy home>/superagent`. */
   stateDir?: string;
   /** Completes an assessment prompt; absent means no assessor, so proactive candidates are never assessed. */
   complete?: AssessorComplete;
@@ -46,7 +46,7 @@ const DEFAULT_PASS_INTERVAL_MS = 2000;
 export class Runtime {
   readonly repo: FileRepositories;
   readonly outbox: FileOutbox;
-  readonly executor: CodeyangExecutor | undefined;
+  readonly executor: CYExecutor | undefined;
   readonly engine: Engine;
   private settings: PolicySettings;
   private readonly scope: SourceScope;
@@ -58,7 +58,7 @@ export class Runtime {
   private flushing = false;
 
   constructor(private readonly options: RuntimeOptions = {}) {
-    const dir = options.stateDir ?? codeyangPath('superagent');
+    const dir = options.stateDir ?? cyPath('superagent');
     this.repo = new FileRepositories(`${dir}/orchestrator.json`);
     this.outbox = new FileOutbox(
       `${dir}/outbox.json`,
@@ -77,7 +77,7 @@ export class Runtime {
     const engineOf = () => this.engine;
 
     this.executor = options.worker
-      ? new CodeyangExecutor({
+      ? new CYExecutor({
           repo: this.repo,
           engine: engineOf,
           worker: options.worker,

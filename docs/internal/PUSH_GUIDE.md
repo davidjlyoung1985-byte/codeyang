@@ -62,7 +62,7 @@ git push origin master
 
 如果安装了 GitHub Desktop：
 1. 打开 GitHub Desktop
-2. 选择 codeyang 仓库
+2. 选择 cy 仓库
 3. 点击 "Push origin" 按钮
 
 ---

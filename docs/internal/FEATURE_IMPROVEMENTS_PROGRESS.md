@@ -3,11 +3,11 @@
 ## ✅ 已完成：项目级指令加载 (Priority 1)
 
 ### 实现
-在 `src/agent/system-prompt.ts` 中新增 `loadProjectInstructions()` 函数，从当前工作目录向上查找 `AGENTS.md` / `CODEYANG.md` / `CLAUDE.md`，并自动注入到 system prompt 中。
+在 `src/agent/system-prompt.ts` 中新增 `loadProjectInstructions()` 函数，从当前工作目录向上查找 `AGENTS.md` / `CY.md` / `CLAUDE.md`，并自动注入到 system prompt 中。
 
 ### 特性
 - 🔍 自动从 cwd 向上查找项目级指令文件
-- 📋 支持 3 种文件名：AGENTS.md > CODEYANG.md > CLAUDE.md（优先级递减）
+- 📋 支持 3 种文件名：AGENTS.md > CY.md > CLAUDE.md（优先级递减）
 - 🔄 无侵入式加载：找到就用，找不到不报错
 - 📍 显示加载路径：在 prompt 中标注指令来自哪个文件
 - 🧪 完整测试覆盖：7 个测试用例全部通过
@@ -23,14 +23,14 @@
 # 方式 1: AGENTS.md（推荐）
 echo "# Project Rules\n\nUse strict types" > AGENTS.md
 
-# 方式 2: CODEYANG.md
-echo "# CodeYang Config\n\nPrefer concise code" > CODEYANG.md
+# 方式 2: CY.md
+echo "# CY Config\n\nPrefer concise code" > CY.md
 
 # 方式 3: CLAUDE.md
 echo "# Claude Instructions\n\nBe helpful" > CLAUDE.md
 ```
 
-CodeYang 启动时会自动加载并注入到 system prompt。
+CY 启动时会自动加载并注入到 system prompt。
 
 ### 收益
 - ✅ **团队协作**：项目约定可以版本控制，团队成员自动继承
@@ -129,7 +129,7 @@ async execute(context: ToolContext, params: EditParams) {
 ### 特性
 - 🎨 **彩色 diff**：红色删除、绿色添加、灰色上下文
 - 📊 **标准格式**：使用 unified diff 格式，类似 `git diff`
-- 🔧 **可配置**：通过 `CODEYANG_DIFF_PREVIEW` 环境变量控制
+- 🔧 **可配置**：通过 `CY_DIFF_PREVIEW` 环境变量控制
 - 🎯 **智能显示**：只在修改已存在文件时显示
 - 🧪 **完整测试**：6 个测试用例全部通过
 
@@ -138,7 +138,7 @@ async execute(context: ToolContext, params: EditParams) {
 - **新增**: `src/utils/diffPreview.test.ts` - 测试文件（6 tests passing）
 - **修改**: `src/tools/EditTool.ts` - 集成 diff 预览
 - **修改**: `src/tools/WriteTool.ts` - 集成 diff 预览
-- **修改**: `src/config/env.ts` - 添加 CODEYANG_DIFF_PREVIEW 环境变量
+- **修改**: `src/config/env.ts` - 添加 CY_DIFF_PREVIEW 环境变量
 - **新增**: `docs/DIFF_PREVIEW.md` - 使用文档
 - **依赖**: 新增 `diff` 和 `@types/diff` 包
 
@@ -158,7 +158,7 @@ async execute(context: ToolContext, params: EditParams) {
 ### 配置
 ```bash
 # 禁用 diff 预览（默认启用）
-CODEYANG_DIFF_PREVIEW=false
+CY_DIFF_PREVIEW=false
 ```
 
 ### 收益

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Benchmark runner for CodeYang.
+ * Benchmark runner for CY.
  *
  * Usage:
  *   npm run benchmark              # Run all benchmarks
@@ -224,7 +224,7 @@ async function main() {
   const filter = process.argv[2];
   const verbose = process.argv.includes('--verbose');
 
-  console.log('CodeYang Benchmark Suite\n');
+  console.log('CY Benchmark Suite\n');
 
   if (verbose) {
     console.log('Running in verbose mode...\n');

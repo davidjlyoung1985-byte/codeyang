@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 describe('buildBaseSystemPrompt', () => {
-  // 绝不能指向仓库根目录：测试会在这里写 AGENTS.md / CODEYANG.md / CLAUDE.md，
+  // 绝不能指向仓库根目录：测试会在这里写 AGENTS.md / CY.md / CLAUDE.md，
   // 早先的版本把原始 cwd 当清理目标，跑一次全量测试就把仓库自己的
   // AGENTS.md 删掉了。整棵测试目录树都放在系统临时目录里。
-  const testRoot = mkdtempSync(join(tmpdir(), 'codeyang-system-prompt-'));
+  const testRoot = mkdtempSync(join(tmpdir(), 'cy-system-prompt-'));
   const testDir = join(testRoot, 'project');
   const originalCwd = process.cwd();
 
@@ -24,7 +24,7 @@ describe('buildBaseSystemPrompt', () => {
 
   test('should include base system prompt', () => {
     const prompt = buildBaseSystemPrompt();
-    expect(prompt).toContain('You are CodeYang');
+    expect(prompt).toContain('You are CY');
   });
 
   test('should load AGENTS.md if present', () => {
@@ -35,12 +35,12 @@ describe('buildBaseSystemPrompt', () => {
     expect(prompt).toContain('AGENTS.md');
   });
 
-  test('should load CODEYANG.md if present', () => {
-    writeFileSync(join(testDir, 'CODEYANG.md'), '# CodeYang Config\n\nPrefer concise code.');
+  test('should load CY.md if present', () => {
+    writeFileSync(join(testDir, 'CY.md'), '# CY Config\n\nPrefer concise code.');
     const prompt = buildBaseSystemPrompt();
     expect(prompt).toContain('## Project Instructions');
     expect(prompt).toContain('Prefer concise code');
-    expect(prompt).toContain('CODEYANG.md');
+    expect(prompt).toContain('CY.md');
   });
 
   test('should load CLAUDE.md if present', () => {
@@ -51,12 +51,12 @@ describe('buildBaseSystemPrompt', () => {
     expect(prompt).toContain('CLAUDE.md');
   });
 
-  test('should prioritize AGENTS.md over CODEYANG.md', () => {
+  test('should prioritize AGENTS.md over CY.md', () => {
     writeFileSync(join(testDir, 'AGENTS.md'), 'From AGENTS');
-    writeFileSync(join(testDir, 'CODEYANG.md'), 'From CODEYANG');
+    writeFileSync(join(testDir, 'CY.md'), 'From CY');
     const prompt = buildBaseSystemPrompt();
     expect(prompt).toContain('From AGENTS');
-    expect(prompt).not.toContain('From CODEYANG');
+    expect(prompt).not.toContain('From CY');
   });
 
   test('should walk up to parent directories', () => {
@@ -71,7 +71,7 @@ describe('buildBaseSystemPrompt', () => {
 
   test('should not fail when no project instructions exist', () => {
     const prompt = buildBaseSystemPrompt();
-    expect(prompt).toContain('You are CodeYang');
+    expect(prompt).toContain('You are CY');
     expect(prompt).not.toContain('## Project Instructions');
   });
 });

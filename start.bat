@@ -1,14 +1,14 @@
 @echo off
-REM CodeYang 快速启动脚本 (Windows)
+REM CY 快速启动脚本 (Windows)
 
 echo ===================================
-echo   CodeYang AI Coding Agent
+echo   CY AI Coding Agent
 echo ===================================
 echo.
 
 REM 检查是否在正确的目录
 if not exist package.json (
-    echo [ERROR] 请在 codeyang 项目根目录运行此脚本
+    echo [ERROR] 请在 cy 项目根目录运行此脚本
     exit /b 1
 )
 
@@ -24,7 +24,7 @@ if not exist dist\index.js (
 )
 
 REM 检查环境变量
-if "%DEEPSEEK_API_KEY%"=="" if "%CODEYANG_API_KEY%"=="" (
+if "%DEEPSEEK_API_KEY%"=="" if "%CY_API_KEY%"=="" (
     echo [WARNING] 未检测到 API 密钥环境变量
     if exist .env (
         echo [OK] 将使用 .env 文件中的配置
@@ -34,7 +34,7 @@ if "%DEEPSEEK_API_KEY%"=="" if "%CODEYANG_API_KEY%"=="" (
 )
 
 echo.
-echo 启动 CodeYang...
+echo 启动 CY...
 echo -----------------------------------
 echo.
 

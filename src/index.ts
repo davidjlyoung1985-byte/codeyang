@@ -38,6 +38,10 @@ import { Gateway } from './gateway/index.js';
 import { Tracer } from './tracing/index.js';
 import { RecoveryManager, RecoveryIntegration } from './recovery/index.js';
 import { parseImageInput, buildImageMessageContent } from './utils/imageInput.js';
+import { aliasLegacyEnv } from './utils/env-compat.js';
+
+// Honour legacy CODEYANG_* variables from existing shells / CI configs.
+aliasLegacyEnv();
 
 async function promptForApiKey(): Promise<string> {
   return new Promise((resolve) => {
@@ -80,7 +84,7 @@ async function resolveApiKey(): Promise<string> {
   const shouldSave = await confirmSave();
   if (shouldSave) {
     await saveApiSettings({ apiKey: key });
-    logger.info('API key saved to ~/.codeyang/config.json');
+    logger.info('API key saved to ~/.cy/config.json');
   }
 
   return key;
@@ -103,7 +107,7 @@ async function main() {
   const args = process.argv.slice(2);
 
   if (args.includes('--version') || args.includes('-V')) {
-    console.log(`CodeYang v${VERSION}`);
+    console.log(`CY v${VERSION}`);
     process.exit(0);
   }
 
@@ -127,8 +131,8 @@ async function main() {
   }
 
   if (args.includes('--help') || args.includes('-h')) {
-    console.log(`CodeYang v${VERSION} - AI Coding Agent
-Usage: codeyang [options]
+    console.log(`CY v${VERSION} - AI Coding Agent
+Usage: cy [options]
 
 Options:
   --help, -h          Show this help message
@@ -164,11 +168,11 @@ Interactive Commands:
   /config          Show current configuration
   /undo            Undo the last file edit
   /redo            Redo the last undone file edit
-  /reload          Reload configuration from ~/.codeyang/config.json
-  /exit, /quit     Exit CodeYang
+  /reload          Reload configuration from ~/.cy/config.json
+  /exit, /quit     Exit CY
 
-API Key priority: --api-key arg > CODEYANG_API_KEY > saved config > prompt
-Keys entered interactively can be saved to ~/.codeyang/config.json`);
+API Key priority: --api-key arg > CY_API_KEY > saved config > prompt
+Keys entered interactively can be saved to ~/.cy/config.json`);
     process.exit(0);
   }
 
@@ -246,10 +250,10 @@ Keys entered interactively can be saved to ~/.codeyang/config.json`);
   // Gateway: 将当前 API key 加入认证白名单
   gateway.registerApiKey(config.apiKey);
   // Tracer: 根据环境变量控制
-  // Tracer is enabled by default; opt out with CODEYANG_TRACING=0/false/off.
+  // Tracer is enabled by default; opt out with CY_TRACING=0/false/off.
   // The old === '0' check honoured only the literal "0", so "false" and
   // "off" were ignored even though the variable is declared as a boolean.
-  if (!envBoolOr('CODEYANG_TRACING', true)) {
+  if (!envBoolOr('CY_TRACING', true)) {
     tracer.setEnabled(false);
   }
 
@@ -263,7 +267,7 @@ Keys entered interactively can be saved to ~/.codeyang/config.json`);
 
   // Malformed environment values no longer crash the process at import time
   // (tolerant readers fall back instead), so they must be reported here or a
-  // typo like `CODEYANG_AUTO_VERIFY=ture` would be silently ignored.
+  // typo like `CY_AUTO_VERIFY=ture` would be silently ignored.
   const envWarnings = getEnvWarnings();
   if (envWarnings.length > 0) {
     console.log(`  Environment warnings:`);

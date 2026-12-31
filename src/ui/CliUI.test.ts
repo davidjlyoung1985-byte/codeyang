@@ -76,7 +76,7 @@ describe('CliUI', () => {
     it('prints welcome message with version', () => {
       ui.welcome();
       const output = capturedOutput();
-      expect(output).toContain('CodeYang');
+      expect(output).toContain('CY');
       expect(output).toContain(VERSION);
     });
   });
@@ -109,10 +109,10 @@ describe('CliUI', () => {
   });
 
   describe('showAgentStart / showAgentDone', () => {
-    it('prints CodeYang label on start', () => {
+    it('prints CY label on start', () => {
       ui.showAgentStart();
       const output = capturedOutput();
-      expect(output).toContain('CodeYang');
+      expect(output).toContain('CY');
     });
   });
 

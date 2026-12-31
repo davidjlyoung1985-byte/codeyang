@@ -18,7 +18,7 @@ export async function cmdDiagnostics(ctx: CommandContext): Promise<DispatchResul
 
   // 使用彩色输出
   console.log(c.bold(c.cyan('═'.repeat(60))));
-  console.log(c.bold(c.cyan('CodeYang Health Check Report')));
+  console.log(c.bold(c.cyan('CY Health Check Report')));
   console.log(c.bold(c.cyan('═'.repeat(60))));
   console.log('');
   console.log(`Timestamp: ${c.dim(new Date(report.timestamp).toLocaleString())}`);

@@ -9,7 +9,7 @@ describe('queryEngine', () => {
   let testDir: string;
 
   beforeEach(async () => {
-    testDir = join(tmpdir(), `codeyang-query-test-${randomUUID()}`);
+    testDir = join(tmpdir(), `cy-query-test-${randomUUID()}`);
     await mkdir(testDir, { recursive: true });
 
     // Create test files

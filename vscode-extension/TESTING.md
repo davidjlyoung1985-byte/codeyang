@@ -4,7 +4,7 @@
 
 ✅ **扩展版本**: 0.3.0  
 ✅ **安装位置**: VS Code 扩展目录  
-✅ **配置文件**: `~/.codeyang/config.json`
+✅ **配置文件**: `~/.cy/config.json`
 
 ## 测试步骤
 
@@ -14,14 +14,14 @@
 ### 2. 验证扩展已激活
 ```
 Ctrl + Shift + P → 输入 "Extensions: Show Installed Extensions"
-查找 "CodeYang AI Agent" v0.3.0
+查找 "CY AI Agent" v0.3.0
 ```
 
-### 3. 启动 CodeYang（三种方式）
+### 3. 启动 CY（三种方式）
 
 **方式 1 - 命令面板**:
 ```
-Ctrl + Shift + P → 输入 "CodeYang" → 选择 "CodeYang: Start Chat"
+Ctrl + Shift + P → 输入 "CY" → 选择 "CY: Start Chat"
 ```
 
 **方式 2 - 快捷键**:
@@ -46,7 +46,7 @@ Ctrl + Shift + P → 输入 "start chat"
 在聊天框中输入：
 ```
 帮我创建一个测试文件 test.js，内容：
-console.log('Hello from CodeYang');
+console.log('Hello from CY');
 ```
 
 ## 故障排查
@@ -55,7 +55,7 @@ console.log('Hello from CodeYang');
 
 1. **检查扩展是否安装**:
    ```
-   Ctrl + Shift + X → 搜索 "codeyang"
+   Ctrl + Shift + X → 搜索 "cy"
    ```
 
 2. **查看输出日志**:
@@ -76,11 +76,11 @@ console.log('Hello from CodeYang');
    ```
 
 2. **查看 Console 错误信息**:
-   查找 `[CodeYang] API Error:` 日志
+   查找 `[CY] API Error:` 日志
 
 3. **检查配置**:
    ```json
-   // ~/.codeyang/config.json
+   // ~/.cy/config.json
    {
      "apiKey": "YOUR_DEEPSEEK_API_KEY",
      "apiBaseUrl": "https://api.deepseek.com/v1",
@@ -93,7 +93,7 @@ console.log('Hello from CodeYang');
    ```bash
    curl -X POST https://api.deepseek.com/v1/chat/completions \
      -H "Content-Type: application/json" \
-     -H "Authorization: Bearer $CODEYANG_API_KEY" \
+     -H "Authorization: Bearer $CY_API_KEY" \
      -d '{"model":"deepseek-chat","messages":[{"role":"user","content":"hi"}]}'
    ```
 
@@ -157,6 +157,6 @@ console.log('Hello from CodeYang');
 ## 下一步
 
 完成上述测试后，请告知：
-1. 是否能找到并启动 CodeYang 命令？
+1. 是否能找到并启动 CY 命令？
 2. 是否仍然出现 403 错误？
 3. 开发者工具中的完整错误信息是什么？

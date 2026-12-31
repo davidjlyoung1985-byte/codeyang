@@ -65,7 +65,7 @@ export class AgentContextManager {
       currentVersion = getMemoryVersion();
     } catch (err) {
       this.memoryLoadFailure = true;
-      if (envBoolOr('CODEYANG_DEBUG', false)) {
+      if (envBoolOr('CY_DEBUG', false)) {
         logger.warn('[AgentContextManager] Failed to get memory version:', err);
       }
       return '';

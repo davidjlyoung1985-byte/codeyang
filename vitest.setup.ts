@@ -11,18 +11,18 @@ import { homedir, tmpdir } from 'node:os';
 export async function setup() {
   console.log('[Test Setup] Cleaning test environment...');
 
-  // Clean up any leftover test directories in ~/.codeyang/
-  const codeyangDir = join(homedir(), '.codeyang');
+  // Clean up any leftover test directories in ~/.cy/
+  const cyDir = join(homedir(), '.cy');
 
   try {
     // Remove test sessions
-    await rm(join(codeyangDir, 'sessions', 'test-*'), { recursive: true, force: true }).catch(() => {});
+    await rm(join(cyDir, 'sessions', 'test-*'), { recursive: true, force: true }).catch(() => {});
 
     // Remove test memory files
-    await rm(join(codeyangDir, 'memory', 'test-*'), { recursive: true, force: true }).catch(() => {});
+    await rm(join(cyDir, 'memory', 'test-*'), { recursive: true, force: true }).catch(() => {});
 
     // Remove test undo files
-    await rm(join(codeyangDir, 'undo', 'test-*'), { recursive: true, force: true }).catch(() => {});
+    await rm(join(cyDir, 'undo', 'test-*'), { recursive: true, force: true }).catch(() => {});
 
     console.log('[Test Setup] Test environment cleaned');
   } catch (err) {
@@ -40,7 +40,7 @@ export async function teardown() {
     const entries = await readdir(tmpDir);
 
     for (const entry of entries) {
-      if (entry.startsWith('codeyang-test-') || entry.startsWith('codeyang-home-')) {
+      if (entry.startsWith('cy-test-') || entry.startsWith('cy-home-')) {
         await rm(join(tmpDir, entry), { recursive: true, force: true }).catch(() => {});
       }
     }

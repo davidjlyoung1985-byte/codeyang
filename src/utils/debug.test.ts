@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 // Save original env
-const origDebug = process.env.CODEYANG_DEBUG;
-const origFilter = process.env.CODEYANG_DEBUG_FILTER;
+const origDebug = process.env.CY_DEBUG;
+const origFilter = process.env.CY_DEBUG_FILTER;
 
 // Helper: load debug module with specific env settings (fresh module each time)
 async function loadDebug(debugEnabled: boolean, filter?: string) {
-  process.env.CODEYANG_DEBUG = debugEnabled ? 'true' : 'false';
-  process.env.CODEYANG_DEBUG_FILTER = filter || '';
+  process.env.CY_DEBUG = debugEnabled ? 'true' : 'false';
+  process.env.CY_DEBUG_FILTER = filter || '';
   vi.resetModules();
   return await import('./debug.js');
 }
@@ -18,8 +18,8 @@ describe('debugLog', () => {
   });
 
   afterEach(() => {
-    process.env.CODEYANG_DEBUG = origDebug;
-    process.env.CODEYANG_DEBUG_FILTER = origFilter;
+    process.env.CY_DEBUG = origDebug;
+    process.env.CY_DEBUG_FILTER = origFilter;
   });
 
   it('does not call console.debug when debug is disabled', async () => {
@@ -126,7 +126,7 @@ describe('setDebugMode', () => {
   it('updates env variables', async () => {
     const mod = await loadDebug(false);
     mod.setDebugMode(true, ['test']);
-    expect(process.env.CODEYANG_DEBUG).toBe('true');
-    expect(process.env.CODEYANG_DEBUG_FILTER).toBe('test');
+    expect(process.env.CY_DEBUG).toBe('true');
+    expect(process.env.CY_DEBUG_FILTER).toBe('test');
   });
 });

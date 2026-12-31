@@ -1,12 +1,12 @@
 /**
  * Claude Code 桥接工具
  *
- * 允许 CodeYang 将任务委托给 Claude Code (VS Code 扩展版本) 执行。
+ * 允许 CY 将任务委托给 Claude Code (VS Code 扩展版本) 执行。
  *
  * 使用方式:
  *   1. 启动桥接服务器:  npx tsx src/bridge/server.ts
  *   2. 在 Claude Code 中运行桥接客户端
- *   3. CodeYang 通过此工具与 Claude Code 通信
+ *   3. CY 通过此工具与 Claude Code 通信
  *
  * 环境变量:
  *   BRIDGE_URL   — 桥接服务器地址 (默认: http://127.0.0.1:9876)
@@ -160,7 +160,7 @@ async function executeGetMessages(): Promise<string> {
 }
 
 /**
- * 写共享文件（CodeYang 写，Claude Code 可读）
+ * 写共享文件（CY 写，Claude Code 可读）
  */
 async function executeWriteShared(args: { fileName: string; content: string }): Promise<string> {
   await ensureBridge();

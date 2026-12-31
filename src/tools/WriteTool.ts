@@ -13,7 +13,7 @@ import { logger } from '../utils/logger.js';
 const MAX_WRITE_SIZE = 100 * 1024 * 1024; // 100 MB limit for writes
 
 // Check if diff preview is enabled (default: true)
-const DIFF_PREVIEW_ENABLED = envBoolOr('CODEYANG_DIFF_PREVIEW', true);
+const DIFF_PREVIEW_ENABLED = envBoolOr('CY_DIFF_PREVIEW', true);
 
 // Protected files that should never be overwritten to prevent accidental corruption or credential leakage
 const PROTECTED_FILES = [

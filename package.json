@@ -1,15 +1,15 @@
 {
-    "name": "codeyang",
+    "name": "cy",
     "version": "2.1.0",
     "description": "Terminal-based AI coding agent with 80+ core tools, MCP integration, multi-provider LLM support, and session persistence",
     "type": "module",
     "main": "./dist/lib.js",
     "types": "./dist/lib.d.ts",
     "bin": {
-        "codeyang": "dist/index.js",
-        "codeyangx": "dist/codeyangx.js",
-        "codeyang-web": "dist/web-server.js",
-        "codeyang-setup": "dist/setup-wizard.js"
+        "cy": "dist/index.js",
+        "cyx": "dist/cyx.js",
+        "cy-web": "dist/web-server.js",
+        "cy-setup": "dist/setup-wizard.js"
     },
     "files": [
         "dist",

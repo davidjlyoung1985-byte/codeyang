@@ -15,16 +15,16 @@
 
 ## 包名
 
-`codeyang` 在 npm registry 上**未被占用**（2026-11 核实）。备选：`codeyang-cli`、`codeyang-agent`，同样可用。
+`cy` 在 npm registry 上**未被占用**（2026-11 核实）。备选：`cy-cli`、`cy-agent`，同样可用。
 
 ## bin 入口（全部已验证可执行）
 
 | 命令 | 文件 | 验证 |
 |---|---|---|
-| `codeyang` | `dist/index.js` | `--version` → `CodeYang v1.1.0` |
-| `codeyangx` | `dist/codeyangx.js` | 已构建 |
-| `codeyang-web` | `dist/web-server.js` | 已构建 |
-| `codeyang-setup` | `dist/setup-wizard.js` | 交互流程正常启动 |
+| `cy` | `dist/index.js` | `--version` → `CY v1.1.0` |
+| `cyx` | `dist/cyx.js` | 已构建 |
+| `cy-web` | `dist/web-server.js` | 已构建 |
+| `cy-setup` | `dist/setup-wizard.js` | 交互流程正常启动 |
 
 ## 库入口
 
@@ -50,16 +50,16 @@ npm run lint && npm test && npm run build
 npm publish
 
 # 5. 验证
-npm view codeyang version
-npx codeyang --version
+npm view cy version
+npx cy --version
 ```
 
 ## 发布后
 
-- [ ] README 首段加上 `npx codeyang` 一行命令
+- [ ] README 首段加上 `npx cy` 一行命令
 - [ ] 版本号与 `docs/CHANGELOG.md` 一致
 - [ ] 在 GitHub 创建对应的 tag 与 release
-- [ ] 确认 `codeyang-setup` 在干净环境下能跑通
+- [ ] 确认 `cy-setup` 在干净环境下能跑通
 
 ## 注意
 
@@ -69,4 +69,4 @@ npx codeyang --version
   npm publish --registry https://registry.npmjs.org
   ```
 
-- 首次发布建议先发 `1.1.0`，若需撤回，72 小时内可 `npm unpublish codeyang@1.1.0`。
+- 首次发布建议先发 `1.1.0`，若需撤回，72 小时内可 `npm unpublish cy@1.1.0`。

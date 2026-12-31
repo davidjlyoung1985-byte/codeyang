@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * 执行实际的CodeYang工具任务
+ * 执行实际的CY工具任务
  */
 
 import { execSync } from 'child_process';
 import { existsSync } from 'fs';
 
-console.log('🚀 执行CodeYang工具任务\n');
+console.log('🚀 执行CY工具任务\n');
 
 // 任务1: 使用Git工具查看项目状态
 console.log('📋 任务1: Git状态检查');

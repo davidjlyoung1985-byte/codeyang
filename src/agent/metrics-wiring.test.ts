@@ -2,7 +2,7 @@
  * Wiring tests: prove the metrics/error infrastructure is actually reachable
  * from the agent loop.
  *
- * The gap these cover is specific: `ToolMetrics` and `CodeYangError` had unit
+ * The gap these cover is specific: `ToolMetrics` and `CYError` had unit
  * tests and 100% statement coverage, yet nothing in production code called
  * them, so `/metrics` always printed "Total Calls: 0". A unit test cannot catch
  * that class of bug — only a test that drives the real consumer can.
@@ -10,7 +10,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ToolMetrics, getToolMetrics, recordToolExecution, recordLLMCall } from '../metrics/index.js';
 import { metrics as legacyMetrics } from '../utils/metrics.js';
-import { ErrorCode, CodeYangError, wrapError, isRetryable, getRetryDelay } from '../errors/index.js';
+import { ErrorCode, CYError, wrapError, isRetryable, getRetryDelay } from '../errors/index.js';
 
 describe('ToolMetrics wiring', () => {
   beforeEach(() => {
@@ -182,9 +182,9 @@ describe('ToolMetrics wiring', () => {
   });
 });
 
-describe('CodeYangError wiring in the tool execution path', () => {
+describe('CYError wiring in the tool execution path', () => {
   it('wrapError preserves an already-wrapped error', () => {
-    const original = new CodeYangError('boom', ErrorCode.TOOL_TIMEOUT);
+    const original = new CYError('boom', ErrorCode.TOOL_TIMEOUT);
     expect(wrapError(original)).toBe(original);
   });
 
@@ -218,7 +218,7 @@ describe('CodeYangError wiring in the tool execution path', () => {
   });
 
   it('exposes a user-facing message per error code', () => {
-    const err = new CodeYangError('raw', ErrorCode.LLM_AUTH_FAILED);
+    const err = new CYError('raw', ErrorCode.LLM_AUTH_FAILED);
     expect(err.getUserMessage()).not.toBe('raw');
     expect(err.getUserMessage().length).toBeGreaterThan(0);
   });

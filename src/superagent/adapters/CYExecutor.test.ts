@@ -2,13 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import {
-  CodeyangExecutor,
-  assignmentMessage,
-  renderInput,
-  type TicketWorker,
-  type WorkerTurn,
-} from './CodeyangExecutor.js';
+import { CYExecutor, assignmentMessage, renderInput, type TicketWorker, type WorkerTurn } from './CYExecutor.js';
 import { FileRepositories } from '../store/FileRepositories.js';
 import { Engine, ticketStage } from '../core/index.js';
 import type { Executor, Policy, Ticket, TicketInput, Trigger } from '../core/index.js';
@@ -70,7 +64,7 @@ function harness(options: { worker?: TicketWorker; maxWorkers?: number; autostar
     outbox,
     now,
   });
-  const executor = new CodeyangExecutor({
+  const executor = new CYExecutor({
     repo,
     engine: () => engine,
     worker: options.worker ?? defaultWorker,
@@ -249,7 +243,7 @@ describe('assignmentMessage', () => {
   });
 });
 
-describe('CodeyangExecutor', () => {
+describe('CYExecutor', () => {
   it('starts an assignment, delivers the assignment message, and reports the turn', async () => {
     const h = harness();
     try {

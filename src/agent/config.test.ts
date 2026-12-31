@@ -53,34 +53,34 @@ describe('config', () => {
     });
 
     it('defaults temperature to a coding-friendly low value', () => {
-      const saved = process.env['CODEYANG_TEMPERATURE'];
-      delete process.env['CODEYANG_TEMPERATURE'];
+      const saved = process.env['CY_TEMPERATURE'];
+      delete process.env['CY_TEMPERATURE'];
       expect(config.temperature).toBe(0.2);
-      if (saved === undefined) delete process.env['CODEYANG_TEMPERATURE'];
-      else process.env['CODEYANG_TEMPERATURE'] = saved;
+      if (saved === undefined) delete process.env['CY_TEMPERATURE'];
+      else process.env['CY_TEMPERATURE'] = saved;
     });
 
-    it('reads temperature from CODEYANG_TEMPERATURE', () => {
-      const saved = process.env['CODEYANG_TEMPERATURE'];
-      process.env['CODEYANG_TEMPERATURE'] = '0.7';
+    it('reads temperature from CY_TEMPERATURE', () => {
+      const saved = process.env['CY_TEMPERATURE'];
+      process.env['CY_TEMPERATURE'] = '0.7';
       expect(config.temperature).toBe(0.7);
-      if (saved === undefined) delete process.env['CODEYANG_TEMPERATURE'];
-      else process.env['CODEYANG_TEMPERATURE'] = saved;
+      if (saved === undefined) delete process.env['CY_TEMPERATURE'];
+      else process.env['CY_TEMPERATURE'] = saved;
     });
 
     it('clamps temperature to the API range and ignores garbage', () => {
-      const saved = process.env['CODEYANG_TEMPERATURE'];
-      process.env['CODEYANG_TEMPERATURE'] = '5';
+      const saved = process.env['CY_TEMPERATURE'];
+      process.env['CY_TEMPERATURE'] = '5';
       expect(config.temperature).toBe(2);
 
-      process.env['CODEYANG_TEMPERATURE'] = '-3';
+      process.env['CY_TEMPERATURE'] = '-3';
       expect(config.temperature).toBe(0);
 
-      process.env['CODEYANG_TEMPERATURE'] = 'not-a-number';
+      process.env['CY_TEMPERATURE'] = 'not-a-number';
       expect(config.temperature).toBe(0.2);
 
-      if (saved === undefined) delete process.env['CODEYANG_TEMPERATURE'];
-      else process.env['CODEYANG_TEMPERATURE'] = saved;
+      if (saved === undefined) delete process.env['CY_TEMPERATURE'];
+      else process.env['CY_TEMPERATURE'] = saved;
     });
 
     it('has getSystemPrompt function', () => {
@@ -92,54 +92,54 @@ describe('config', () => {
   });
 
   describe('environment variable overrides (dynamic getters)', () => {
-    it('uses CODEYANG_MODEL when set', () => {
-      process.env['CODEYANG_MODEL'] = 'claude-opus-4';
+    it('uses CY_MODEL when set', () => {
+      process.env['CY_MODEL'] = 'claude-opus-4';
       expect(config.model).toBe('claude-opus-4');
     });
 
-    it('uses CODEYANG_API_KEY when set', () => {
-      process.env['CODEYANG_API_KEY'] = 'sk-test-key-123';
+    it('uses CY_API_KEY when set', () => {
+      process.env['CY_API_KEY'] = 'sk-test-key-123';
       expect(config.apiKey).toBe('sk-test-key-123');
     });
 
-    it('falls back to DEEPSEEK_API_KEY when CODEYANG_API_KEY not set', () => {
-      delete process.env['CODEYANG_API_KEY'];
+    it('falls back to DEEPSEEK_API_KEY when CY_API_KEY not set', () => {
+      delete process.env['CY_API_KEY'];
       process.env['DEEPSEEK_API_KEY'] = 'sk-deepseek-456';
       expect(config.apiKey).toBe('sk-deepseek-456');
     });
 
-    it('uses CODEYANG_BASE_URL when set', () => {
-      process.env['CODEYANG_BASE_URL'] = 'https://custom.api.com';
+    it('uses CY_BASE_URL when set', () => {
+      process.env['CY_BASE_URL'] = 'https://custom.api.com';
       expect(config.baseURL).toBe('https://custom.api.com');
     });
 
-    it('uses CODEYANG_MAX_TOKENS when set', () => {
-      process.env['CODEYANG_MAX_TOKENS'] = '50000';
+    it('uses CY_MAX_TOKENS when set', () => {
+      process.env['CY_MAX_TOKENS'] = '50000';
       expect(config.maxTokens).toBe(50000);
     });
 
-    it('handles invalid CODEYANG_MAX_TOKENS gracefully', () => {
-      process.env['CODEYANG_MAX_TOKENS'] = 'invalid';
+    it('handles invalid CY_MAX_TOKENS gracefully', () => {
+      process.env['CY_MAX_TOKENS'] = 'invalid';
       expect(config.maxTokens).toBe(32000); // fallback to default from env.ts
     });
 
-    it('uses CODEYANG_CWD when set', () => {
-      process.env['CODEYANG_CWD'] = '/custom/path';
+    it('uses CY_CWD when set', () => {
+      process.env['CY_CWD'] = '/custom/path';
       expect(config.cwd).toBe('/custom/path');
     });
 
-    it('falls back to process.cwd() when CODEYANG_CWD not set', () => {
-      delete process.env['CODEYANG_CWD'];
+    it('falls back to process.cwd() when CY_CWD not set', () => {
+      delete process.env['CY_CWD'];
       expect(config.cwd).toBe(process.cwd());
     });
 
-    it('uses CODEYANG_MAX_RETRIES when set', () => {
-      process.env['CODEYANG_MAX_RETRIES'] = '5';
+    it('uses CY_MAX_RETRIES when set', () => {
+      process.env['CY_MAX_RETRIES'] = '5';
       expect(config.maxRetries).toBe(5);
     });
 
-    it('handles invalid CODEYANG_MAX_RETRIES gracefully', () => {
-      process.env['CODEYANG_MAX_RETRIES'] = 'not-a-number';
+    it('handles invalid CY_MAX_RETRIES gracefully', () => {
+      process.env['CY_MAX_RETRIES'] = 'not-a-number';
       expect(config.maxRetries).toBe(3); // fallback to default
     });
   });
@@ -225,20 +225,20 @@ describe('config', () => {
     });
 
     it('programmatic override takes precedence over env var', () => {
-      process.env['CODEYANG_MODEL'] = 'env-model';
+      process.env['CY_MODEL'] = 'env-model';
       config.model = 'override-model';
       expect(config.model).toBe('override-model');
     });
 
     it('reads model from the local config file when no override/env is set', async () => {
-      const { getCodeyangHome } = await import('../utils/paths.js');
+      const { getCYHome } = await import('../utils/paths.js');
       const { writeFile, mkdir, rm } = await import('node:fs/promises');
       const { join } = await import('node:path');
-      const home = getCodeyangHome();
+      const home = getCYHome();
       const cfgPath = join(home, 'config.json');
       await mkdir(home, { recursive: true });
       await writeFile(cfgPath, JSON.stringify({ model: 'from-config-file' }), 'utf-8');
-      delete process.env['CODEYANG_MODEL'];
+      delete process.env['CY_MODEL'];
       try {
         await loadLocalConfig();
         expect(config.model).toBe('from-config-file');
@@ -287,12 +287,12 @@ describe('config', () => {
 
   describe('edge cases', () => {
     it('handles zero maxTokens', () => {
-      process.env['CODEYANG_MAX_TOKENS'] = '0';
+      process.env['CY_MAX_TOKENS'] = '0';
       expect(config.maxTokens).toBe(0);
     });
 
     it('handles negative maxRetries', () => {
-      process.env['CODEYANG_MAX_RETRIES'] = '-1';
+      process.env['CY_MAX_RETRIES'] = '-1';
       expect(config.maxRetries).toBe(-1); // Number() allows negative
     });
 

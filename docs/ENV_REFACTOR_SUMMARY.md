@@ -1,4 +1,4 @@
-# CodeYang 环境变量统一管理重构 - 总结报告
+# CY 环境变量统一管理重构 - 总结报告
 
 ## 🎯 任务目标
 
@@ -65,29 +65,29 @@
 ### 1. 类型安全
 ```typescript
 // ❌ 之前：没有类型检查
-const timeout = Number(process.env.CODEYANG_TIMEOUT) || 3000;
+const timeout = Number(process.env.CY_TIMEOUT) || 3000;
 
 // ✅ 现在：完全类型安全
-const timeout = envInt('CODEYANG_TIMEOUT', 3000);
+const timeout = envInt('CY_TIMEOUT', 3000);
 ```
 
 ### 2. 自动验证
 ```typescript
 // ❌ 之前："false"字符串被当作true
-const debug = !!process.env.CODEYANG_DEBUG;
+const debug = !!process.env.CY_DEBUG;
 
 // ✅ 现在：正确解析布尔值
-const debug = envBool('CODEYANG_DEBUG', false);
+const debug = envBool('CY_DEBUG', false);
 ```
 
 ### 3. 枚举验证
 ```typescript
 // ❌ 之前：无效值会导致运行时错误
-const provider = process.env.CODEYANG_PROVIDER || 'deepseek';
+const provider = process.env.CY_PROVIDER || 'deepseek';
 
 // ✅ 现在：立即抛出清晰的错误
-const provider = envString('CODEYANG_PROVIDER', 'deepseek');
-// Error: Environment variable CODEYANG_PROVIDER must be one of anthropic | deepseek | openai
+const provider = envString('CY_PROVIDER', 'deepseek');
+// Error: Environment variable CY_PROVIDER must be one of anthropic | deepseek | openai
 ```
 
 ### 4. 统一默认值
@@ -115,7 +115,7 @@ const provider = envString('CODEYANG_PROVIDER', 'deepseek');
 ```typescript
 // ✅ 测试中可以保留
 beforeEach(() => {
-  process.env.CODEYANG_DEBUG = 'true';
+  process.env.CY_DEBUG = 'true';
 });
 ```
 
@@ -162,7 +162,7 @@ execa('command', [], { env: process.env });
    - 现在 `envInt()` 会抛出明确的错误
 
 3. **未定义变量**
-   - 访问拼写错误的变量名（如 `CODEYANG_DEGUB`）会静默失败
+   - 访问拼写错误的变量名（如 `CY_DEGUB`）会静默失败
    - 现在会立即抛出"未声明变量"错误
 
 ## 📚 相关文件
@@ -183,7 +183,7 @@ execa('command', [], { env: process.env });
 - ✅ 向后兼容：所有现有功能正常工作
 - ✅ 测试覆盖：3166个测试全部通过
 
-这为CodeYang项目建立了更健壮的配置管理基础，显著降低了因环境变量配置错误导致的bug。
+这为CY项目建立了更健壮的配置管理基础，显著降低了因环境变量配置错误导致的bug。
 
 ---
 

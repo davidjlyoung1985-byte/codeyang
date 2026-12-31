@@ -15,10 +15,10 @@ import {
 } from '../utils/sessionStore.js';
 import { rm, mkdir, writeFile, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { codeyangPath } from '../utils/paths.js';
+import { cyPath } from '../utils/paths.js';
 import type { Message, Session } from '../types.js';
 
-const SESSIONS_DIR = codeyangPath('sessions');
+const SESSIONS_DIR = cyPath('sessions');
 
 describe('sessionStore', () => {
   const messages: Message[] = [
@@ -34,13 +34,13 @@ describe('sessionStore', () => {
 
   afterEach(async () => {
     // Cleanup audit log between tests to avoid interference
-    await rm(codeyangPath('audit.log'), { force: true }).catch(() => {});
+    await rm(cyPath('audit.log'), { force: true }).catch(() => {});
     // Remove oversized / temporary test JSON files left by importSessionFromFile tests
-    const codeyangDir = codeyangPath();
-    const entries = await readdir(codeyangDir).catch(() => []);
+    const cyDir = cyPath();
+    const entries = await readdir(cyDir).catch(() => []);
     for (const entry of entries) {
       if (entry.startsWith('test-') && entry.endsWith('.json')) {
-        await rm(join(codeyangDir, entry), { force: true }).catch(() => {});
+        await rm(join(cyDir, entry), { force: true }).catch(() => {});
       }
     }
   });
@@ -292,24 +292,22 @@ describe('sessionStore', () => {
 
   // ── importSessionFromFile tests ──
 
-  it('importSessionFromFile: rejects path outside ~/.codeyang/', async () => {
+  it('importSessionFromFile: rejects path outside ~/.cy/', async () => {
     await expect(importSessionFromFile('/nonexistent/path.json')).rejects.toThrow('Cannot access session file');
   });
 
   it('importSessionFromFile: throws for nonexistent file inside whitelist', async () => {
-    await expect(importSessionFromFile(codeyangPath('no-such-file.json'))).rejects.toThrow(
-      'Cannot access session file',
-    );
+    await expect(importSessionFromFile(cyPath('no-such-file.json'))).rejects.toThrow('Cannot access session file');
   });
 
   it('importSessionFromFile: throws for invalid JSON', async () => {
-    const filePath = codeyangPath('test-bad-json.json');
+    const filePath = cyPath('test-bad-json.json');
     await writeFile(filePath, '{bad json}', 'utf-8');
     await expect(importSessionFromFile(filePath)).rejects.toThrow('Invalid JSON in session file');
   });
 
   it('importSessionFromFile: throws for oversized file', async () => {
-    const filePath = codeyangPath('test-oversized.json');
+    const filePath = cyPath('test-oversized.json');
     // Write a JSON larger than 10 MB
     const bigContent = JSON.stringify({ id: 'x', messages: [{ role: 'user', content: 'a'.repeat(11 * 1024 * 1024) }] });
     await writeFile(filePath, bigContent, 'utf-8');
@@ -317,7 +315,7 @@ describe('sessionStore', () => {
   });
 
   it('importSessionFromFile: rejects invalid tools in file', async () => {
-    const filePath = codeyangPath('test-bad-tools.json');
+    const filePath = cyPath('test-bad-tools.json');
     await writeFile(
       filePath,
       JSON.stringify({
@@ -330,7 +328,7 @@ describe('sessionStore', () => {
   });
 
   it('importSessionFromFile: accepts valid file', async () => {
-    const filePath = codeyangPath('test-valid.json');
+    const filePath = cyPath('test-valid.json');
     await writeFile(
       filePath,
       JSON.stringify({
@@ -372,9 +370,9 @@ describe('sessionStore', () => {
   it('exportSessionAsMarkdown returns markdown string', async () => {
     const id = await saveSession(messages);
     const md = await exportSessionAsMarkdown(id);
-    expect(md).toContain('# CodeYang Session');
+    expect(md).toContain('# CY Session');
     expect(md).toContain('## User');
-    expect(md).toContain('## CodeYang');
+    expect(md).toContain('## CY');
   });
 
   it('exportSessionAsMarkdown throws for missing session', async () => {
@@ -424,7 +422,7 @@ describe('sessionStore', () => {
       messages: [{ role: 'assistant', content: '' }],
     };
     const md = sessionToMarkdown(session);
-    expect(md).toContain('CodeYang');
+    expect(md).toContain('CY');
   });
 
   // ── searchSessions tests ──
@@ -457,7 +455,7 @@ describe('sessionStore', () => {
       }),
     ).resolves.toBeUndefined();
 
-    const logPath = codeyangPath('audit.log');
+    const logPath = cyPath('audit.log');
     const content = await readFile(logPath, 'utf-8');
     expect(content).toContain('"action":"test"');
     expect(content).toContain('"command":"echo hello"');
@@ -468,7 +466,7 @@ describe('sessionStore', () => {
   it('auditLog appends multiple entries', async () => {
     await auditLog({ action: 'first' });
     await auditLog({ action: 'second' });
-    const logPath = codeyangPath('audit.log');
+    const logPath = cyPath('audit.log');
     const content = await readFile(logPath, 'utf-8');
     const lines = content.trim().split('\n');
     expect(lines).toHaveLength(2);

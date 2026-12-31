@@ -1,8 +1,8 @@
-[**codeyang v2.0.1**](../README.md)
+[**cy v2.0.1**](../README.md)
 
 ***
 
-[codeyang](../README.md) / envBool
+[cy](../README.md) / envBool
 
 # Function: envBool()
 
@@ -13,7 +13,7 @@ Defined in: [src/config/envReader.ts:77](https://github.com/davidjlyoung1985-byt
 Booleans accept 'true'/'1'/'yes' and 'false'/'0'/'no' (case-insensitive).
 
 Deliberately stricter than `Boolean(process.env.X)`, which treats the string
-"false" as truthy — the bug behind `CODEYANG_AUTO_VERIFY=false` still
+"false" as truthy — the bug behind `CY_AUTO_VERIFY=false` still
 enabling verification.
 
 ## Parameters

@@ -10,7 +10,7 @@ const LEVEL_MAP: Record<LogLevel, number> = {
   error: 3,
 };
 
-let currentLevel: LogLevel = envBoolOr('CODEYANG_DEBUG', false) ? 'debug' : 'info';
+let currentLevel: LogLevel = envBoolOr('CY_DEBUG', false) ? 'debug' : 'info';
 
 /** 检查当前级别是否允许输出指定级别的日志 */
 function shouldLog(level: LogLevel): boolean {

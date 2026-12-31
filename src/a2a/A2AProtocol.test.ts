@@ -239,7 +239,7 @@ describe('A2AProtocol', () => {
       const card = protocol.getMyCard();
 
       expect(card.agentId).toBeDefined();
-      expect(card.name).toBe('CodeYang');
+      expect(card.name).toBe('CY');
       expect(card.version).toBe(VERSION);
       expect(card.capabilities).toContain('file_ops');
       expect(card.capabilities).toContain('shell_exec');

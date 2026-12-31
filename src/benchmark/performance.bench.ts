@@ -1,5 +1,5 @@
 /**
- * Performance Benchmark Suite for CodeYang
+ * Performance Benchmark Suite for CY
  *
  * Measures key operations to establish performance baselines and detect regressions.
  * Run with: npm run bench
@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 // ─── File Operations Benchmarks ────────────────────────────────────
 
 describe('File Operations Performance', () => {
-  const testDir = join(tmpdir(), 'codeyang-bench');
+  const testDir = join(tmpdir(), 'cy-bench');
   const smallFile = join(testDir, 'small.txt');
   const mediumFile = join(testDir, 'medium.txt');
   const largeFile = join(testDir, 'large.txt');

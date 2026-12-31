@@ -1,8 +1,8 @@
-[**codeyang v2.0.1**](../README.md)
+[**cy v2.0.1**](../README.md)
 
 ***
 
-[codeyang](../README.md) / Config
+[cy](../README.md) / Config
 
 # Interface: Config
 
@@ -74,9 +74,9 @@ Defined in: [src/config/index.ts:30](https://github.com/davidjlyoung1985-byte/co
 
 ***
 
-### codeyangHome?
+### cyHome?
 
-> `optional` **codeyangHome?**: `string`
+> `optional` **cyHome?**: `string`
 
 Defined in: [src/config/index.ts:33](https://github.com/davidjlyoung1985-byte/codeyang/blob/951e5b1fd337888f1ecced4022eabc0b263dfeb3/src/config/index.ts#L33)
 

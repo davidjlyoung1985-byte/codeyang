@@ -74,13 +74,13 @@ npm publish --access public --registry=https://registry.npmjs.org
 
 ```bash
 # 检查 npm 上的包信息
-npm view codeyang
+npm view cy
 
 # 尝试安装
-npm install -g codeyang
+npm install -g cy
 
 # 验证命令可用
-codeyang --version
+cy --version
 ```
 
 ---
@@ -100,7 +100,7 @@ git push origin v<版本号>
 
 ### 3. 更新文档
 
-- 在 README.md 中更新安装说明：`npm install -g codeyang`
+- 在 README.md 中更新安装说明：`npm install -g cy`
 - 更新 STATUS.md 中的“npm 发布状态”
 
 ---
@@ -110,12 +110,12 @@ git push origin v<版本号>
 ### 发布失败：403 Forbidden
 
 - 确认已登录：`npm whoami --registry=https://registry.npmjs.org`
-- 确认包名未被占用：`npm view codeyang`
-- 如果包名已存在但不是你的，需要改名或使用 scoped package：`@your-username/codeyang`
+- 确认包名未被占用：`npm view cy`
+- 如果包名已存在但不是你的，需要改名或使用 scoped package：`@your-username/cy`
 
 ### 包名冲突
 
-如果 `codeyang` 已被占用，考虑：
+如果 `cy` 已被占用，考虑：
 
 - 使用 scoped package：`@davidjlyoung1985-byte/codeyang`
 - 更改包名（需同步更新 package.json 的 `name` 字段）

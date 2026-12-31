@@ -8,7 +8,7 @@ import { ENV_SPECS, envNames, getEnvSpec, envByCategory } from './env.js';
  *
  * `src/config/index.ts` used to claim it was "unified configuration replacing
  * scattered process.env access". In reality it declared 25 names, 5 of which
- * were wrong (CODEYANG_WATCH_MODE vs the CODEYANG_WATCH the agent actually
+ * were wrong (CY_WATCH_MODE vs the CY_WATCH the agent actually
  * reads), and it covered 15 of the 61 variables read across 27 files. The
  * `--help` output listed 8. Nothing could enumerate the real surface, so no
  * one noticed.
@@ -83,6 +83,7 @@ const DYNAMIC_ENV_ACCESS_ALLOWED: Record<string, string> = {
   'config/envReader.ts': 'the typed accessor layer itself — resolves names against the spec',
   'utils/dotenv.ts': 'generic .env loader — must be able to write/read any key',
   'utils/testHelpers.ts': 'test fixture helper — sets and restores arbitrary keys',
+  'utils/env-compat.ts': 'aliases legacy CODEYANG_* names to CY_* — the legacy suffix is only known at runtime',
 };
 
 function findDynamicEnvAccess(): string[] {
@@ -174,12 +175,12 @@ describe('env registry / drift guard', () => {
 
   it('marks credentials as secret', () => {
     const shouldBeSecret = [
-      'CODEYANG_API_KEY',
+      'CY_API_KEY',
       'DEEPSEEK_API_KEY',
       'GITHUB_TOKEN',
       'BRIDGE_TOKEN',
-      'CODEYANG_WEB_API_KEY',
-      'CODEYANG_SEARCH_KEY',
+      'CY_WEB_API_KEY',
+      'CY_SEARCH_KEY',
     ];
     for (const name of shouldBeSecret) {
       const spec = getEnvSpec(name);
@@ -189,18 +190,18 @@ describe('env registry / drift guard', () => {
   });
 
   it('declares choices for enum-like variables', () => {
-    for (const name of ['CODEYANG_PERMIT_RM', 'CODEYANG_PERMIT_SUDO', 'CODEYANG_PERMIT_FORCE']) {
+    for (const name of ['CY_PERMIT_RM', 'CY_PERMIT_SUDO', 'CY_PERMIT_FORCE']) {
       const spec = getEnvSpec(name)!;
       expect(spec.choices, `${name} should constrain its values`).toEqual(['allow', 'ask', 'deny']);
     }
-    expect(getEnvSpec('CODEYANG_PROMPT_CACHE_TTL')!.choices).toEqual(['5m', '1h']);
-    expect(getEnvSpec('CODEYANG_PROVIDER')!.choices).toEqual(['anthropic', 'deepseek', 'openai']);
+    expect(getEnvSpec('CY_PROMPT_CACHE_TTL')!.choices).toEqual(['5m', '1h']);
+    expect(getEnvSpec('CY_PROVIDER')!.choices).toEqual(['anthropic', 'deepseek', 'openai']);
   });
 });
 
 describe('env registry / lookups', () => {
   it('resolves a known variable', () => {
-    expect(getEnvSpec('CODEYANG_MODEL')?.kind).toBe('string');
+    expect(getEnvSpec('CY_MODEL')?.kind).toBe('string');
   });
 
   it('returns undefined for an unknown variable', () => {
@@ -225,7 +226,7 @@ describe('env registry / static readability', () => {
   it('has no env access through a computed key outside the allowlist', () => {
     // `process.env[someKey]` cannot be checked by the drift guard, so a typo or
     // an undeclared name can hide there. rateLimiter.ts used to do exactly
-    // that (`CODEYANG_${category.toUpperCase()}_LIMIT`) and the guard reported
+    // that (`CY_${category.toUpperCase()}_LIMIT`) and the guard reported
     // the variables as "declared but never read" instead of seeing the read.
     const offenders = findDynamicEnvAccess();
     expect(
@@ -254,13 +255,13 @@ describe('env registry / static readability', () => {
 
   it('gives every non-secret spec with choices a string kind', () => {
     // envBool/envInt reject a `choices` list they cannot compare against, and
-    // CODEYANG_PROMPT_CACHE_TTL was declared `int` while the code compared it
+    // CY_PROMPT_CACHE_TTL was declared `int` while the code compared it
     // to the string '1h' — envInt would have rejected the only legal value.
     const wrong = ENV_SPECS.filter(
       (s) => s.choices && !['string', 'secret'].includes(s.kind) && !['int', 'float'].includes(s.kind),
     ).map((s) => s.name);
     expect(wrong).toEqual([]);
-    const ttl = getEnvSpec('CODEYANG_PROMPT_CACHE_TTL')!;
+    const ttl = getEnvSpec('CY_PROMPT_CACHE_TTL')!;
     expect(ttl.kind, 'TTL accepts 5m/1h, not a number').toBe('string');
     expect(ttl.choices).toEqual(['5m', '1h']);
   });

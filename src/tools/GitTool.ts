@@ -164,7 +164,7 @@ function validateGitUrl(url: string): string | null {
     'bitbucket.org',
     'gitee.com',
     // Add your enterprise Git servers here via environment variable
-    ...(process.env['CODEYANG_TRUSTED_GIT_HOSTS'] || '')
+    ...(process.env['CY_TRUSTED_GIT_HOSTS'] || '')
       .split(',')
       .map((h) => h.trim())
       .filter(Boolean),
@@ -192,7 +192,7 @@ function validateGitUrl(url: string): string | null {
   if (!TRUSTED_HOSTS.has(hostname)) {
     return (
       `Untrusted git host: ${hostname}. Only ${Array.from(TRUSTED_HOSTS).join(', ')} are allowed. ` +
-      `To add custom hosts, set CODEYANG_TRUSTED_GIT_HOSTS environment variable.`
+      `To add custom hosts, set CY_TRUSTED_GIT_HOSTS environment variable.`
     );
   }
 

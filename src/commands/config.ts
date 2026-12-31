@@ -68,7 +68,7 @@ function presetLabel(name: string): string {
 /**
  * `/mcp preset` and `/mcp add <preset> [alternative]` — register a known MCP server.
  *
- * Adding writes `~/.codeyang/config.json` through `saveMcpServers`, so the server is
+ * Adding writes `~/.cy/config.json` through `saveMcpServers`, so the server is
  * started on the next launch; this does not hot-connect it to the running session.
  */
 export async function cmdMcpAdd(rest: string, ctx: CommandContext): Promise<DispatchResult> {
@@ -116,7 +116,7 @@ export async function cmdMcpAdd(rest: string, ctx: CommandContext): Promise<Disp
     );
   }
   if (preset.requires) console.log(`  Needs: ${preset.requires}`);
-  console.log('  Restart codeyang to connect it.');
+  console.log('  Restart cy to connect it.');
   ctx.ui.promptUser();
   return { handled: true };
 }
@@ -133,7 +133,7 @@ export async function cmdMcpRemove(name: string, ctx: CommandContext): Promise<D
   delete servers[trimmed];
   await saveMcpServers(servers);
   console.log(`  Removed MCP server ${trimmed}.`);
-  console.log('  Restart codeyang to drop its tools.');
+  console.log('  Restart cy to drop its tools.');
   ctx.ui.promptUser();
   return { handled: true };
 }

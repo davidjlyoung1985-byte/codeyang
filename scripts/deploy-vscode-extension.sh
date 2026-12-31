@@ -1,10 +1,10 @@
 #!/bin/bash
-# CodeYang VS Code Extension - Quick Deploy Script
+# CY VS Code Extension - Quick Deploy Script
 
 set -e
 
 echo "════════════════════════════════════════════════════════════"
-echo "  CodeYang VS Code Extension - DeepSeek Anthropic API"
+echo "  CY VS Code Extension - DeepSeek Anthropic API"
 echo "════════════════════════════════════════════════════════════"
 echo ""
 
@@ -15,7 +15,7 @@ YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 # Step 1: Build main project
-echo -e "${YELLOW}[1/4]${NC} Building CodeYang..."
+echo -e "${YELLOW}[1/4]${NC} Building CY..."
 npm run build
 echo -e "${GREEN}✓${NC} Build completed"
 echo ""
@@ -44,11 +44,11 @@ echo -e "${YELLOW}[4/4]${NC} Installing extension to VS Code..."
 # Get extension directory
 EXT_DIR=""
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "win32" ]]; then
-    EXT_DIR="$USERPROFILE/.vscode/extensions/codeyang-vscode-0.3.1"
+    EXT_DIR="$USERPROFILE/.vscode/extensions/cy-vscode-0.3.1"
 elif [[ "$OSTYPE" == "darwin"* ]]; then
-    EXT_DIR="$HOME/.vscode/extensions/codeyang-vscode-0.3.1"
+    EXT_DIR="$HOME/.vscode/extensions/cy-vscode-0.3.1"
 else
-    EXT_DIR="$HOME/.vscode/extensions/codeyang-vscode-0.3.1"
+    EXT_DIR="$HOME/.vscode/extensions/cy-vscode-0.3.1"
 fi
 
 # Remove old version
@@ -71,7 +71,7 @@ echo "════════════════════════�
 echo ""
 echo "Next steps:"
 echo "  1. Reload VS Code window (Ctrl+Shift+P → Developer: Reload Window)"
-echo "  2. Press Ctrl+Shift+Y to open CodeYang"
+echo "  2. Press Ctrl+Shift+Y to open CY"
 echo "  3. Enter your DeepSeek API key from https://platform.deepseek.com"
 echo ""
 echo "Configuration:"

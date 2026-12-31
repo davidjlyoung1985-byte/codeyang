@@ -1,6 +1,6 @@
-# Contributing to CodeYang
+# Contributing to CY
 
-Thank you for your interest in contributing to CodeYang! This guide will help you get started.
+Thank you for your interest in contributing to CY! This guide will help you get started.
 
 ## Development Setup
 
@@ -11,8 +11,8 @@ Thank you for your interest in contributing to CodeYang! This guide will help yo
 
 ### Clone and Install
 ```bash
-git clone https://github.com/davidjlyoung1985-byte/codeyang.git
-cd codeyang
+git clone https://github.com/davidjlyoung1985-byte/codeyang.git cy
+cd cy
 npm install
 ```
 

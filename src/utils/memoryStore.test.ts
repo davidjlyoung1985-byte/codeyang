@@ -13,10 +13,10 @@ import {
   getMemoryStats,
 } from './memoryStore.js';
 import { rm, mkdir } from 'node:fs/promises';
-import { codeyangPath } from './paths.js';
+import { cyPath } from './paths.js';
 
 describe('memoryStore', () => {
-  const testMemoryDir = codeyangPath('memory');
+  const testMemoryDir = cyPath('memory');
 
   beforeEach(async () => {
     // Clean up memory directory before each test

@@ -115,7 +115,7 @@ describe('sandbox-runner', () => {
     const result = await runSandbox(['node', '-e', 'setTimeout(() => {}, 10000)'], {
       env: {
         ...process.env,
-        CODEYANG_SANDBOX_TIMEOUT: '500',
+        CY_SANDBOX_TIMEOUT: '500',
       },
       // Safety net only: the runner's own execFile timeout (500ms) should fire
       // and report timedOut first.
@@ -130,7 +130,7 @@ describe('sandbox-runner', () => {
     const result = await runSandbox(['node', '-e', 'console.log("x".repeat(2000000))'], {
       env: {
         ...process.env,
-        CODEYANG_SANDBOX_MAX_STDOUT: '1000',
+        CY_SANDBOX_MAX_STDOUT: '1000',
       },
     });
 
@@ -139,7 +139,7 @@ describe('sandbox-runner', () => {
   });
 
   it('sets sandbox environment markers', async () => {
-    const result = await runSandbox(['node', '-e', 'console.log(process.env.CODEYANG_SANDBOX)']);
+    const result = await runSandbox(['node', '-e', 'console.log(process.env.CY_SANDBOX)']);
 
     expect(result.stdout.trim()).toBe('1');
   });
@@ -166,7 +166,7 @@ describe('sandbox-runner', () => {
     const result = await runSandbox(['node', '-e', 'console.error("e".repeat(2000000))'], {
       env: {
         ...process.env,
-        CODEYANG_SANDBOX_MAX_STDERR: '1000',
+        CY_SANDBOX_MAX_STDERR: '1000',
       },
     });
 

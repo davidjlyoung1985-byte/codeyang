@@ -1,5 +1,5 @@
 #!/bin/bash
-# Release script for CodeYang
+# Release script for CY
 # Usage: ./scripts/release.sh [major|minor|patch|version]
 
 set -e

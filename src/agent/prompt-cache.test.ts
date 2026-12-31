@@ -27,25 +27,25 @@ describe('getPromptCacheOptions', () => {
   });
 
   it('is enabled by default', () => {
-    delete process.env['CODEYANG_PROMPT_CACHE'];
+    delete process.env['CY_PROMPT_CACHE'];
     expect(getPromptCacheOptions().enabled).toBe(true);
   });
 
-  it.each(['off', 'false', '0', 'OFF'])('can be disabled with CODEYANG_PROMPT_CACHE=%s', (v) => {
-    process.env['CODEYANG_PROMPT_CACHE'] = v;
+  it.each(['off', 'false', '0', 'OFF'])('can be disabled with CY_PROMPT_CACHE=%s', (v) => {
+    process.env['CY_PROMPT_CACHE'] = v;
     expect(getPromptCacheOptions().enabled).toBe(false);
   });
 
   it('lets message-level caching be disabled independently', () => {
-    delete process.env['CODEYANG_PROMPT_CACHE'];
-    process.env['CODEYANG_PROMPT_CACHE_MESSAGES'] = 'off';
+    delete process.env['CY_PROMPT_CACHE'];
+    process.env['CY_PROMPT_CACHE_MESSAGES'] = 'off';
     const opts = getPromptCacheOptions();
     expect(opts.enabled).toBe(true);
     expect(opts.cacheMessages).toBe(false);
   });
 
   it('propagates the 1h TTL', () => {
-    process.env['CODEYANG_PROMPT_CACHE_TTL'] = '1h';
+    process.env['CY_PROMPT_CACHE_TTL'] = '1h';
     expect(getPromptCacheOptions().ttl).toBe('1h');
   });
 });

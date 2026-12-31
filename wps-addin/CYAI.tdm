@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest xmlns="http://www.wps.cn/officeassistant/manifest" version="1.0">
-  <id>com.codeyang.ai.assistant</id>
-  <name>CodeYang AI Assistant</name>
+  <id>com.cy.ai.assistant</id>
+  <name>CY AI Assistant</name>
   <version>1.0.0</version>
-  <author>CodeYang Team</author>
-  <description>在 WPS 中使用 CodeYang AI 助手，支持代码生成、文档优化、智能分析</description>
+  <author>CY Team</author>
+  <description>在 WPS 中使用 CY AI 助手，支持代码生成、文档优化、智能分析</description>
   <icon>https://localhost:3000/assets/icon-32.png</icon>
 
   <runtime>
@@ -25,9 +25,9 @@
 
   <actions>
     <action id="open_panel">
-      <label>打开 CodeYang AI</label>
+      <label>打开 CY AI</label>
       <icon>https://localhost:3000/assets/icon-32.png</icon>
-      <function>openCodeYangPanel</function>
+      <function>openCYPanel</function>
     </action>
   </actions>
 

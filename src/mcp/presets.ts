@@ -1,5 +1,5 @@
 /**
- * Known MCP integrations codeyang can register with one command.
+ * Known MCP integrations cy can register with one command.
  *
  * A preset only records what is needed to launch an external MCP server as a stdio
  * child process, plus where the project and its licence come from. Nothing here is
@@ -15,7 +15,7 @@ export interface McpPresetAttribution {
 }
 
 export interface McpPreset {
-  /** Server name used under `mcpServers` in ~/.codeyang/config.json. */
+  /** Server name used under `mcpServers` in ~/.cy/config.json. */
   name: string;
   title: string;
   description: string;

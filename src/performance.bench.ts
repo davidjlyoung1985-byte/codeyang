@@ -1,5 +1,5 @@
 /**
- * Performance Benchmarks for CodeYang
+ * Performance Benchmarks for CY
  *
  * Measures performance of critical code paths
  * Run with: npm run bench

@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **BREAKING: project renamed from `codeyang` to `CY`.** The npm package is now
+  `cy`, the binaries are `cy` / `cyx` / `cy-web` / `cy-setup`, all `CODEYANG_*`
+  environment variables are now `CY_*`, the data directory is `~/.cy`, the
+  instruction file is `CY.md`, the hooks file is `.cy-hooks.json`, and the
+  public classes are `CYError` / `CYExecutor`. Upgrading users are not cut off
+  without warning — every old name has a compatibility path:
+  - `aliasLegacyEnv()` (`src/utils/env-compat.ts`) copies each unset `CY_*`
+    from its legacy `CODEYANG_*` counterpart at CLI / web-server / setup-wizard
+    startup. An explicit `CY_*` always wins.
+  - `getCYHome()` falls back to `~/.codeyang` when `~/.cy` does not exist, so
+    existing sessions, permissions and config are read from where they already
+    are. `getCYHomeDir()` (writers) always targets `~/.cy`.
+  - `loadProjectInstructions()` looks for `CODEYANG.md` after `CY.md`.
+  - The watcher loads `.codeyang-hooks.json` when `.cy-hooks.json` is absent.
+  - Renamed files: `src/codeyangx.ts` → `src/cyx.ts`,
+    `src/errors/CodeYangError.ts` → `src/errors/CYError.ts`,
+    `src/superagent/adapters/CodeyangExecutor.ts` → `.../CYExecutor.ts`,
+    `wps-addin/CodeYangAI.*` → `wps-addin/CYAI.*`,
+    `examples/codeyang-hooks.example.json` → `examples/cy-hooks.example.json`.
+  - The GitHub repository URL is unchanged (the repo itself was not renamed),
+    so `package.json` repository/homepage/bugs still point at
+    `davidjlyoung1985-byte/codeyang.git`.
+
 ### Added
 
 - **Multimodal input** — `@image:path` finally reaches the model. `Agent.run()`
@@ -30,7 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Circuit-breaker env vars were silently ignored** — `Agent` passed a
   hardcoded `{ failureThreshold: 5, resetTimeoutMs: 30000, slowCallThresholdMs:
   30000 }` to `create('llm-api', ...)`, which overrode the
-  `CODEYANG_CB_THRESHOLD` / `CODEYANG_CB_RESET_MS` / `CODEYANG_CB_SLOW_MS`
+  `CY_CB_THRESHOLD` / `CY_CB_RESET_MS` / `CY_CB_SLOW_MS`
   values read from the environment. `llm-api` now inherits the default config;
   `tool-execute` reads the same env vars with its old fallbacks (10 / 15000 /
   60000). The e2e test that previously only asserted the manager existed now
@@ -52,14 +77,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/STATUS.md` metrics resynced; the "multimodal not implemented" gap is
   closed and removed from the known-shortfalls table.
 - `web/server/index.ts` now loads the repo-root `.env` via `dotenv/config`
-  (matching `src/index.ts`), so `CODEYANG_WEB_TOKEN`, `CODEYANG_WEB_HOST` and
+  (matching `src/index.ts`), so `CY_WEB_TOKEN`, `CY_WEB_HOST` and
   `PORT` can be pinned in the gitignored `.env` instead of being passed on
-  every start. With `CODEYANG_WEB_TOKEN` set the server no longer prints an
+  every start. With `CY_WEB_TOKEN` set the server no longer prints an
   ephemeral token.
 - **Web console login now uses the DeepSeek API key** — the browser token
-  defaults to the configured LLM API key (`~/.codeyang/config.json` `apiKey`,
-  or `CODEYANG_API_KEY` / `DEEPSEEK_API_KEY`) instead of a separate secret.
-  `CODEYANG_WEB_TOKEN` still overrides it (kept for explicit deployments and
+  defaults to the configured LLM API key (`~/.cy/config.json` `apiKey`,
+  or `CY_API_KEY` / `DEEPSEEK_API_KEY`) instead of a separate secret.
+  `CY_WEB_TOKEN` still overrides it (kept for explicit deployments and
   the tests); an ephemeral token is still generated when neither exists. Token
   resolution moved from module load into `start()`, after `loadLocalConfig()`,
   because the API key is not known until then. A second server test suite
@@ -89,17 +114,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### WPS Office add-in (`wps-addin/`)
 
 - **New WPS add-in integration** - taskpane with inline configuration UI, talking to the
-  CodeYang web-server.
+  CY web-server.
 - **SSE streaming** - `/api/chat` responses are now read as a server-sent event stream
   instead of a single JSON body, so long answers arrive incrementally.
-- **API paths corrected** - aligned with the CodeYang web-server routes.
+- **API paths corrected** - aligned with the CY web-server routes.
 - **Packaging** - the add-in ships as a `.tdm` (not `.dtm`), with the XML manifest written
   in the format WPS expects, plus installation guides and startup scripts.
 
 #### Domain core & MCP
 
 - **dsh-superagent domain core ported**, and a **`claude-mem` MCP preset** added.
-- **Skills** - `find-skills` adapted for codeyang; added `self-improving` 1.2.16, with its
+- **Skills** - `find-skills` adapted for cy; added `self-improving` 1.2.16, with its
   memory routing wired into `AGENTS.md`.
 
 #### Docs
@@ -149,7 +174,7 @@ different test. Six independent defects, all real:
 - **`setup-wizard` path assertion was wrong on POSIX** (`src/setup-wizard.test.ts`) - the
   expectation interpolated a literal backslash and then tried to strip it with
   `replace('\\\\', '\\')`, but `'\\\\'` is two backslashes in a JS string, so it never
-  matched and the expected value came out as `/home/runner/.codeyang\config.json`.
+  matched and the expected value came out as `/home/runner/.cy\config.json`.
 - **`os-isolation` assumed wrapping always grows the argument list**
   (`src/sandbox/os-isolation.coverage.test.ts`) - only the `unshare` and `sandbox-exec`
   methods prepend anything; the Windows `wfp` method applies a firewall rule out of band
@@ -160,9 +185,9 @@ different test. Six independent defects, all real:
 
 #### Permission overrides (`src/permission/`)
 
-- **`CODEYANG_PERMIT_RM` / `_SUDO` / `_FORCE` only honoured `allow`** - the variables are
+- **`CY_PERMIT_RM` / `_SUDO` / `_FORCE` only honoured `allow`** - the variables are
   declared with `choices: ['allow', 'ask', 'deny']` but the code tested
-  `=== 'allow'`, so `CODEYANG_PERMIT_RM=deny` (a deliberate hard block) silently fell
+  `=== 'allow'`, so `CY_PERMIT_RM=deny` (a deliberate hard block) silently fell
   through to the built-in check and returned `ask`. All three values are now applied; an
   unset variable, or one the reader warned about, still means "no override" and falls back
   to `permissions.json`. The three declarations also no longer claim a `default` — there is
@@ -174,9 +199,9 @@ different test. Six independent defects, all real:
 - **Circuit breaker config could become `NaN`** - `agent/Agent.ts` used
   `Number(process.env.X || '5')`, so a typo produced `NaN` and the breaker stopped tripping.
   Now read through `envIntOr` / `envFloatOr`.
-- **`CODEYANG_MCP_ALLOW_UNSAFE`** - compared with `=== 'true'`, so `=1` / `=yes` did not
+- **`CY_MCP_ALLOW_UNSAFE`** - compared with `=== 'true'`, so `=1` / `=yes` did not
   enable it. Now parsed as a boolean.
-- **`CODEYANG_TRACING`** - only the literal `"0"` disabled the tracer, so `=false` and `=off`
+- **`CY_TRACING`** - only the literal `"0"` disabled the tracer, so `=false` and `=off`
   were ignored even though the variable is declared as a boolean. Now parsed as a boolean
   (default on, opt out with any falsy value).
 - **Duplicate constants removed** - `agent/core/types.ts` exported its own
@@ -187,22 +212,22 @@ different test. Six independent defects, all real:
 #### Environment variable handling (`src/config/`)
 
 - **Boolean parsing** - `Boolean(process.env.X)` treated the string `"false"` as truthy, so
-  `CODEYANG_DEBUG=false` still enabled debug logging. Values are now parsed explicitly
+  `CY_DEBUG=false` still enabled debug logging. Values are now parsed explicitly
   (`true/1/yes/on` and `false/0/no/off`).
 - **Malformed values no longer crash startup** - the strict `envInt`/`envBool` readers throw,
   and ten of them ran at module scope (`logger.ts` is imported by 28 files). A typo such as
-  `CODEYANG_DEBUG=verbose` made every command fail before `main()` ran. Module-scope and hot
+  `CY_DEBUG=verbose` made every command fail before `main()` ran. Module-scope and hot
   paths now use the new tolerant readers `envIntOr`/`envBoolOr`/`envFloatOr`/`envStringOr`,
   which fall back to the default and collect a warning. Warnings are printed once at startup
   under "Environment warnings".
 - **Rate limiter** - `utils/rateLimiter.ts` read its limits through a computed key
-  (`process.env[\`CODEYANG_${CATEGORY}_LIMIT\`]`) plus `parseInt`, which had three problems:
+  (`process.env[\`CY_${CATEGORY}_LIMIT\`]`) plus `parseInt`, which had three problems:
   the static env-drift guard could not see the reads; `parseInt('abc')` produced `NaN` and
   `length >= NaN` is always false, so a typo *silently disabled* rate limiting; and the table
   was frozen at import time, before `.env` was loaded. Limits are now read from literal
   variable names on demand, and a non-positive value means "unlimited" rather than
   "zero calls allowed".
-- **`CODEYANG_MAX_RETRIES` ignored the config file** - `envInt` consults `spec.default` before
+- **`CY_MAX_RETRIES` ignored the config file** - `envInt` consults `spec.default` before
   the caller's fallback, so `localConfig.maxRetries` could never take effect. Precedence is
   now `env > config file > default`.
 - **Env drift guard** - the guard had two blind spots. It did not recognise `envNumber(...)`,
@@ -213,43 +238,43 @@ different test. Six independent defects, all real:
 
 ### Changed
 
-- **Search defaults restored** - `CODEYANG_SEARCH_API` defaults to `duckduckgo` and
-  `CODEYANG_SEARCH_FALLBACK` to `false`, matching the behaviour before the env unification.
+- **Search defaults restored** - `CY_SEARCH_API` defaults to `duckduckgo` and
+  `CY_SEARCH_FALLBACK` to `false`, matching the behaviour before the env unification.
   An earlier revision set them to `google` / `true`, which broke a fresh install: Google
-  Custom Search throws unless both `CODEYANG_SEARCH_KEY` and `CODEYANG_SEARCH_CX` are set,
+  Custom Search throws unless both `CY_SEARCH_KEY` and `CY_SEARCH_CX` are set,
   and the fallback message hid that cause.
 - **Declared defaults now match the runtime** - these were previously documented in
   `src/config/env.ts` but not applied by `src/agent/config.ts`:
-  `CODEYANG_MAX_TOKENS` 8192 → 32000, `CODEYANG_MAX_TURNS` 40 → 50,
-  `CODEYANG_PLANNER`/`CODEYANG_REFLEXION` and their `_AUTO`/`_APPROVAL`/`_AUTO_INJECT`
+  `CY_MAX_TOKENS` 8192 → 32000, `CY_MAX_TURNS` 40 → 50,
+  `CY_PLANNER`/`CY_REFLEXION` and their `_AUTO`/`_APPROVAL`/`_AUTO_INJECT`
   variants are `true` (they were `true` in code, `false` in the spec),
-  `CODEYANG_TEMPERATURE` 0.2, `CODEYANG_MEMORY_MAX_ENTRIES` 500,
+  `CY_TEMPERATURE` 0.2, `CY_MEMORY_MAX_ENTRIES` 500,
   `QT_BUILD_COMPILE_TIMEOUT` 300000, `QT_BUILD_CONFIG_TIMEOUT` 120000.
   A new `src/agent/config-defaults.test.ts` fails the build if the two drift apart again.
-- **`CODEYANG_PROMPT_CACHE_TTL`** was declared as an integer while the code compared it to the
+- **`CY_PROMPT_CACHE_TTL`** was declared as an integer while the code compared it to the
   string `'1h'`; the strict reader would have rejected the only legal value. It is now a
-  string with `choices: ['5m', '1h']`. `CODEYANG_PROMPT_CACHE_MESSAGES` is likewise a boolean
+  string with `choices: ['5m', '1h']`. `CY_PROMPT_CACHE_MESSAGES` is likewise a boolean
   (it was declared as an int).
-- **`CODEYANG_MEMORY_CACHE_TTL`** is documented in milliseconds (the code compares it against
+- **`CY_MEMORY_CACHE_TTL`** is documented in milliseconds (the code compares it against
   `Date.now()` deltas); the description said seconds.
-- **`CODEYANG_BASH_TIMEOUT`** is documented in **seconds** (default 60). `tools/BashTool.ts`
-  reads it straight into `timeoutSecs` and its own doc says `CODEYANG_BASH_TIMEOUT=120`, but
+- **`CY_BASH_TIMEOUT`** is documented in **seconds** (default 60). `tools/BashTool.ts`
+  reads it straight into `timeoutSecs` and its own doc says `CY_BASH_TIMEOUT=120`, but
   the spec declared milliseconds with a default of 60000 — following `--help` produced a
   33-hour timeout. `Config.bashTimeout` keeps its millisecond contract by converting.
-- **`CODEYANG_STREAM_TIMEOUT`** default is 300000 ms, as declared. An intermediate revision
+- **`CY_STREAM_TIMEOUT`** default is 300000 ms, as declared. An intermediate revision
   had left 180000 at the only call site, silently cutting the streaming timeout by 40%.
   A new guard in `env-drift.test.ts` now compares every literal fallback passed to the
   tolerant readers against the declared default, so this class of drift fails the build.
-- **`CODEYANG_TRACING`** is documented with its actual default (`true`; `CODEYANG_TRACING=0`
+- **`CY_TRACING`** is documented with its actual default (`true`; `CY_TRACING=0`
   disables the tracer) instead of "Enable the tracer".
-- **`CODEYANG_PORT`** default is 3000, matching the spec. `docs/SECURITY.md` still mentions
+- **`CY_PORT`** default is 3000, matching the spec. `docs/SECURITY.md` still mentions
   3456 in an example.
 
 ## [2.0.0] - 2026-11-24
 
 ### Major Release - Architecture Improvements & Quality Enhancements
 
-This major release represents a significant milestone in codeyang's maturity, bringing architecture improvements, modular design, and enhanced quality while maintaining full backward compatibility.
+This major release represents a significant milestone in cy's maturity, bringing architecture improvements, modular design, and enhanced quality while maintaining full backward compatibility.
 
 ### Added
 
@@ -450,7 +475,7 @@ All 6 quick-win improvement projects completed (100%):
 ### Added
 
 #### Error Handling Integration (+1.0 points)
-- Unified error handling with CodeYangError
+- Unified error handling with CYError
 - Integrated across core modules (LLMClient, AgentUtils, run-loop, context)
 - Bridge modules error handling (claude-agent, client)
 - All tests updated and passing

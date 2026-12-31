@@ -10,7 +10,7 @@ describe('configSecurity', () => {
   let testConfigPath: string;
 
   beforeEach(async () => {
-    testDir = join(tmpdir(), `codeyang-config-test-${randomUUID()}`);
+    testDir = join(tmpdir(), `cy-config-test-${randomUUID()}`);
     await mkdir(testDir, { recursive: true });
     testConfigPath = join(testDir, 'config.json');
   });

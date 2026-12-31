@@ -1,8 +1,8 @@
-**codeyang v2.0.1**
+**cy v2.0.1**
 
 ***
 
-# codeyang v2.0.1
+# cy v2.0.1
 
 ## Enumerations
 
@@ -11,7 +11,7 @@
 ## Classes
 
 - [Agent](classes/Agent.md)
-- [CodeYangError](classes/CodeYangError.md)
+- [CYError](classes/CYError.md)
 
 ## Interfaces
 

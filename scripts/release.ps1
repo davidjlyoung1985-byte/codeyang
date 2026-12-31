@@ -1,4 +1,4 @@
-﻿# Release script for CodeYang (Windows)
+﻿# Release script for CY (Windows)
 # Usage: .\scripts\release.ps1 [major|minor|patch|version]
 
 param(

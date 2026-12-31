@@ -131,7 +131,7 @@ docs/
 │   ├── README.md
 │   ├── classes/
 │   │   ├── Agent.md           # Agent 类文档
-│   │   └── CodeYangError.md   # 错误类文档
+│   │   └── CYError.md   # 错误类文档
 │   ├── interfaces/
 │   │   ├── Config.md          # 配置接口
 │   │   ├── ToolDefinition.md  # 工具定义
@@ -155,7 +155,7 @@ docs/
 
 ✅ **核心类**:
 - Agent - 主要 Agent 类
-- CodeYangError - 错误处理
+- CYError - 错误处理
 
 ✅ **接口和类型**:
 - Config - 配置选项
@@ -171,7 +171,7 @@ docs/
 
 **基础示例**:
 ```typescript
-import { Agent } from 'codeyang';
+import { Agent } from 'cy';
 
 const agent = new Agent({
   provider: 'anthropic',
@@ -273,7 +273,7 @@ npm run docs
 # Settings → Pages → Source → main branch → /docs
 
 # 3. 访问在线文档
-# https://davidjlyoung1985-byte.github.io/codeyang/
+# https://davidjlyoung1985-byte.github.io/cy/
 ```
 
 ### 2. 文档持续更新
@@ -354,7 +354,7 @@ API 文档完善工作已圆满完成！
 - 完善项目专业形象
 - 为社区贡献奠定基础
 
-**CodeYang 现在拥有完善的文档体系！** 🚀
+**CY 现在拥有完善的文档体系！** 🚀
 
 ---
 

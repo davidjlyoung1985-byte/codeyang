@@ -9,7 +9,7 @@ import { envBoolOr } from '../config/envReader.js';
 const editLocks = new Map<string, Promise<void>>();
 
 // Check if diff preview is enabled
-const DIFF_PREVIEW_ENABLED = envBoolOr('CODEYANG_DIFF_PREVIEW', true);
+const DIFF_PREVIEW_ENABLED = envBoolOr('CY_DIFF_PREVIEW', true);
 
 async function withFileLock<T>(filePath: string, fn: () => Promise<T>): Promise<T> {
   // 等待已有锁释放

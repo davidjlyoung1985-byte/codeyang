@@ -4,7 +4,7 @@ import { RichText } from './markdown';
 import type { ClientMessage, QuestionOption, ServerEvent, SessionSummary } from './protocol';
 import { formatJson, historyToTimeline, messageItem, toolItem, truncate, type TimelineItem } from './timeline';
 
-const TOKEN_STORAGE_KEY = 'codeyang_web_token';
+const TOKEN_STORAGE_KEY = 'cy_web_token';
 const MAX_RECONNECT_ATTEMPTS = 3;
 
 /* ── Small stroke-based icons ───────────────────────────────────── */
@@ -428,9 +428,9 @@ function App() {
           <div className="brand-mark" aria-hidden="true">
             <BoltIcon size={26} />
           </div>
-          <h1>CodeYang Web</h1>
+          <h1>CY Web</h1>
           <p>
-            输入你的 <code>DeepSeek API Key</code> 作为访问令牌（服务端显式配置了 <code>CODEYANG_WEB_TOKEN</code>{' '}
+            输入你的 <code>DeepSeek API Key</code> 作为访问令牌（服务端显式配置了 <code>CY_WEB_TOKEN</code>{' '}
             时则输入该令牌）。
           </p>
           <input
@@ -491,7 +491,7 @@ function App() {
   const composerHint =
     connection === 'connected'
       ? busy
-        ? 'CodeYang 正在工作，可随时停止'
+        ? 'CY 正在工作，可随时停止'
         : 'Enter 发送 · Shift+Enter 换行'
       : connection === 'connecting'
         ? '正在连接服务端…'
@@ -515,7 +515,7 @@ function App() {
               <BoltIcon />
             </div>
             <div className="brand-text">
-              <span className="brand-name">CodeYang</span>
+              <span className="brand-name">CY</span>
               <span className="brand-sub">Web Console</span>
             </div>
           </div>
@@ -589,7 +589,7 @@ function App() {
                   <BoltIcon size={28} />
                 </div>
                 <h2>需要我做什么？</h2>
-                <p>输入任务，CodeYang 会调用工具在你的项目里完成它。也可以直接描述你想要的结果。</p>
+                <p>输入任务，CY 会调用工具在你的项目里完成它。也可以直接描述你想要的结果。</p>
                 <div className="suggestions">
                   {SUGGESTIONS.map((s) => (
                     <button

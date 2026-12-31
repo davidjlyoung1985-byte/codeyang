@@ -1,4 +1,4 @@
-# CodeYang 代码质量改善报告
+# CY 代码质量改善报告
 
 ## 修复时间
 2026年11月26日
@@ -210,7 +210,7 @@ npm run build
 
 ### 可用性
 - **npm 准备就绪：** 打包配置完成，75 个文件待发布
-- **安装方式：** 发布后可通过 `npm install -g codeyang` 安装
+- **安装方式：** 发布后可通过 `npm install -g cy` 安装
 - **文档完备：** 发布检查清单、使用指南齐全
 
 ---
@@ -282,7 +282,7 @@ npm run build
    ```
 
 3. **更新 README 安装说明**
-   发布后添加：`npm install -g codeyang`
+   发布后添加：`npm install -g cy`
 
 ### 中期改进
 1. Gateway 实现真实的业务逻辑（当前是空壳）
@@ -309,5 +309,5 @@ npm run build
 ---
 
 **修复完成时间：** 2026年11月26日  
-**修复人：** Claude Opus 5.5 (via codeyang)  
+**修复人：** Claude Opus 5.5 (via cy)  
 **审查来源：** 用户提供的详细代码审查报告

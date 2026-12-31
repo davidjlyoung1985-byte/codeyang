@@ -394,6 +394,6 @@ export class AuditLogger {
 
 // Singleton instance
 export const auditLogger = new AuditLogger({
-  directory: join(process.cwd(), '.codeyang', 'audit-logs'),
+  directory: join(process.cwd(), '.cy', 'audit-logs'),
   retentionDays: 90,
 });

@@ -31,7 +31,7 @@ for (const [file, c] of Object.entries(map)) {
   const fnsHit = Object.values(c.f).filter((v) => v > 0).length;
   const { branches, hit: brHit } = countBranches(c);
   rows.push({
-    file: file.replace(/\\/g, '/').replace('C:/Users/Ehua/codeyang/', ''),
+    file: file.replace(/\\/g, '/').replace('C:/Users/Ehua\codeyang/', ''),
     stmts,
     stmtsHit,
     stmtsPct: stmts ? Math.round((100 * stmtsHit) / stmts) : 0,

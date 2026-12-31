@@ -6,7 +6,7 @@ export interface TaskResult {
   subtaskResults: string[];
 }
 
-const TASK_SYSTEM_PROMPT = `You are a sub-agent of CodeYang, an AI coding agent. Your job is to execute a specific task and return a concise result.
+const TASK_SYSTEM_PROMPT = `You are a sub-agent of CY, an AI coding agent. Your job is to execute a specific task and return a concise result.
 - Use the available tools to read files, search code, run commands, etc.
 - Stay focused on your assigned task. Do not go off on tangents.
 - Once you have completed your task, provide a clear, structured summary of your findings.

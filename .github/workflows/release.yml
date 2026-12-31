@@ -78,7 +78,7 @@ jobs:
         uses: softprops/action-gh-release@v1
         with:
           tag_name: ${{ steps.get_version.outputs.TAG_NAME }}
-          name: CodeYang ${{ steps.get_version.outputs.VERSION }}
+          name: CY ${{ steps.get_version.outputs.VERSION }}
           body_path: release_notes.md
           draft: false
           prerelease: ${{ contains(steps.get_version.outputs.VERSION, 'alpha') || contains(steps.get_version.outputs.VERSION, 'beta') || contains(steps.get_version.outputs.VERSION, 'rc') }}
@@ -121,7 +121,7 @@ jobs:
           echo "- GitHub Release: [Link](https://github.com/${{ github.repository }}/releases/tag/${{ steps.get_version.outputs.TAG_NAME }})" >> $GITHUB_STEP_SUMMARY
 
           if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.publish_npm }}" = "true" ]; then
-            echo "- npm Package: [Link](https://www.npmjs.com/package/codeyang)" >> $GITHUB_STEP_SUMMARY
+            echo "- npm Package: [Link](https://www.npmjs.com/package/cy)" >> $GITHUB_STEP_SUMMARY
           fi
 
           echo "" >> $GITHUB_STEP_SUMMARY

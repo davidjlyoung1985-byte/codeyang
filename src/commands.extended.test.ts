@@ -157,11 +157,11 @@ describe('Commands - Extended Coverage', () => {
 
   describe('/reload', () => {
     it('should reload configuration', async () => {
-      // Self-contained: write a config.json into the (isolated) CODEYANG_HOME so
+      // Self-contained: write a config.json into the (isolated) CY_HOME so
       // reloadConfig has a real file to read, then clean it up.
-      const { getCodeyangHome } = await import('./utils/paths.js');
+      const { getCYHome } = await import('./utils/paths.js');
       const { writeFile, rm } = await import('node:fs/promises');
-      const home = getCodeyangHome();
+      const home = getCYHome();
       const cfgPath = path.join(home, 'config.json');
       fs.mkdirSync(home, { recursive: true });
       await writeFile(cfgPath, JSON.stringify({ model: 'claude-3-5-sonnet-20241022' }), 'utf-8');

@@ -2,7 +2,7 @@
 
 ## 功能描述
 
-在执行 Edit 或 Write 操作修改文件时，CodeYang 会自动显示 unified diff 预览，让你在实际写入前看到具体的变更内容。
+在执行 Edit 或 Write 操作修改文件时，CY 会自动显示 unified diff 预览，让你在实际写入前看到具体的变更内容。
 
 ## 功能特性
 
@@ -68,16 +68,16 @@ Diff 输出包含以下元素：
 
 ```bash
 # 在 .env 文件中
-CODEYANG_DIFF_PREVIEW=false
+CY_DIFF_PREVIEW=false
 
 # 或在命令行中
-export CODEYANG_DIFF_PREVIEW=false
+export CY_DIFF_PREVIEW=false
 node dist/index.js
 ```
 
 ### 默认行为
 
-- **默认**：启用（`CODEYANG_DIFF_PREVIEW` 未设置或不为 `false`）
+- **默认**：启用（`CY_DIFF_PREVIEW` 未设置或不为 `false`）
 - **新文件创建**：不显示 diff（因为没有旧内容）
 - **文件读取失败**：跳过预览，直接执行操作
 
@@ -159,7 +159,7 @@ AI 执行 Write 时显示：
 
 A: 可能的原因：
 1. 创建新文件（新文件没有旧内容）
-2. 环境变量 `CODEYANG_DIFF_PREVIEW=false`
+2. 环境变量 `CY_DIFF_PREVIEW=false`
 3. 文件读取失败（权限问题）
 
 ### Q: Diff 预览太长怎么办？

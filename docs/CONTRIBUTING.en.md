@@ -1,6 +1,6 @@
-# Contributing to CodeYang
+# Contributing to CY
 
-Thank you for your interest in contributing to CodeYang! This document provides guidelines and information for contributors.
+Thank you for your interest in contributing to CY! This document provides guidelines and information for contributors.
 
 ---
 
@@ -44,8 +44,8 @@ We are committed to providing a welcoming and inclusive environment. Please:
 # Fork the repository on GitHub
 
 # Clone your fork
-git clone https://github.com/YOUR_USERNAME/codeyang.git
-cd codeyang
+git clone https://github.com/YOUR_USERNAME/cy.git
+cd cy
 
 # Add upstream remote
 git remote add upstream https://github.com/davidjlyoung1985-byte/codeyang.git
@@ -74,7 +74,7 @@ npm run dev
 ### Project Structure
 
 ```
-codeyang/
+cy/
 ├── src/
 │   ├── agent/          # Core agent logic
 │   ├── tools/          # Tool implementations
@@ -217,12 +217,12 @@ async function fetchData(): Promise<Data> {
 
 ### Error Handling
 
-Use `CodeYangError` for all errors:
+Use `CYError` for all errors:
 
 ```typescript
-import { CodeYangError, ErrorCode } from './errors';
+import { CYError, ErrorCode } from './errors';
 
-throw new CodeYangError(
+throw new CYError(
   'Failed to read file',
   ErrorCode.FILE_READ_ERROR,
   {
@@ -313,7 +313,7 @@ Maintain high coverage:
  * @param input - User's message
  * @param context - Conversation context
  * @returns Generated response
- * @throws CodeYangError if processing fails
+ * @throws CYError if processing fails
  */
 async function processInput(
   input: string,
@@ -462,7 +462,7 @@ Maintainers follow this process:
 
 - **Questions**: Open a GitHub discussion
 - **Bugs**: Create an issue with reproduction steps
-- **Security**: Email security@codeyang.dev
+- **Security**: Email security@cy.dev
 - **Chat**: Join our Discord (coming soon)
 
 ---
@@ -474,7 +474,7 @@ Contributors are recognized in:
 - Release notes
 - GitHub contributors page
 
-Thank you for making CodeYang better!
+Thank you for making CY better!
 
 ---
 

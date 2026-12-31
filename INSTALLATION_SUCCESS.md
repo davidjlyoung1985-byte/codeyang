@@ -1,4 +1,4 @@
-# ✅ CodeYang 本机安装成功报告
+# ✅ CY 本机安装成功报告
 
 **安装时间**：2026年12月22日 11:53  
 **安装位置**：`C:\Users\Ehua\codeyang`  
@@ -47,8 +47,8 @@ npm test
 ```bash
 $ node dist/index.js --help
 
-CodeYang v2.0.1 - AI Coding Agent
-Usage: codeyang [options]
+CY v2.0.1 - AI Coding Agent
+Usage: cy [options]
 
 Options:
   --help, -h          Show this help message
@@ -68,7 +68,7 @@ Options:
 dist/
 ├── index.js              (96.24 KB)   - 主入口
 ├── lib.js                (4.34 KB)    - 库入口
-├── codeyangx.js          (1.42 KB)    - 精简启动器
+├── cyx.js          (1.42 KB)    - 精简启动器
 ├── setup-wizard.js       (8.91 KB)    - 配置向导
 ├── web-server.js         (14.72 KB)   - Web 服务
 ├── cjs/tools.cjs         (630.27 KB)  - 工具集（CJS）
@@ -78,10 +78,10 @@ dist/
 ### 四个 bin 命令
 | 命令 | 文件 | 状态 |
 |---|---|---|
-| `codeyang` | dist/index.js | ✅ 可执行 |
-| `codeyangx` | dist/codeyangx.js | ✅ 可执行 |
-| `codeyang-web` | dist/web-server.js | ✅ 可执行 |
-| `codeyang-setup` | dist/setup-wizard.js | ✅ 可执行 |
+| `cy` | dist/index.js | ✅ 可执行 |
+| `cyx` | dist/cyx.js | ✅ 可执行 |
+| `cy-web` | dist/web-server.js | ✅ 可执行 |
+| `cy-setup` | dist/setup-wizard.js | ✅ 可执行 |
 
 ---
 
@@ -157,24 +157,24 @@ node dist/web-server.js
 
 ```bash
 # API Keys
-CODEYANG_API_KEY=your_key_here
+CY_API_KEY=your_key_here
 DEEPSEEK_API_KEY=your_deepseek_key
 OPENAI_API_KEY=your_openai_key
 
 # LLM Provider (anthropic|deepseek|openai)
-CODEYANG_PROVIDER=deepseek
+CY_PROVIDER=deepseek
 
 # Web Server
-CODEYANG_PORT=3000
-CODEYANG_WEB_API_KEY=your_web_token
+CY_PORT=3000
+CY_WEB_API_KEY=your_web_token
 
 # GitHub Integration
 GITHUB_TOKEN=your_github_token
 
 # Security Settings
-CODEYANG_PERMIT_RM=ask      # rm -rf 需要确认
-CODEYANG_PERMIT_SUDO=deny   # 禁止 sudo
-CODEYANG_PERMIT_FORCE=ask   # git push --force 需确认
+CY_PERMIT_RM=ask      # rm -rf 需要确认
+CY_PERMIT_SUDO=deny   # 禁止 sudo
+CY_PERMIT_FORCE=ask   # git push --force 需确认
 ```
 
 ### 权限配置
@@ -255,7 +255,7 @@ npm run test:coverage
 
 ## 🎉 安装成功！
 
-CodeYang 已经在你的本机成功安装并验证，所有测试通过，项目处于健康状态，可以正常使用！
+CY 已经在你的本机成功安装并验证，所有测试通过，项目处于健康状态，可以正常使用！
 
 **祝使用愉快！** 🚀
 

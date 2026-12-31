@@ -1,5 +1,5 @@
 /**
- * Debug utilities for CodeYang development.
+ * Debug utilities for CY development.
  *
  * Usage:
  *   import { debugLog, debugTime } from './debug.js';
@@ -12,8 +12,8 @@
 
 import { envBoolOr, envList } from '../config/envReader.js';
 
-const DEBUG_ENABLED = envBoolOr('CODEYANG_DEBUG', false);
-const DEBUG_FILTER = envList('CODEYANG_DEBUG_FILTER');
+const DEBUG_ENABLED = envBoolOr('CY_DEBUG', false);
+const DEBUG_FILTER = envList('CY_DEBUG_FILTER');
 
 export interface DebugContext {
   [key: string]: unknown;
@@ -22,8 +22,8 @@ export interface DebugContext {
 /**
  * Debug log with category filtering.
  *
- * Set CODEYANG_DEBUG=true to enable all.
- * Set CODEYANG_DEBUG_FILTER=tool,agent to filter by category.
+ * Set CY_DEBUG=true to enable all.
+ * Set CY_DEBUG_FILTER=tool,agent to filter by category.
  */
 export function debugLog(category: string, message: string, context?: DebugContext): void {
   if (!DEBUG_ENABLED) return;
@@ -114,8 +114,8 @@ export function getDebugConfig(): {
  * Enable debug mode programmatically (for testing).
  */
 export function setDebugMode(enabled: boolean, filter?: string[]): void {
-  process.env.CODEYANG_DEBUG = enabled ? 'true' : 'false';
+  process.env.CY_DEBUG = enabled ? 'true' : 'false';
   if (filter) {
-    process.env.CODEYANG_DEBUG_FILTER = filter.join(',');
+    process.env.CY_DEBUG_FILTER = filter.join(',');
   }
 }

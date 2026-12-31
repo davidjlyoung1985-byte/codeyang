@@ -1,4 +1,4 @@
-# 🚀 加载 CodeYang 到 WPS - 详细教程
+# 🚀 加载 CY 到 WPS - 详细教程
 
 ## 📋 前置准备
 
@@ -66,15 +66,15 @@ Hit CTRL-C to stop the server
 4. 点击 **确定** / **打开**
 
 #### E. 加载完成
-- 如果成功，你会看到功能区出现 **CodeYang AI** 组
-- 或者侧边栏会自动打开 CodeYang 助手面板
+- 如果成功，你会看到功能区出现 **CY AI** 组
+- 或者侧边栏会自动打开 CY 助手面板
 
 ---
 
 ### 第三步：配置 API Key
 
 #### A. 打开助手
-- 方法 1：点击功能区的 **CodeYang AI** → **打开助手**
+- 方法 1：点击功能区的 **CY AI** → **打开助手**
 - 方法 2：按快捷键 **Ctrl+Shift+Y**
 
 #### B. 进入配置
@@ -96,7 +96,7 @@ API 地址: http://localhost:3000
 ### 第四步：测试使用
 
 #### 测试 1：简单对话
-1. 在 CodeYang 助手侧边栏的输入框中输入：`你好`
+1. 在 CY 助手侧边栏的输入框中输入：`你好`
 2. 点击 **发送**
 3. 应该能看到 AI 的回复
 
@@ -129,8 +129,8 @@ Windows Registry Editor Version 5.00
 "UseManifestForDebugAddIn"=dword:00000001
 
 [HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Wef\Developer\8C7E6B88-6EED-4A6F-865C-AD85E39BD8F9]
-"FileName"="C:\\Users\\Ehua\\codeyang\\wps-addin\\manifest.xml"
-"FriendlyName"="CodeYang AI Assistant"
+"FileName"="C:\\Users\\Ehua\\cy\\wps-addin\\manifest.xml"
+"FriendlyName"="CY AI Assistant"
 ```
 
 #### 2. 双击运行
@@ -155,7 +155,7 @@ Windows Registry Editor Version 5.00
 <SourceLocation DefaultValue="https://localhost:3000/wps-addin/taskpane.html" />
 
 <!-- 改为 -->
-<SourceLocation DefaultValue="file:///C:/Users/Ehua/codeyang/wps-addin/taskpane.html" />
+<SourceLocation DefaultValue="file:///C:/Users/Ehua\codeyang/wps-addin/taskpane.html" />
 ```
 
 ### 2. 重新加载
@@ -199,7 +199,7 @@ Windows Registry Editor Version 5.00
 **解决**：
 1. 检查 API Key 是否正确
 2. 检查网络连接
-3. 确认 CodeYang 后端服务是否运行
+3. 确认 CY 后端服务是否运行
 4. 查看浏览器控制台（F12）的错误信息
 
 ---
@@ -228,7 +228,7 @@ Windows Registry Editor Version 5.00
 
 6. 点击"确定"
    ⏳ 加载中...
-   ✅ 侧边栏出现 CodeYang AI 助手
+   ✅ 侧边栏出现 CY AI 助手
 
 7. 配置 API Key
    ⚙️ 输入 API Key
@@ -271,7 +271,7 @@ Windows Registry Editor Version 5.00
 │ [+] 添加加载项 ←─────点这里   │
 │                              │
 │ 已安装的加载项:              │
-│ □ CodeYang AI Assistant      │
+│ □ CY AI Assistant      │
 └──────────────────────────────┘
 ```
 
@@ -280,7 +280,7 @@ Windows Registry Editor Version 5.00
 ┌────────────────────────────────┐
 │ 选择 Office 加载项清单文件     │
 ├────────────────────────────────┤
-│ 📁 codeyang                    │
+│ 📁 cy                    │
 │   📁 wps-addin                 │
 │     📄 manifest.xml ←─选这个   │
 │     📄 taskpane.html           │
@@ -294,7 +294,7 @@ Windows Registry Editor Version 5.00
 ```
 WPS 窗口:
 ┌──────────────────────┬─────────────┐
-│                      │ CodeYang AI │
+│                      │ CY AI │
 │   WPS 文档内容       │ ───────────│
 │                      │ 🤖 助手面板 │
 │                      │             │
@@ -318,7 +318,7 @@ WPS 窗口:
 - [ ] WPS 功能区有"开发工具"选项卡
 - [ ] 点击"加载项"能打开对话框
 - [ ] 能选择并添加 manifest.xml
-- [ ] 侧边栏出现 CodeYang AI 助手界面
+- [ ] 侧边栏出现 CY AI 助手界面
 - [ ] 能在助手中输入文字
 - [ ] AI 能正常回复
 - [ ] 能将 AI 内容插入到文档

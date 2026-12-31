@@ -140,10 +140,10 @@ describe('LaunchAppTool', () => {
       const commandText = cmdArgs.join(' ');
       expect(commandText).not.toContain(payload);
       expect(commandText).not.toContain('Start-Process calc');
-      expect(commandText).toContain('$env:CODEYANG_LAUNCH_TARGET');
+      expect(commandText).toContain('$env:CY_LAUNCH_TARGET');
 
       // The untrusted value is transported as data, not code.
-      expect(opts.env['CODEYANG_LAUNCH_TARGET']).toBe(payload);
+      expect(opts.env['CY_LAUNCH_TARGET']).toBe(payload);
     });
 
     it('must transport extra arguments via the environment, not the command text', async () => {
@@ -153,7 +153,7 @@ describe('LaunchAppTool', () => {
       const [, cmdArgs, opts] = call as [string, string[], { env: Record<string, string> }];
 
       expect(cmdArgs.join(' ')).not.toContain('file1.txt');
-      expect(JSON.parse(opts.env['CODEYANG_LAUNCH_ARGS']!)).toEqual(['file1.txt', 'file2.txt']);
+      expect(JSON.parse(opts.env['CY_LAUNCH_ARGS']!)).toEqual(['file1.txt', 'file2.txt']);
     });
 
     it('should still open URLs that contain a query string', async () => {

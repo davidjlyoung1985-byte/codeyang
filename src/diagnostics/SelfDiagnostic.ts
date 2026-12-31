@@ -146,7 +146,7 @@ export class SelfDiagnostic {
       name: 'API Key',
       status: hasApiKey ? 'pass' : 'fail',
       message: hasApiKey ? 'API key configured' : 'API key not found',
-      suggestion: hasApiKey ? undefined : 'Set CODEYANG_API_KEY environment variable',
+      suggestion: hasApiKey ? undefined : 'Set CY_API_KEY environment variable',
     });
 
     return results;
@@ -204,7 +204,7 @@ export class SelfDiagnostic {
         name: 'LLM Connection',
         status: 'fail',
         message: 'Cannot test connection without API key',
-        suggestion: 'Set CODEYANG_API_KEY to test LLM connection',
+        suggestion: 'Set CY_API_KEY to test LLM connection',
       });
     }
 
@@ -375,7 +375,7 @@ export class SelfDiagnostic {
     const lines: string[] = [];
 
     lines.push('='.repeat(60));
-    lines.push('CodeYang Health Check Report');
+    lines.push('CY Health Check Report');
     lines.push('='.repeat(60));
     lines.push('');
     lines.push(`Timestamp: ${new Date(report.timestamp).toLocaleString()}`);

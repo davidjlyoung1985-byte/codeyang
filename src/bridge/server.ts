@@ -1,5 +1,5 @@
 /**
- * Bridge Server — HTTP + WebSocket server for CodeYang ↔ Claude Code communication.
+ * Bridge Server — HTTP + WebSocket server for CY ↔ Claude Code communication.
  *
  * Usage (standalone):
  *   npx tsx src/bridge/server.ts
@@ -16,11 +16,11 @@ import { randomUUID, randomBytes } from 'node:crypto';
 import { WebSocketServer, WebSocket } from 'ws';
 import type { BridgeTask, BridgeMessage, BridgeConfig, AgentId, WsEvent } from './types.js';
 import { logger } from '../utils/logger.js';
-import { codeyangPath } from '../utils/paths.js';
+import { cyPath } from '../utils/paths.js';
 
 // ── Defaults ─────────────────────────────────────────────────────
 
-const BRIDGE_DIR = codeyangPath('bridge');
+const BRIDGE_DIR = cyPath('bridge');
 const TASKS_FILE = join(BRIDGE_DIR, 'tasks.json');
 const MESSAGES_FILE = join(BRIDGE_DIR, 'messages.json');
 const SHARED_DIR = join(BRIDGE_DIR, 'shared');
@@ -30,7 +30,7 @@ const DEFAULT_PORT = 9876;
 
 /**
  * Version of the bridge HTTP/WS *protocol* — the shape of `/api/info`, task and
- * message payloads. Independent of the CodeYang app version (`VERSION`): this
+ * message payloads. Independent of the CY app version (`VERSION`): this
  * only changes when the bridge wire format changes.
  */
 const BRIDGE_API_VERSION = '1.0.0';
@@ -285,7 +285,7 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
     if (path === '/api/tasks' && req.method === 'POST') {
       const body = (await parseBody(req)) as Record<string, unknown>;
       const task = createTask({
-        from: (body.from as AgentId) || 'codeyang',
+        from: (body.from as AgentId) || 'cy',
         to: (body.to as AgentId) || 'claude-code',
         title: (body.title as string) || 'Untitled task',
         description: (body.description as string) || '',
@@ -341,7 +341,7 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
     if (path === '/api/messages' && req.method === 'POST') {
       const body = (await parseBody(req)) as Record<string, unknown>;
       const msg = addMessage({
-        from: (body.from as AgentId) || 'codeyang',
+        from: (body.from as AgentId) || 'cy',
         to: (body.to as AgentId) || 'claude-code',
         type: (body.type as BridgeMessage['type']) || 'text',
         content: (body.content as string) || '',
@@ -385,9 +385,9 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
       await writeFile(filePath, content, 'utf-8');
 
       // Notify the other agent about the file change
-      const target: AgentId = body.to === 'codeyang' ? 'codeyang' : 'claude-code';
+      const target: AgentId = body.to === 'cy' ? 'cy' : 'claude-code';
       addMessage({
-        from: (body.from as AgentId) || 'codeyang',
+        from: (body.from as AgentId) || 'cy',
         to: target,
         type: 'file_change',
         content: `File updated: ${safeName}`,
@@ -441,7 +441,7 @@ function handleWebSocket(ws: WebSocket, req: IncomingMessage): void {
   const agentParam = url.searchParams.get('agent') as AgentId | null;
   // 等待客户端发送认证消息，Token 不在 URL 中传递
   let authenticated = false;
-  const agent: AgentId = agentParam === 'claude-code' ? 'claude-code' : 'codeyang';
+  const agent: AgentId = agentParam === 'claude-code' ? 'claude-code' : 'cy';
 
   // 先发送一个 ping 等待认证
   const authTimer = setTimeout(() => {
@@ -603,7 +603,7 @@ export async function startBridgeServer(config?: Partial<BridgeConfig>): Promise
 
       console.log('');
       console.log('  ╔══════════════════════════════════════════╗');
-      console.log('  ║      CodeYang ↔ Claude Code Bridge       ║');
+      console.log('  ║      CY ↔ Claude Code Bridge       ║');
       console.log('  ╠══════════════════════════════════════════╣');
       console.log(`  ║ Server:  http://${state.config.host}:${actualPort}      ║`);
       console.log(`  ║ WS:      ws://${state.config.host}:${actualPort}        ║`);

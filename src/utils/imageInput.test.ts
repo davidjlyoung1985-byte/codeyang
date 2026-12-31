@@ -9,7 +9,7 @@ describe('imageInput', () => {
 
   beforeAll(async () => {
     // Keep test artifacts out of the repo: use a temp dir and remove it afterwards.
-    testDir = await mkdtemp(join(tmpdir(), 'codeyang-image-input-'));
+    testDir = await mkdtemp(join(tmpdir(), 'cy-image-input-'));
 
     // Create a minimal PNG file (1x1 red pixel)
     const pngData = Buffer.from([

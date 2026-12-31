@@ -24,7 +24,7 @@ import { envIntOr } from '../config/envReader.js';
  * Classify a tool failure and produce the message handed back to the LLM.
  *
  * The raw error text is preserved (callers and tests rely on it), but the error
- * is routed through `CodeYangError` so that the failure carries a stable
+ * is routed through `CYError` so that the failure carries a stable
  * `ErrorCode` plus a retry policy. Retryable failures say so explicitly, which
  * lets the agent retry instead of giving up after one bad turn.
  */
@@ -77,7 +77,7 @@ async function checkToolPermission(toolName: string, input: Record<string, unkno
     if (decision !== 'deny') return null;
     return (
       `[PERMISSION REQUIRED] ${result.reason || `${toolName} on ${subject} needs confirmation`}. ` +
-      `The user did not approve it. Ask them to approve, or set an explicit allow rule in ~/.codeyang/permissions.json.`
+      `The user did not approve it. Ask them to approve, or set an explicit allow rule in ~/.cy/permissions.json.`
     );
   }
   return null;
@@ -97,7 +97,7 @@ const MAX_CACHE_SIZE = 200;
  * timeouts look like tool failures. The limit is a ceiling, not a target: a
  * batch smaller than this still runs fully parallel.
  */
-const MAX_CONCURRENT_TOOLS = envIntOr('CODEYANG_MAX_CONCURRENT_TOOLS', 8);
+const MAX_CONCURRENT_TOOLS = envIntOr('CY_MAX_CONCURRENT_TOOLS', 8);
 
 /** A content block representing a tool use request. */
 export type AssistantToolUseBlock = {
@@ -308,7 +308,7 @@ export class AgentToolExecutor {
                 this.recordToolCall(tc.name, 0, false);
                 return;
               } catch (err) {
-                if (envBoolOr('CODEYANG_DEBUG', false)) {
+                if (envBoolOr('CY_DEBUG', false)) {
                   logger.warn(`[AgentToolExecutor] Pending read failed for ${tc.name}, retrying:`, err);
                 }
               }

@@ -14,7 +14,7 @@ describe('Configuration Management', () => {
   });
 
   it('should load default configuration', () => {
-    process.env.CODEYANG_API_KEY = 'test-key';
+    process.env.CY_API_KEY = 'test-key';
 
     const config = loadConfig();
 
@@ -28,12 +28,12 @@ describe('Configuration Management', () => {
   });
 
   it('should load custom configuration from environment', () => {
-    process.env.CODEYANG_API_KEY = 'custom-key';
-    process.env.CODEYANG_PROVIDER = 'anthropic';
-    process.env.CODEYANG_MODEL = 'claude-3-opus';
-    process.env.CODEYANG_MAX_TOKENS = '8000';
-    process.env.CODEYANG_DEBUG = 'true';
-    process.env.CODEYANG_DEBUG_FILTER = 'tool,agent';
+    process.env.CY_API_KEY = 'custom-key';
+    process.env.CY_PROVIDER = 'anthropic';
+    process.env.CY_MODEL = 'claude-3-opus';
+    process.env.CY_MAX_TOKENS = '8000';
+    process.env.CY_DEBUG = 'true';
+    process.env.CY_DEBUG_FILTER = 'tool,agent';
 
     const config = loadConfig();
 
@@ -46,30 +46,30 @@ describe('Configuration Management', () => {
   });
 
   it('should validate required fields', () => {
-    delete process.env.CODEYANG_API_KEY;
+    delete process.env.CY_API_KEY;
 
-    expect(() => loadConfig()).toThrow(/CODEYANG_API_KEY is required/i);
+    expect(() => loadConfig()).toThrow(/CY_API_KEY is required/i);
   });
 
   it('should validate provider enum', () => {
-    process.env.CODEYANG_API_KEY = 'test-key';
-    process.env.CODEYANG_PROVIDER = 'invalid';
+    process.env.CY_API_KEY = 'test-key';
+    process.env.CY_PROVIDER = 'invalid';
 
     expect(() => loadConfig()).toThrow(/must be one of/i);
   });
 
   it('should validate positive numbers', () => {
-    process.env.CODEYANG_API_KEY = 'test-key';
-    process.env.CODEYANG_MAX_TOKENS = '-1';
+    process.env.CY_API_KEY = 'test-key';
+    process.env.CY_MAX_TOKENS = '-1';
 
     expect(() => loadConfig()).toThrow(/maxTokens must be positive/i);
   });
 
   it('should cache configuration', () => {
-    process.env.CODEYANG_API_KEY = 'test-key';
+    process.env.CY_API_KEY = 'test-key';
 
     const config1 = getConfig();
-    process.env.CODEYANG_API_KEY = 'changed-key';
+    process.env.CY_API_KEY = 'changed-key';
     const config2 = getConfig();
 
     expect(config1).toBe(config2); // Same reference
@@ -77,11 +77,11 @@ describe('Configuration Management', () => {
   });
 
   it('should reload configuration on demand', () => {
-    process.env.CODEYANG_API_KEY = 'test-key';
+    process.env.CY_API_KEY = 'test-key';
 
     const config1 = getConfig();
 
-    process.env.CODEYANG_API_KEY = 'changed-key';
+    process.env.CY_API_KEY = 'changed-key';
     const config2 = reloadConfig();
 
     expect(config1).not.toBe(config2);
@@ -89,7 +89,7 @@ describe('Configuration Management', () => {
   });
 
   it('should allow partial config updates for testing', () => {
-    process.env.CODEYANG_API_KEY = 'test-key';
+    process.env.CY_API_KEY = 'test-key';
 
     getConfig();
     setConfig({ maxTokens: 16000 });
@@ -100,9 +100,9 @@ describe('Configuration Management', () => {
   });
 
   it('should parse circuit breaker config', () => {
-    process.env.CODEYANG_API_KEY = 'test-key';
-    process.env.CODEYANG_CB_THRESHOLD = '10';
-    process.env.CODEYANG_CB_RATE = '0.75';
+    process.env.CY_API_KEY = 'test-key';
+    process.env.CY_CB_THRESHOLD = '10';
+    process.env.CY_CB_RATE = '0.75';
 
     const config = loadConfig();
 
@@ -111,15 +111,15 @@ describe('Configuration Management', () => {
   });
 
   it('should validate circuit breaker rate range', () => {
-    process.env.CODEYANG_API_KEY = 'test-key';
-    process.env.CODEYANG_CB_RATE = '1.5';
+    process.env.CY_API_KEY = 'test-key';
+    process.env.CY_CB_RATE = '1.5';
 
     expect(() => loadConfig()).toThrow(/rate must be between 0 and 1/i);
   });
 
   it('should handle invalid number formats', () => {
-    process.env.CODEYANG_API_KEY = 'test-key';
-    process.env.CODEYANG_MAX_TOKENS = 'not-a-number';
+    process.env.CY_API_KEY = 'test-key';
+    process.env.CY_MAX_TOKENS = 'not-a-number';
 
     // envInt now throws on invalid input instead of falling back
     expect(() => loadConfig()).toThrow(/must be an integer/i);

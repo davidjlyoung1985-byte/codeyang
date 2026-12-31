@@ -1,7 +1,7 @@
-# CodeYang - Manual GitHub Push Guide
+# CY - Manual GitHub Push Guide
 # Windows PowerShell版本
 
-Write-Host "🚀 CodeYang GitHub Push Helper" -ForegroundColor Cyan
+Write-Host "🚀 CY GitHub Push Helper" -ForegroundColor Cyan
 Write-Host "================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -123,7 +123,7 @@ if ($LASTEXITCODE -eq 0) {
     Write-Host ""
     Write-Host "✅ Successfully pushed to GitHub!" -ForegroundColor Green
     Write-Host ""
-    Write-Host "🎉 CodeYang v0.7.0 is now live!" -ForegroundColor Cyan
+    Write-Host "🎉 CY v0.7.0 is now live!" -ForegroundColor Cyan
     Write-Host "   View at: https://github.com/davidjlyoung1985-byte/codeyang" -ForegroundColor White
 } else {
     Write-Host ""

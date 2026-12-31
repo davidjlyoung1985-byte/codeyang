@@ -483,7 +483,7 @@ export class Tracer {
       status: { code: s.status === 'ok' ? 1 : 2, message: s.error || '' },
       attributes: Object.entries(s.tags).reduce(
         (acc, [k, v]) => {
-          if (v !== undefined) acc[`codeyang.${k}`] = v;
+          if (v !== undefined) acc[`cy.${k}`] = v;
           return acc;
         },
         {} as Record<string, string | number | boolean>,
@@ -494,8 +494,8 @@ export class Tracer {
       {
         resourceSpans: [
           {
-            resource: { attributes: { 'service.name': 'codeyang', 'service.version': VERSION } },
-            scopeSpans: [{ scope: { name: 'codeyang.tracer' }, spans: entries }],
+            resource: { attributes: { 'service.name': 'cy', 'service.version': VERSION } },
+            scopeSpans: [{ scope: { name: 'cy.tracer' }, spans: entries }],
           },
         ],
       },

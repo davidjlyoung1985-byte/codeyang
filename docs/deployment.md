@@ -1,4 +1,4 @@
-# CodeYang 部署记录
+# CY 部署记录
 
 ## 部署信息
 
@@ -49,7 +49,7 @@
 
 8. ✅ **验证启动**
    - 执行 `node dist/index.js --version`
-   - 输出: CodeYang v0.7.1
+   - 输出: CY v0.7.1
    - 状态: 正常 ✅
 
 ---
@@ -62,7 +62,7 @@
 
 **修复**:
 - 提升默认 Bash 限制: 30 → 200 次/分钟
-- 添加环境变量控制: `CODEYANG_BASH_LIMIT`
+- 添加环境变量控制: `CY_BASH_LIMIT`
 - 所有工具都支持环境变量自定义
 
 **测试结果**:
@@ -78,11 +78,11 @@
 
 可通过环境变量自定义限流:
 ```bash
-CODEYANG_BASH_LIMIT=500
-CODEYANG_NETWORK_LIMIT=100
-CODEYANG_FILE_LIMIT=200
-CODEYANG_GIT_LIMIT=100
-CODEYANG_MCP_LIMIT=200
+CY_BASH_LIMIT=500
+CY_NETWORK_LIMIT=100
+CY_FILE_LIMIT=200
+CY_GIT_LIMIT=100
+CY_MCP_LIMIT=200
 ```
 
 ### 2. 部署脚本
@@ -164,15 +164,15 @@ npm start
 ### 自定义限流
 ```bash
 # Windows PowerShell
-$env:CODEYANG_BASH_LIMIT=1000; npm start
+$env:CY_BASH_LIMIT=1000; npm start
 
 # Linux/Mac
-CODEYANG_BASH_LIMIT=1000 npm start
+CY_BASH_LIMIT=1000 npm start
 ```
 
 ### 调试模式
 ```bash
-CODEYANG_DEBUG=true npm start
+CY_DEBUG=true npm start
 ```
 
 ---

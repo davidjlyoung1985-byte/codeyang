@@ -110,7 +110,7 @@ export function envFloat(name: string, fallback?: number): number {
  * (case-insensitive).
  *
  * Deliberately stricter than `Boolean(process.env.X)`, which treats the string
- * "false" as truthy — the bug behind `CODEYANG_AUTO_VERIFY=false` still
+ * "false" as truthy — the bug behind `CY_AUTO_VERIFY=false` still
  * enabling verification.
  */
 export function envBool(name: string, fallback?: boolean): boolean {

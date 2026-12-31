@@ -2,7 +2,7 @@
 
 ## 概述
 
-CodeYang 现已集成网盘直链下载工具，支持百度网盘、阿里云盘、天翼云盘、迅雷云盘、夸克网盘、123云盘、中国移动云盘等主流网盘平台。
+CY 现已集成网盘直链下载工具，支持百度网盘、阿里云盘、天翼云盘、迅雷云盘、夸克网盘、123云盘、中国移动云盘等主流网盘平台。
 
 ## 支持的网盘
 
@@ -92,9 +92,9 @@ CodeYang 现已集成网盘直链下载工具，支持百度网盘、阿里云�
    - 在浏览器中打开网盘分享链接
    - 使用 LinkSwift 插件获取文件的直链地址
 
-3. **使用 CodeYang 下载**
+3. **使用 CY 下载**
    ```bash
-   # 启动 CodeYang
+   # 启动 CY
    node dist/index.js
    
    # 在对话中使用
@@ -125,7 +125,7 @@ node dist/index.js
 2. **API 鉴权**: 需要调用网盘的私有 API
 3. **动态令牌**: 直链地址通常有时效性
 
-LinkSwift 是一个成熟的浏览器插件，已经实现了这些复杂的逻辑。CodeYang 的网盘工具专注于：
+LinkSwift 是一个成熟的浏览器插件，已经实现了这些复杂的逻辑。CY 的网盘工具专注于：
 - 识别网盘类型
 - 验证分享链接格式
 - 使用已获取的直链下载文件
@@ -152,7 +152,7 @@ LinkSwift 是一个成熟的浏览器插件，已经实现了这些复杂的逻�
 
 A: 网盘直链获取需要用户的登录 Cookie。建议：
 1. 使用 LinkSwift 浏览器插件在网页上直接获取直链
-2. 然后使用 CodeYang 的 `DownloadFromCloudDrive` 工具下载
+2. 然后使用 CY 的 `DownloadFromCloudDrive` 工具下载
 
 ### Q: 直链下载失败怎么办？
 
@@ -163,7 +163,7 @@ A: 可能的原因：
 
 ### Q: 支持批量下载吗？
 
-A: 目前需要逐个文件下载。可以在 CodeYang 对话中请求批量操作：
+A: 目前需要逐个文件下载。可以在 CY 对话中请求批量操作：
 
 ```
 User: 下载以下文件到 ./downloads/ 目录：
@@ -208,14 +208,14 @@ npm test
 
 ## 许可证
 
-本工具集成遵循 CodeYang 的 MIT + NO CLAUDE License (MITNC-1.0)，详见 [LICENSE](../LICENSE)。
+本工具集成遵循 CY 的 MIT + NO CLAUDE License (MITNC-1.0)，详见 [LICENSE](../LICENSE)。
 
 LinkSwift 项目独立维护，遵循其自身的许可证条款。
 
 ## 相关链接
 
 - [LinkSwift GitHub](https://github.com/hmjz100/LinkSwift)
-- [CodeYang 项目](https://github.com/davidjlyoung1985-byte/codeyang)
+- [CY 项目](https://github.com/davidjlyoung1985-byte/codeyang)
 - [网盘工具 API 参考](./api-reference.md)
 
 ## 更新日志

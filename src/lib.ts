@@ -2,7 +2,7 @@
  * Library entry point.
  *
  * `src/index.ts` is the CLI (`#!/usr/bin/env node`, zero exports), so
- * `import ... from 'codeyang'` resolved to a module with nothing in it.
+ * `import ... from 'cy'` resolved to a module with nothing in it.
  * This file is the actual public API surface for programmatic use.
  *
  * Design rule: only re-export things that are safe to load. Nothing here may
@@ -51,7 +51,7 @@ export { envString, envInt, envFloat, envBool, envList, envSecret } from './conf
 export { renderEnvHelp } from './config/envHelp.js';
 
 // ── Errors ─────────────────────────────────────────────────────────────
-export { CodeYangError, ErrorCode } from './errors/index.js';
+export { CYError, ErrorCode } from './errors/index.js';
 
 // ── Types ──────────────────────────────────────────────────────────────
 export type { Message, ToolCall, ToolResult, ToolDefinition } from './types.js';
@@ -64,9 +64,9 @@ export type { Message, ToolCall, ToolResult, ToolDefinition } from './types.js';
 //
 // It shipped with tests but no caller, which the dead-code guard caught. The
 // caller is this surface: `Runtime` is the composition root you construct, and
-// `AgentWorker` is the codeyang-side `TicketWorker` that runs a Ticket's turns
+// `AgentWorker` is the cy-side `TicketWorker` that runs a Ticket's turns
 // on a real `Agent`. Constructing a `Runtime` writes only under its own
-// `stateDir` (default `<codeyang home>/superagent`); importing it does nothing.
+// `stateDir` (default `<cy home>/superagent`); importing it does nothing.
 //
 // See src/superagent/ATTRIBUTION.md — the core is a port of
 // deepseek-ai/dsh-superagent-prototype (MIT), kept diff-identical apart from

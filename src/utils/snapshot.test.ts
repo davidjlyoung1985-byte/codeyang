@@ -11,12 +11,12 @@ import { executeDelete, executeMove } from '../tools/FileSystemTool.js';
 let workDir: string;
 let homeDir: string;
 const savedHome = process.env['CODYANG_HOME'];
-const savedHome2 = process.env['CODEYANG_HOME'];
+const savedHome2 = process.env['CY_HOME'];
 
 beforeEach(async () => {
   workDir = await mkdtemp(join(tmpdir(), 'cy-snap-work-'));
   homeDir = await mkdtemp(join(tmpdir(), 'cy-snap-home-'));
-  process.env['CODEYANG_HOME'] = homeDir;
+  process.env['CY_HOME'] = homeDir;
   process.env['CODYANG_HOME'] = homeDir;
   // Fresh session per test: rotate the pointer so no history leaks between cases.
   await snapshot.startNewSnapshotSession();
@@ -29,8 +29,8 @@ afterEach(async () => {
   await rm(homeDir, { recursive: true, force: true }).catch(() => {});
   if (savedHome === undefined) delete process.env['CODYANG_HOME'];
   else process.env['CODYANG_HOME'] = savedHome;
-  if (savedHome2 === undefined) delete process.env['CODEYANG_HOME'];
-  else process.env['CODEYANG_HOME'] = savedHome2;
+  if (savedHome2 === undefined) delete process.env['CY_HOME'];
+  else process.env['CY_HOME'] = savedHome2;
   await snapshot.startNewSnapshotSession().catch(() => {});
 });
 

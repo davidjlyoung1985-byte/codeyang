@@ -1,7 +1,7 @@
 /**
  * Test utilities for creating isolated test environments
  *
- * Ensures tests use temporary directories instead of polluting ~/.codeyang/
+ * Ensures tests use temporary directories instead of polluting ~/.cy/
  */
 
 import { mkdir, rm } from 'node:fs/promises';
@@ -17,7 +17,7 @@ const testDirs: string[] = [];
  * @param prefix - Optional prefix for the directory name
  * @returns Absolute path to the temporary directory
  */
-export async function createTestDir(prefix = 'codeyang-test'): Promise<string> {
+export async function createTestDir(prefix = 'cy-test'): Promise<string> {
   const timestamp = Date.now();
   const counter = testDirCounter++;
   const dirName = `${prefix}-${timestamp}-${counter}`;
@@ -43,7 +43,7 @@ export async function cleanupTestDir(testDir: string): Promise<void> {
     }
   } catch (err) {
     // Ignore cleanup errors
-    if (process.env.CODEYANG_DEBUG) {
+    if (process.env.CY_DEBUG) {
       console.warn(`Failed to clean up test dir ${testDir}:`, err);
     }
   }

@@ -56,6 +56,6 @@ tmp
 temp
 *.tmp
 
-# CodeYang specific
-.codeyang
+# CY specific
+.cy
 workspace

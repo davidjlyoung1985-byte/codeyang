@@ -181,14 +181,14 @@ describe('Sandbox OS Network Isolation Integration', () => {
   });
 
   describe('Environment variable fallback', () => {
-    test('should set CODEYANG_SANDBOX_NETWORK_BLOCKED when using soft blocking', async () => {
+    test('should set CY_SANDBOX_NETWORK_BLOCKED when using soft blocking', async () => {
       const sandbox = new Sandbox({
         blockNetwork: true,
         useOsNetworkIsolation: false, // 软隔离
         timeoutMs: 10_000,
       });
 
-      const result = await sandbox.run('node', ['-e', 'console.log(process.env.CODEYANG_SANDBOX_NETWORK_BLOCKED)']);
+      const result = await sandbox.run('node', ['-e', 'console.log(process.env.CY_SANDBOX_NETWORK_BLOCKED)']);
 
       expect(result.success).toBe(true);
       expect(result.stdout.trim()).toBe('1');
@@ -207,7 +207,7 @@ describe('Sandbox OS Network Isolation Integration', () => {
         error: 'Test: not supported',
       });
 
-      const result = await sandbox.run('node', ['-e', 'console.log(process.env.CODEYANG_SANDBOX_NETWORK_BLOCKED)']);
+      const result = await sandbox.run('node', ['-e', 'console.log(process.env.CY_SANDBOX_NETWORK_BLOCKED)']);
 
       expect(result.success).toBe(true);
       expect(result.stdout.trim()).toBe('1');

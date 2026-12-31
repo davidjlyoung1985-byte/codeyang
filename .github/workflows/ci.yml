@@ -154,6 +154,6 @@ jobs:
         with:
           context: .
           push: false
-          tags: codeyang/codeyang:latest
+          tags: cy/cy:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max

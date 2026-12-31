@@ -42,9 +42,9 @@ if (isWindows) {
 }
 
 // ── Resource limits from environment ──────────────────────────
-const timeoutMs = parseInt(process.env['CODEYANG_SANDBOX_TIMEOUT'] || '30000', 10);
-const maxStdoutBytes = parseInt(process.env['CODEYANG_SANDBOX_MAX_STDOUT'] || '1048576', 10);
-const maxStderrBytes = parseInt(process.env['CODEYANG_SANDBOX_MAX_STDERR'] || '1048576', 10);
+const timeoutMs = parseInt(process.env['CY_SANDBOX_TIMEOUT'] || '30000', 10);
+const maxStdoutBytes = parseInt(process.env['CY_SANDBOX_MAX_STDOUT'] || '1048576', 10);
+const maxStderrBytes = parseInt(process.env['CY_SANDBOX_MAX_STDERR'] || '1048576', 10);
 
 let timedOut = false;
 const startTime = Date.now();
@@ -55,7 +55,7 @@ const execOptions: Parameters<typeof execFile>[2] = {
   env: {
     ...process.env,
     // Mark as sandboxed
-    CODEYANG_SANDBOX: '1',
+    CY_SANDBOX: '1',
     // Note: Network blocking flag is set, but actual network isolation
     // requires OS-level features (network namespaces on Linux, job objects on Windows)
     // This flag serves as a marker that can be checked by scripts

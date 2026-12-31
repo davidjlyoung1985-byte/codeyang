@@ -1,6 +1,6 @@
 @echo off
 echo ========================================
-echo CodeYang VS Code 扩展开关显示修复工具
+echo CY VS Code 扩展开关显示修复工具
 echo ========================================
 echo.
 
@@ -28,12 +28,12 @@ echo [3/5] 生成扩展重载指令...
 echo.
 echo 请在 VS Code 中执行以下步骤：
 echo.
-echo   1. 关闭所有 CodeYang 聊天面板
+echo   1. 关闭所有 CY 聊天面板
 echo   2. 按 F1 或 Ctrl+Shift+P
 echo   3. 输入并选择: Developer: Reload Window
 echo   4. 等待 VS Code 重新加载
 echo   5. 按 Ctrl+Shift+P
-echo   6. 输入并选择: CodeYang: Start Chat
+echo   6. 输入并选择: CY: Start Chat
 echo   7. 查看输入框上方是否有开关
 echo.
 
@@ -57,10 +57,10 @@ echo.
 echo 方法 A - 重启扩展主机:
 echo   1. 按 F1
 echo   2. 输入: Developer: Restart Extension Host
-echo   3. 重新打开 CodeYang
+echo   3. 重新打开 CY
 echo.
 echo 方法 B - 开发者工具检查:
-echo   1. 在 CodeYang 聊天面板中右键
+echo   1. 在 CY 聊天面板中右键
 echo   2. 选择 "检查" 或 "Inspect"
 echo   3. 在 Console 中输入: document.getElementById('settings-bar')
 echo   4. 查看返回结果

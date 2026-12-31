@@ -44,7 +44,7 @@ import type { AgentState } from './types.js';
 import { config } from '../config.js';
 import { logger } from '../../utils/logger.js';
 import { jsonClone, userInputText, type UserInput } from '../AgentUtils.js';
-import { CodeYangError, ErrorCode } from '../../errors/index.js';
+import { CYError, ErrorCode } from '../../errors/index.js';
 
 export async function prepareContext(
   state: AgentState,
@@ -92,7 +92,7 @@ export async function prepareContext(
     logger.error(
       `[run] messages is empty! history.length=${state.conversationManager.getHistoryLength()}, prompt="${text}"`,
     );
-    throw new CodeYangError('上下文摘要后消息数组为空', ErrorCode.INTERNAL_ERROR, {
+    throw new CYError('上下文摘要后消息数组为空', ErrorCode.INTERNAL_ERROR, {
       context: {
         historyLength: state.conversationManager.getHistoryLength(),
         userMsg: text.slice(0, 100),

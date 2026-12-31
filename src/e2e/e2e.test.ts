@@ -1,5 +1,5 @@
 /**
- * End-to-End Tests for CodeYang
+ * End-to-End Tests for CY
  *
  * Tests real-world workflows: multi-turn agent loops with real tool execution.
  * Uses mocked LLM stream (same pattern as Agent-integration tests) so no API key required.
@@ -78,7 +78,7 @@ function makeStream(...events: StreamEvent[]): AsyncIterable<StreamEvent> {
 let testDir: string;
 
 beforeAll(async () => {
-  testDir = path.join(tmpdir(), `codeyang-e2e-${randomUUID()}`);
+  testDir = path.join(tmpdir(), `cy-e2e-${randomUUID()}`);
   await fs.mkdir(testDir, { recursive: true });
 });
 
@@ -119,12 +119,12 @@ describe('E2E: Multi-turn File Workflow', () => {
             toolCallStart(0, 'tc_e1', 'Edit'),
             toolCallDelta(
               0,
-              JSON.stringify({ filePath: path.join(testDir, 'hello.txt'), oldString: 'World', newString: 'CodeYang' }),
+              JSON.stringify({ filePath: path.join(testDir, 'hello.txt'), oldString: 'World', newString: 'CY' }),
             ),
             toolCallEnd(
               0,
               'tc_e1',
-              JSON.stringify({ filePath: path.join(testDir, 'hello.txt'), oldString: 'World', newString: 'CodeYang' }),
+              JSON.stringify({ filePath: path.join(testDir, 'hello.txt'), oldString: 'World', newString: 'CY' }),
             ),
             textDelta('All done.'),
             usageEvent(100, 50),
@@ -141,7 +141,7 @@ describe('E2E: Multi-turn File Workflow', () => {
     // Verify file operations
     expect(existsSync(path.join(testDir, 'hello.txt'))).toBe(true);
     const content = await fs.readFile(path.join(testDir, 'hello.txt'), 'utf-8');
-    expect(content).toBe('Hello CodeYang');
+    expect(content).toBe('Hello CY');
 
     // Verify tool calls were made
     expect(onToolResult.mock.calls.filter((c) => c[0] === 'Write').length).toBe(1);
@@ -183,7 +183,7 @@ describe('E2E: Git Workflow', () => {
   let gitDir: string;
 
   beforeAll(async () => {
-    gitDir = path.join(tmpdir(), `codeyang-e2e-git-${randomUUID()}`);
+    gitDir = path.join(tmpdir(), `cy-e2e-git-${randomUUID()}`);
     await fs.mkdir(gitDir, { recursive: true });
     const { execa } = await import('execa');
     await execa('git', ['init'], { cwd: gitDir });

@@ -82,37 +82,37 @@
 ### 1. 使用正确的访问器
 ```typescript
 // ❌ 错误
-const timeout = Number(process.env.CODEYANG_TIMEOUT) || 3000;
+const timeout = Number(process.env.CY_TIMEOUT) || 3000;
 
 // ✅ 正确
-const timeout = envInt('CODEYANG_TIMEOUT', 3000);
+const timeout = envInt('CY_TIMEOUT', 3000);
 ```
 
 ### 2. 布尔值处理
 ```typescript
 // ❌ 错误（'false'字符串也是truthy）
-const debug = !!process.env.CODEYANG_DEBUG;
+const debug = !!process.env.CY_DEBUG;
 
 // ✅ 正确
-const debug = envBool('CODEYANG_DEBUG', false);
+const debug = envBool('CY_DEBUG', false);
 ```
 
 ### 3. 列表处理
 ```typescript
 // ❌ 错误
-const filter = (process.env.CODEYANG_FILTER || '').split(',').filter(Boolean);
+const filter = (process.env.CY_FILTER || '').split(',').filter(Boolean);
 
 // ✅ 正确
-const filter = envList('CODEYANG_FILTER');
+const filter = envList('CY_FILTER');
 ```
 
 ### 4. 密钥处理
 ```typescript
 // ❌ 错误
-const apiKey = process.env.CODEYANG_API_KEY || '';
+const apiKey = process.env.CY_API_KEY || '';
 
 // ✅ 正确
-const apiKey = envSecret('CODEYANG_API_KEY', '');
+const apiKey = envSecret('CY_API_KEY', '');
 ```
 
 ### 5. 测试文件例外
@@ -120,11 +120,11 @@ const apiKey = envSecret('CODEYANG_API_KEY', '');
 ```typescript
 // ✅ 测试中可以这样写
 beforeEach(() => {
-  process.env.CODEYANG_DEBUG = 'true';
+  process.env.CY_DEBUG = 'true';
 });
 
 afterEach(() => {
-  delete process.env.CODEYANG_DEBUG;
+  delete process.env.CY_DEBUG;
 });
 ```
 

@@ -1,7 +1,7 @@
 {
-  "name": "codeyang-wps-addin",
+  "name": "cy-wps-addin",
   "version": "1.0.0",
-  "description": "CodeYang AI Assistant for WPS Office",
+  "description": "CY AI Assistant for WPS Office",
   "main": "taskpane.js",
   "scripts": {
     "start": "npx http-server . -p 3002 --cors -c-1",
@@ -13,9 +13,9 @@
     "office",
     "addin",
     "ai",
-    "codeyang"
+    "cy"
   ],
-  "author": "CodeYang",
+  "author": "CY",
   "license": "SEE LICENSE IN ../LICENSE",
   "devDependencies": {
     "archiver": "^5.3.1",

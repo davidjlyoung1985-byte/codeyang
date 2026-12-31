@@ -11,9 +11,9 @@
 import { writeFile, readFile, mkdir, unlink } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { homedir } from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { logger } from '../utils/logger.js';
+import { cyPath } from '../utils/paths.js';
 
 export interface Checkpoint {
   id: string;
@@ -77,7 +77,7 @@ export class RecoveryManager {
   private fileSystemChanges: Set<string> = new Set();
 
   constructor(options: RecoveryOptions = {}) {
-    this.checkpointDir = options.checkpointDir || join(homedir(), '.codeyang', 'checkpoints');
+    this.checkpointDir = options.checkpointDir || cyPath('checkpoints');
     this.autoSaveInterval = options.autoSaveInterval || 30000; // 30秒
     this.maxCheckpoints = options.maxCheckpoints || 10;
     this.enableFileSystemTracking = options.enableFileSystemTracking ?? true;

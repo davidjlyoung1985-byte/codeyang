@@ -4,7 +4,7 @@
  */
 
 // User-customizable deny list from env var
-const DENY_LIST = (process.env['CODEYANG_DENY_COMMANDS'] || '')
+const DENY_LIST = (process.env['CY_DENY_COMMANDS'] || '')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);

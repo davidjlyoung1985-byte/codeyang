@@ -23,8 +23,8 @@
 
 ```bash
 # Clone repository
-git clone https://github.com/davidjlyoung1985-byte/codeyang.git
-cd codeyang
+git clone https://github.com/davidjlyoung1985-byte/codeyang.git cy
+cd cy
 
 # Install dependencies
 npm install
@@ -38,7 +38,7 @@ npm start
 
 ### Configuration
 
-Create `.env` file or edit `~/.codeyang/config.json`:
+Create `.env` file or edit `~/.cy/config.json`:
 
 ```json
 {
@@ -65,13 +65,13 @@ npm start -- --model gpt-4 --max-tokens 8000
 
 ### 1. Interactive Chat
 
-Start a conversation with CodeYang:
+Start a conversation with CY:
 
 ```
 You: Help me create a simple HTTP server in TypeScript
 ```
 
-CodeYang will:
+CY will:
 1. Analyze your request
 2. Choose appropriate tools
 3. Write the code
@@ -140,7 +140,7 @@ Connect external tool servers for unlimited extensibility:
 
 ### 2. Memory System
 
-CodeYang learns from interactions:
+CY learns from interactions:
 
 ```
 You: Remember that I prefer TypeScript over JavaScript
@@ -149,7 +149,7 @@ You: Recall my coding style preferences
 
 View memory:
 ```bash
-cat ~/.codeyang/memory/summary.md
+cat ~/.cy/memory/summary.md
 ```
 
 ### 3. Session Management
@@ -222,7 +222,7 @@ You: Implement checkout process
 
 ### 3. Verify Results
 
-After CodeYang makes changes:
+After CY makes changes:
 ```
 You: Run the tests to verify the changes
 You: Show me the git diff
@@ -238,7 +238,7 @@ You: In the user service module, add email validation
 
 ### 5. Leverage Memory
 
-Teach CodeYang your preferences:
+Teach CY your preferences:
 ```
 You: I prefer functional components over class components in React
 You: Always add JSDoc comments for public functions
@@ -301,7 +301,7 @@ You: Add JSDoc comments to all public functions
 
 ## Troubleshooting
 
-### Issue 1: CodeYang Doesn't Understand
+### Issue 1: CY Doesn't Understand
 
 **Problem**: Vague or ambiguous instructions
 
@@ -314,7 +314,7 @@ Try: "Fix the null pointer exception in UserService.getUser()
 
 ### Issue 2: Wrong File Modified
 
-**Problem**: CodeYang modifies the wrong file
+**Problem**: CY modifies the wrong file
 
 **Solution**: Specify exact file paths
 ```
@@ -326,14 +326,14 @@ You: Edit src/components/Header.tsx (not src/components/Footer.tsx)
 
 **Problem**: Changes break existing tests
 
-**Solution**: Ask CodeYang to fix
+**Solution**: Ask CY to fix
 ```
 You: The tests are failing. Run npm test and fix the failing tests
 ```
 
 ### Issue 4: Slow Response
 
-**Problem**: CodeYang is slow to respond
+**Problem**: CY is slow to respond
 
 **Solution**: 
 - Use smaller context windows
@@ -347,7 +347,7 @@ You: The tests are failing. Run npm test and fix the failing tests
 **Solution**:
 ```bash
 # Add delays between requests
-CODEYANG_REQUEST_DELAY=1000 npm start
+CY_REQUEST_DELAY=1000 npm start
 
 # Use cheaper model
 npm start -- --model deepseek-chat
@@ -362,7 +362,7 @@ npm start -- --model deepseek-chat
 | Shortcut | Action |
 |----------|--------|
 | `Ctrl+C` | Cancel current operation |
-| `Ctrl+D` | Exit CodeYang |
+| `Ctrl+D` | Exit CY |
 | `↑` / `↓` | Navigate command history |
 | `Tab` | Auto-complete commands |
 
@@ -377,7 +377,7 @@ npm start -- --model deepseek-chat
 | `/load <name>` | Load saved session |
 | `/clear` | Clear conversation |
 | `/model <name>` | Switch LLM model |
-| `/exit` | Quit CodeYang |
+| `/exit` | Quit CY |
 
 ---
 
@@ -412,17 +412,17 @@ You: Save this as a template for future components
 
 Use the VS Code extension for seamless integration:
 1. Install extension
-2. Use `Cmd+Shift+P` → "CodeYang: Chat"
+2. Use `Cmd+Shift+P` → "CY: Chat"
 3. Select code and ask questions
 
 ### 5. CI/CD Integration
 
-Use CodeYang in CI pipelines:
+Use CY in CI pipelines:
 ```yaml
 # .github/workflows/code-review.yml
 - name: AI Code Review
   run: |
-    echo "Review this PR for security issues" | npx codeyang --non-interactive
+    echo "Review this PR for security issues" | npx cy --non-interactive
 ```
 
 ---
@@ -443,7 +443,7 @@ You: Summarize the conversation so far
 
 ### 3. Parallel Operations
 
-CodeYang can handle multiple tasks:
+CY can handle multiple tasks:
 ```
 You: In parallel:
      1. Run tests
@@ -472,12 +472,12 @@ Always review generated code before:
 
 Enable sandbox for risky operations:
 ```bash
-CODEYANG_SANDBOX=true npm start
+CY_SANDBOX=true npm start
 ```
 
 ### 4. Permission System
 
-Configure permissions in `~/.codeyang/permissions.json`:
+Configure permissions in `~/.cy/permissions.json`:
 ```json
 {
   "deny": [

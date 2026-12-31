@@ -19,7 +19,7 @@ const replacement = `  const requestedPort = state.config.port;
 
       console.log('');
       console.log('  ╔══════════════════════════════════════════╗');
-      console.log('  ║      CodeYang ↔ Claude Code Bridge       ║');
+      console.log('  ║      CY ↔ Claude Code Bridge       ║');
       console.log('  ╠══════════════════════════════════════════╣');
       console.log(\`  ║ Server:  http://\${state.config.host}:\${actualPort}      ║\`);
       console.log(\`  ║ WS:      ws://\${state.config.host}:\${actualPort}        ║\`);

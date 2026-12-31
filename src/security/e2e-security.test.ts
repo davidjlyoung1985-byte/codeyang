@@ -51,8 +51,8 @@ describe('End-to-End Security Tests', () => {
     });
 
     it('executes a normal command and returns its output', async () => {
-      const output = await executeBash('echo codeyang-e2e');
-      expect(output).toContain('codeyang-e2e');
+      const output = await executeBash('echo cy-e2e');
+      expect(output).toContain('cy-e2e');
     });
   });
 

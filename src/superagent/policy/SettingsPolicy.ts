@@ -1,5 +1,5 @@
 /**
- * The superagent Policy, driven by codeyang-side settings instead of DSH's settings service.
+ * The superagent Policy, driven by cy-side settings instead of DSH's settings service.
  *
  * Mirrors upstream `src/policy.ts` (`settingsPolicy`) minus the zod schemas and the DSH settings plumbing: the gate,
  * Mandate revalidation and inferred-acceptance checks keep upstream's rules, so admission behaviour matches
@@ -58,7 +58,7 @@ const admissionCell = (allowed: boolean, addressed: boolean): AdmissionCell =>
 
 /**
  * A stable hash of everything a Mandate depends on: rules, accept mode and the sender lists. Upstream also hashes each
- * Source's Policy part; codeyang has one flat sender list, so that is included instead.
+ * Source's Policy part; cy has one flat sender list, so that is included instead.
  */
 export function policyVersionOf(settings: PolicySettings): string {
   return key(

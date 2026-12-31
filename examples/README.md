@@ -1,6 +1,6 @@
-# CodeYang Examples
+# CY Examples
 
-Real-world usage scenarios demonstrating CodeYang's capabilities.
+Real-world usage scenarios demonstrating CY's capabilities.
 
 ## Getting Started
 
@@ -69,15 +69,15 @@ Each example includes:
 # Navigate to an example
 cd examples/01-basic-file-ops
 
-# Start CodeYang
-codeyang
+# Start CY
+cy
 
 # Follow the instructions in README.md
 ```
 
 ## Prerequisites
 
-- CodeYang installed (`npm install -g codeyang`)
+- CY installed (`npm install -g cy`)
 - Basic command-line knowledge
 - Git installed (for example 2)
 
@@ -86,7 +86,7 @@ codeyang
 1. **Follow in order** — Examples build on each other
 2. **Type naturally** — Describe what you want, don't memorize commands
 3. **Experiment** — Try variations of the examples
-4. **Review output** — Understand what tools CodeYang uses
+4. **Review output** — Understand what tools CY uses
 
 ## Common Patterns
 
@@ -107,7 +107,7 @@ codeyang
 
 ## Troubleshooting
 
-### CodeYang doesn't understand my request
+### CY doesn't understand my request
 
 - Be more specific about what you want
 - Break complex tasks into smaller steps
@@ -131,11 +131,11 @@ After completing the examples:
 
 1. **Read the docs:**
    - [API Reference](../docs/api-reference.md) — Complete tool list
-   - [Architecture](../docs/architecture.md) — How CodeYang works
+   - [Architecture](../docs/architecture.md) — How CY works
    - [Contributing](../CONTRIBUTING.md) — Add your own tools
 
 2. **Try on real projects:**
-   - Use CodeYang in your daily workflow
+   - Use CY in your daily workflow
    - Automate repetitive tasks
    - Explore advanced features
 
@@ -158,4 +158,4 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md) for guidelines.
 
 ---
 
-**Happy coding with CodeYang!** 🚀
+**Happy coding with CY!** 🚀

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * CodeYang Web Server — browser-based AI coding agent interface.
+ * CY Web Server — browser-based AI coding agent interface.
  *
  * Usage:
  *   node dist/web-server.js
  *   # then open http://localhost:3000
  *
  * HTTPS:
- *   Set CODEYANG_TLS_CERT and CODEYANG_TLS_KEY to enable HTTPS.
+ *   Set CY_TLS_CERT and CY_TLS_KEY to enable HTTPS.
  *   When HTTPS is enabled, HSTS header is automatically added.
  */
 import { createServer as createHttpServer } from 'node:http';
@@ -25,14 +25,18 @@ import { loadEnvFiles } from './utils/dotenv.js';
 import { saveSession } from './utils/sessionStore.js';
 import { VERSION } from './version.js';
 import { envIntOr, envStringOr } from './config/envReader.js';
+import { aliasLegacyEnv } from './utils/env-compat.js';
+
+// Must run before the first env read below (legacy CODEYANG_* aliases).
+aliasLegacyEnv();
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
-// envIntOr: a bad CODEYANG_PORT must not crash the server at import time.
-const PORT = envIntOr('CODEYANG_PORT', 3000);
+// envIntOr: a bad CY_PORT must not crash the server at import time.
+const PORT = envIntOr('CY_PORT', 3000);
 
 // ── HTTPS/TLS configuration ────────────────────
-const TLS_CERT_PATH = envStringOr('CODEYANG_TLS_CERT', '');
-const TLS_KEY_PATH = envStringOr('CODEYANG_TLS_KEY', '');
+const TLS_CERT_PATH = envStringOr('CY_TLS_CERT', '');
+const TLS_KEY_PATH = envStringOr('CY_TLS_KEY', '');
 const USE_HTTPS = !!(TLS_CERT_PATH && TLS_KEY_PATH);
 
 // ── Static files ──────────────────────────────
@@ -63,7 +67,7 @@ async function initAgent(): Promise<Agent> {
 
   const key = config.apiKey;
   if (!key) {
-    console.error('No API key configured. Set CODEYANG_API_KEY or DEEPSEEK_API_KEY.');
+    console.error('No API key configured. Set CY_API_KEY or DEEPSEEK_API_KEY.');
     process.exit(1);
   }
   setSessionApiKey(key);
@@ -93,15 +97,15 @@ async function main() {
   let currentSessionId: string | undefined;
 
   // SECURITY: Generate API key and CSRF token
-  const API_KEY = process.env['CODEYANG_WEB_API_KEY'] || randomUUID();
+  const API_KEY = process.env['CY_WEB_API_KEY'] || randomUUID();
   const CSRF_TOKEN = randomUUID();
 
-  if (!process.env['CODEYANG_WEB_API_KEY']) {
-    console.log(`\n  🔐 Web API Key (save to CODEYANG_WEB_API_KEY): ${API_KEY}\n`);
+  if (!process.env['CY_WEB_API_KEY']) {
+    console.log(`\n  🔐 Web API Key (save to CY_WEB_API_KEY): ${API_KEY}\n`);
   }
 
   const protocol = USE_HTTPS ? 'https' : 'http';
-  console.log(`\n  🌐 CodeYang Web UI: ${protocol}://localhost:${PORT}\n`);
+  console.log(`\n  🌐 CY Web UI: ${protocol}://localhost:${PORT}\n`);
 
   // SECURITY: Create HTTPS server if TLS certs provided, otherwise HTTP
   const server = USE_HTTPS
@@ -312,7 +316,7 @@ async function main() {
       res.writeHead(200, { 'Content-Type': 'text/html;charset=utf-8' });
       res.end(`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CodeYang for WPS</title>
+<title>CY for WPS</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
   body{background:#0d1117;color:#e6edf3;display:flex;flex-direction:column;height:100vh;font-size:13px}
@@ -330,7 +334,7 @@ async function main() {
   @keyframes spin{to{transform:rotate(360deg)}}
   .spinner{display:inline-block;width:10px;height:10px;border:2px solid #58a6ff;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
 </style></head><body>
-<header><span>CodeYang AI</span><span id="status" style="color:#8b949e">就绪</span></header>
+<header><span>CY AI</span><span id="status" style="color:#8b949e">就绪</span></header>
 <div id="chat"></div>
 <div id="input-bar">
   <textarea id="input" rows="1" placeholder="输入消息..." style="flex:1;padding:6px 8px;border-radius:4px;border:1px solid #30363d;background:#0d1117;color:#e6edf3;font-size:12px;outline:none;resize:none" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"></textarea>

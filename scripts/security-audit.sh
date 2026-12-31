@@ -1,10 +1,10 @@
 #!/bin/bash
-# Security audit script for CodeYang
+# Security audit script for CY
 # Checks for common security issues and credential leaks
 
 set -e
 
-echo "🔍 CodeYang Security Audit"
+echo "🔍 CY Security Audit"
 echo "=========================="
 echo ""
 
@@ -43,13 +43,13 @@ echo ""
 
 # 3. Check config file permissions (Unix only)
 echo "📋 3. Checking config file permissions..."
-if [ -f ~/.codeyang/config.json ]; then
-  PERMS=$(stat -c "%a" ~/.codeyang/config.json 2>/dev/null || stat -f "%Lp" ~/.codeyang/config.json 2>/dev/null)
+if [ -f ~/.cy/config.json ]; then
+  PERMS=$(stat -c "%a" ~/.cy/config.json 2>/dev/null || stat -f "%Lp" ~/.cy/config.json 2>/dev/null)
   if [ "$PERMS" = "600" ]; then
     echo -e "${GREEN}✅ Config file has secure permissions (600)${NC}"
   else
     echo -e "${YELLOW}⚠️  Config file permissions: $PERMS (recommended: 600)${NC}"
-    echo "   Run: chmod 600 ~/.codeyang/config.json"
+    echo "   Run: chmod 600 ~/.cy/config.json"
   fi
 else
   echo -e "${GREEN}✅ No config file found yet${NC}"

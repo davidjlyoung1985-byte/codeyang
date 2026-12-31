@@ -247,7 +247,7 @@ export function checkCommandSecurity(command: string, args: string[], config: Se
  * 从环境变量加载命令黑名单
  */
 export function loadDenyListFromEnv(): string[] {
-  return (process.env['CODEYANG_DENY_COMMANDS'] || '')
+  return (process.env['CY_DENY_COMMANDS'] || '')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);

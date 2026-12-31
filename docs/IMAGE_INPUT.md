@@ -2,7 +2,7 @@
 
 ## 功能描述
 
-CodeYang CLI 现在支持在对话中附加图片，AI 可以分析图片内容并回答相关问题。
+CY CLI 现在支持在对话中附加图片，AI 可以分析图片内容并回答相关问题。
 
 ## 使用方法
 
@@ -164,8 +164,8 @@ CodeYang CLI 现在支持在对话中附加图片，AI 可以分析图片内容�
 目前不需要额外配置，图片输入功能开箱即用。
 
 未来可能添加：
-- `CODEYANG_IMAGE_MAX_SIZE` - 自定义最大文件大小
-- `CODEYANG_IMAGE_QUALITY` - 自动压缩选项
+- `CY_IMAGE_MAX_SIZE` - 自定义最大文件大小
+- `CY_IMAGE_QUALITY` - 自动压缩选项
 
 ---
 

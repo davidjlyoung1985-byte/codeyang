@@ -1,23 +1,23 @@
 version: '3.8'
 
 services:
-  codeyang:
+  cy:
     build: .
-    image: codeyang:latest
-    container_name: codeyang
+    image: cy:latest
+    container_name: cy
     environment:
       # LLM Configuration
-      - CODEYANG_PROVIDER=${CODEYANG_PROVIDER:-deepseek}
-      - CODEYANG_API_KEY=${CODEYANG_API_KEY}
-      - CODEYANG_MODEL=${CODEYANG_MODEL:-deepseek-reasoner}
-      - CODEYANG_MAX_TOKENS=${CODEYANG_MAX_TOKENS:-8192}
-      - CODEYANG_TEMPERATURE=${CODEYANG_TEMPERATURE:-0.7}
+      - CY_PROVIDER=${CY_PROVIDER:-deepseek}
+      - CY_API_KEY=${CY_API_KEY}
+      - CY_MODEL=${CY_MODEL:-deepseek-reasoner}
+      - CY_MAX_TOKENS=${CY_MAX_TOKENS:-8192}
+      - CY_TEMPERATURE=${CY_TEMPERATURE:-0.7}
 
       # Optional: Base URL override
-      - CODEYANG_BASE_URL=${CODEYANG_BASE_URL:-}
+      - CY_BASE_URL=${CY_BASE_URL:-}
 
       # Optional: Debug mode
-      - CODEYANG_DEBUG=${CODEYANG_DEBUG:-false}
+      - CY_DEBUG=${CY_DEBUG:-false}
 
       # Node environment
       - NODE_ENV=production
@@ -27,7 +27,7 @@ services:
       - ./workspace:/workspace
 
       # Mount config directory
-      - codeyang-config:/root/.codeyang
+      - cy-config:/root/.cy
 
       # Optional: Mount git credentials
       # - ~/.gitconfig:/root/.gitconfig:ro
@@ -55,5 +55,5 @@ services:
           memory: 2G
 
 volumes:
-  codeyang-config:
+  cy-config:
     driver: local

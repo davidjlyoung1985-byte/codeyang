@@ -14,7 +14,7 @@ import { startBridgeServer } from './server.js';
 import type { BridgeTask, WsEvent } from './types.js';
 
 type BridgeHandle = Awaited<ReturnType<typeof startBridgeServer>>;
-type Agent = 'codeyang' | 'claude-code';
+type Agent = 'cy' | 'claude-code';
 
 let bridge: BridgeHandle;
 let base: string;
@@ -142,7 +142,7 @@ describe('Bridge server / 任务 API 完整分支', () => {
     const res = await api('POST', '/api/tasks', {});
     expect(res.status).toBe(201);
     const task = (await res.json()) as BridgeTask;
-    expect(task.from).toBe('codeyang');
+    expect(task.from).toBe('cy');
     expect(task.to).toBe('claude-code');
     expect(task.title).toBe('Untitled task');
     expect(task.description).toBe('');
@@ -153,7 +153,7 @@ describe('Bridge server / 任务 API 完整分支', () => {
   it('GET /api/tasks/:id 返回指定任务，不存在时 404', async () => {
     const created = await api('POST', '/api/tasks', {
       title: '按 id 查询',
-      to: 'codeyang',
+      to: 'cy',
       priority: 'critical',
       files: ['a.ts'],
       tags: ['x'],
@@ -186,13 +186,13 @@ describe('Bridge server / 任务 API 完整分支', () => {
   });
 
   it('GET /api/tasks?status= 只返回匹配状态的任务', async () => {
-    const created = await api('POST', '/api/tasks', { title: '状态过滤目标', to: 'codeyang' });
+    const created = await api('POST', '/api/tasks', { title: '状态过滤目标', to: 'cy' });
     const task = (await created.json()) as BridgeTask;
 
-    const res = await api('GET', '/api/tasks?status=pending&agent=codeyang');
+    const res = await api('GET', '/api/tasks?status=pending&agent=cy');
     expect(res.status).toBe(200);
     const tasks = (await res.json()) as BridgeTask[];
-    expect(tasks.every((t) => t.status === 'pending' && t.to === 'codeyang')).toBe(true);
+    expect(tasks.every((t) => t.status === 'pending' && t.to === 'cy')).toBe(true);
     expect(tasks.some((t) => t.id === task.id)).toBe(true);
   });
 });
@@ -204,7 +204,7 @@ describe('Bridge server / 消息 API 完整分支', () => {
     const res = await api('POST', '/api/messages', {});
     expect(res.status).toBe(201);
     const msg = (await res.json()) as { from: string; to: string; type: string; content: string };
-    expect(msg.from).toBe('codeyang');
+    expect(msg.from).toBe('cy');
     expect(msg.to).toBe('claude-code');
     expect(msg.type).toBe('text');
     expect(msg.content).toBe('');
@@ -212,7 +212,7 @@ describe('Bridge server / 消息 API 完整分支', () => {
 
   it('GET /api/messages 支持 agent 与 since 过滤', async () => {
     const sent = await api('POST', '/api/messages', {
-      from: 'codeyang',
+      from: 'cy',
       to: 'claude-code',
       content: '过滤测试消息',
       taskId: 'task_x',
@@ -246,7 +246,7 @@ describe('Bridge server / 共享文件 API', () => {
     const res = await api('POST', '/api/shared', {
       name: '../evil name.md',
       content: 'hello shared',
-      to: 'codeyang',
+      to: 'cy',
     });
     expect(res.status).toBe(201);
     const body = (await res.json()) as { name: string; size: number; path: string };
@@ -343,12 +343,12 @@ describe('Bridge server / WebSocket 认证', () => {
     }
   });
 
-  it('未指定 agent 时默认作为 codeyang 连接', async () => {
+  it('未指定 agent 时默认作为 cy 连接', async () => {
     const client = await openClient();
     try {
-      await authenticate(client, 'codeyang');
+      await authenticate(client, 'cy');
       const connected = client.events.find((e) => e.type === 'agent_connected');
-      expect((connected?.payload as { agent?: string })?.agent).toBe('codeyang');
+      expect((connected?.payload as { agent?: string })?.agent).toBe('cy');
     } finally {
       await client.close();
     }
@@ -385,10 +385,10 @@ describe('Bridge server / WebSocket 广播与任务下发', () => {
   });
 
   it('new_message 广播给目标 agent 并持久化', async () => {
-    const sender = await openClient('codeyang');
+    const sender = await openClient('cy');
     const receiver = await openClient('claude-code');
     try {
-      await authenticate(sender, 'codeyang');
+      await authenticate(sender, 'cy');
       await authenticate(receiver, 'claude-code');
 
       const incoming = receiver.waitFor(
@@ -403,7 +403,7 @@ describe('Bridge server / WebSocket 广播与任务下发', () => {
       );
       const event = await incoming;
       const msg = event.payload as { id: string; from: string; to: string };
-      expect(msg.from).toBe('codeyang');
+      expect(msg.from).toBe('cy');
       expect(msg.to).toBe('claude-code');
 
       const listed = await api('GET', '/api/messages?agent=claude-code');
@@ -416,12 +416,12 @@ describe('Bridge server / WebSocket 广播与任务下发', () => {
   });
 
   it('new_message 缺少 content/to 时被忽略', async () => {
-    const sender = await openClient('codeyang');
+    const sender = await openClient('cy');
     try {
       const beforeRes = await api('GET', '/api/messages');
       const before = ((await beforeRes.json()) as unknown[]).length;
 
-      await authenticate(sender, 'codeyang');
+      await authenticate(sender, 'cy');
       sender.ws.send(JSON.stringify({ type: 'new_message', payload: {}, timestamp: '' }));
       const pong = sender.waitFor((e) => e.type === 'pong');
       sender.ws.send(JSON.stringify({ type: 'ping', payload: {} }));
@@ -440,10 +440,10 @@ describe('Bridge server / WebSocket 广播与任务下发', () => {
     const created = await api('POST', '/api/tasks', { title: '广播更新', to: 'claude-code' });
     const task = (await created.json()) as BridgeTask;
 
-    const sender = await openClient('codeyang');
+    const sender = await openClient('cy');
     const observer = await openClient('claude-code');
     try {
-      await authenticate(sender, 'codeyang');
+      await authenticate(sender, 'cy');
       await authenticate(observer, 'claude-code');
 
       const update = observer.waitFor((e) => e.type === 'task_update' && (e.payload as { id?: string }).id === task.id);
@@ -463,9 +463,9 @@ describe('Bridge server / WebSocket 广播与任务下发', () => {
   });
 
   it('task_update 缺少 id 时被忽略', async () => {
-    const client = await openClient('codeyang');
+    const client = await openClient('cy');
     try {
-      await authenticate(client, 'codeyang');
+      await authenticate(client, 'cy');
       client.ws.send(JSON.stringify({ type: 'task_update', payload: {}, timestamp: '' }));
       const pong = client.waitFor((e) => e.type === 'pong');
       client.ws.send(JSON.stringify({ type: 'ping', payload: {} }));
@@ -476,18 +476,18 @@ describe('Bridge server / WebSocket 广播与任务下发', () => {
   });
 
   it('断开连接时通知其他 agent', async () => {
-    const leaver = await openClient('codeyang');
+    const leaver = await openClient('cy');
     const observer = await openClient('claude-code');
     try {
-      await authenticate(leaver, 'codeyang');
+      await authenticate(leaver, 'cy');
       await authenticate(observer, 'claude-code');
 
       const notice = observer.waitFor(
-        (e) => e.type === 'agent_disconnected' && (e.payload as { agent?: string }).agent === 'codeyang',
+        (e) => e.type === 'agent_disconnected' && (e.payload as { agent?: string }).agent === 'cy',
       );
       await leaver.close();
       const event = await notice;
-      expect((event.payload as { agent?: string }).agent).toBe('codeyang');
+      expect((event.payload as { agent?: string }).agent).toBe('cy');
     } finally {
       await leaver.close();
       await observer.close();
@@ -499,7 +499,7 @@ describe('Bridge server / WebSocket 广播与任务下发', () => {
 
 describe('Bridge server / 状态持久化', () => {
   it('重启后任务和消息仍然存在', async () => {
-    const created = await api('POST', '/api/tasks', { title: '持久化任务', to: 'codeyang' });
+    const created = await api('POST', '/api/tasks', { title: '持久化任务', to: 'cy' });
     const task = (await created.json()) as BridgeTask;
 
     const before = await api('GET', '/api/tasks');

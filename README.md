@@ -1,4 +1,4 @@
-﻿# CodeYang - AI Agent Framework
+# CY - AI Agent Framework
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)
@@ -26,8 +26,8 @@
 
 ```bash
 # 克隆仓库
-git clone https://github.com/davidjlyoung1985-byte/codeyang.git
-cd codeyang
+git clone https://github.com/davidjlyoung1985-byte/codeyang.git cy
+cd cy
 
 # 安装依赖
 npm install
@@ -41,12 +41,12 @@ npm test
 
 ### 快速开始
 
-CodeYang 同时提供 **CLI** 和 **库** 两种用法。
+CY 同时提供 **CLI** 和 **库** 两种用法。
 
 ```bash
 # 克隆并构建
-git clone https://github.com/davidjlyoung1985-byte/codeyang.git
-cd codeyang
+git clone https://github.com/davidjlyoung1985-byte/codeyang.git cy
+cd cy
 npm install
 npm run build
 
@@ -75,7 +75,7 @@ node dist/index.js --export-md <id>    # 导出为 Markdown
 ### 作为库使用
 
 ```ts
-import { Agent, tools, isPrivateIP, envNames } from 'codeyang';
+import { Agent, tools, isPrivateIP, envNames } from 'cy';
 
 const agent = new Agent();
 await agent.run('列出当前目录的 TypeScript 文件');
@@ -108,9 +108,9 @@ ANTHROPIC_API_KEY=your_key_here
 OPENAI_API_KEY=your_key_here
 
 # 安全设置
-CODEYANG_PERMIT_RM=ask      # rm -rf 需要确认
-CODEYANG_PERMIT_SUDO=deny   # 禁止 sudo
-CODEYANG_PERMIT_FORCE=ask   # git push --force 需要确认
+CY_PERMIT_RM=ask      # rm -rf 需要确认
+CY_PERMIT_SUDO=deny   # 禁止 sudo
+CY_PERMIT_FORCE=ask   # git push --force 需要确认
 ```
 
 ---
@@ -210,7 +210,7 @@ npm test -- e2e
 
 ```bash
 # Fork 并克隆
-git clone https://github.com/YOUR_USERNAME/codeyang.git
+git clone https://github.com/YOUR_USERNAME/cy.git
 
 # 创建分支
 git checkout -b feature/your-feature
@@ -224,6 +224,20 @@ git push origin feature/your-feature
 
 # 创建 Pull Request
 ```
+
+---
+
+## 🔄 从 codeyang 改名而来的迁移说明
+
+项目已从 `codeyang` 更名为 **CY**。旧名仍然可用，无需立刻改动现有环境：
+
+| 旧名 | 新名 | 兼容方式 |
+|---|---|---|
+| `CODEYANG_*` 环境变量 | `CY_*` | 启动时自动把未设置的 `CY_*` 从 `CODEYANG_*` 复制过来；显式设置的 `CY_*` 优先 |
+| `~/.codeyang` 数据目录 | `~/.cy` | 旧的 `~/.codeyang` 继续可读，新数据写入 `~/.cy`；可用 `CY_HOME` 指定 |
+| `CODEYANG.md` 项目指令 | `CY.md` | 依次查找 `AGENTS.md` → `CY.md` → `CODEYANG.md` → `CLAUDE.md` |
+| `.codeyang-hooks.json` | `.cy-hooks.json` | 两者都会被加载，`.cy-hooks.json` 优先 |
+| 命令 `codeyang` / `codeyangx` | `cy` / `cyx` | bin 名已更换，请重新 `npm link` 或重装 |
 
 ---
 

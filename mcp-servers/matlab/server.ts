@@ -23,7 +23,7 @@ import { resolve } from 'node:path';
 
 const MATLAB_BIN = process.env['MATLAB_BIN'] || 'matlab';
 
-const server = new Server({ name: 'codeyang-matlab', version: '1.0.0' }, { capabilities: { tools: {} } });
+const server = new Server({ name: 'cy-matlab', version: '1.0.0' }, { capabilities: { tools: {} } });
 
 server.setRequestHandler(ListToolsRequestSchema, () => ({
   tools: [

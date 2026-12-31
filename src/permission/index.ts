@@ -6,12 +6,12 @@
  *   - "deny"  — block with error message
  *   - "ask"   — prompt the user for a decision (see permission/confirmation.ts)
  *
- * Rules are stored in ~/.codeyang/permissions.json and checked at runtime.
+ * Rules are stored in ~/.cy/permissions.json and checked at runtime.
  *
  * Env var overrides (all three accept "allow" | "ask" | "deny"):
- *   CODEYANG_PERMIT_RM     — policy for `rm -rf`
- *   CODEYANG_PERMIT_SUDO   — policy for `sudo`
- *   CODEYANG_PERMIT_FORCE  — policy for `git push --force`
+ *   CY_PERMIT_RM     — policy for `rm -rf`
+ *   CY_PERMIT_SUDO   — policy for `sudo`
+ *   CY_PERMIT_FORCE  — policy for `git push --force`
  *
  * An unset variable means "no override" — the built-in checks and the rule
  * table decide. Only "allow", "ask" and "deny" are acted on; anything else is
@@ -19,7 +19,7 @@
  */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { minimatch } from 'minimatch';
-import { codeyangPath, getCodeyangHome } from '../utils/paths.js';
+import { cyPath, getCYHome } from '../utils/paths.js';
 import { envStringOr } from '../config/envReader.js';
 
 export type PermissionLevel = 'allow' | 'deny' | 'ask';
@@ -36,7 +36,7 @@ interface PermissionConfig {
   rules: PermissionRule[];
 }
 
-const CONFIG_PATH = codeyangPath('permissions.json');
+const CONFIG_PATH = cyPath('permissions.json');
 const DEFAULT_CONFIG: PermissionConfig = {
   version: 2,
   rules: [
@@ -206,7 +206,7 @@ export function migrateConfig(parsed: PermissionConfig): PermissionConfig | null
 async function backupConfig(raw: string): Promise<void> {
   try {
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    await writeFile(codeyangPath(`permissions.json.bak-${stamp}`), raw);
+    await writeFile(cyPath(`permissions.json.bak-${stamp}`), raw);
   } catch {
     // A failed backup must not block the migration; the caller already holds
     // the parsed content in memory.
@@ -343,7 +343,7 @@ async function loadConfig(): Promise<PermissionConfig> {
     if ((err as NodeJS.ErrnoException)?.code !== 'ENOENT') {
       throw new Error(`[permission] Cannot read ${CONFIG_PATH}: ${(err as Error).message}`);
     }
-    await mkdir(getCodeyangHome(), { recursive: true });
+    await mkdir(getCYHome(), { recursive: true });
     await writeFile(CONFIG_PATH, JSON.stringify(DEFAULT_CONFIG, null, 2));
     cachedConfig = { ...DEFAULT_CONFIG, rules: [...DEFAULT_CONFIG.rules] };
     return cachedConfig;
@@ -384,17 +384,17 @@ async function loadConfig(): Promise<PermissionConfig> {
  * Env-var overrides, in the order they are consulted.
  *
  * The pattern decides which commands the variable applies to — it is
- * intentionally narrow so `CODEYANG_PERMIT_SUDO=allow` cannot silently allow
+ * intentionally narrow so `CY_PERMIT_SUDO=allow` cannot silently allow
  * everything. `policy` names the variable literally at its read site: a
  * computed key would be invisible to the env-drift guard (see that test).
  */
 const PERMIT_ENV_OVERRIDES: ReadonlyArray<{ name: string; matches: RegExp; policy: () => string }> = [
-  { name: 'CODEYANG_PERMIT_RM', matches: /rm\s+-rf/i, policy: () => envStringOr('CODEYANG_PERMIT_RM', '') },
-  { name: 'CODEYANG_PERMIT_SUDO', matches: /sudo/i, policy: () => envStringOr('CODEYANG_PERMIT_SUDO', '') },
+  { name: 'CY_PERMIT_RM', matches: /rm\s+-rf/i, policy: () => envStringOr('CY_PERMIT_RM', '') },
+  { name: 'CY_PERMIT_SUDO', matches: /sudo/i, policy: () => envStringOr('CY_PERMIT_SUDO', '') },
   {
-    name: 'CODEYANG_PERMIT_FORCE',
+    name: 'CY_PERMIT_FORCE',
     matches: /git\s+push\s+(-f|--force)/i,
-    policy: () => envStringOr('CODEYANG_PERMIT_FORCE', ''),
+    policy: () => envStringOr('CY_PERMIT_FORCE', ''),
   },
 ];
 
@@ -410,7 +410,7 @@ export async function checkPermission(
   // must run before the built-in path checks below.
   //
   // All three declared values are honoured. Only "allow" used to be read, so a
-  // user who set CODEYANG_PERMIT_RM=deny to hard-block `rm -rf` got `ask`
+  // user who set CY_PERMIT_RM=deny to hard-block `rm -rf` got `ask`
   // instead — the variable looked like it applied and did nothing.
   if (category === 'bash') {
     for (const override of PERMIT_ENV_OVERRIDES) {

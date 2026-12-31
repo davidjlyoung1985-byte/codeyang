@@ -1,5 +1,5 @@
 /**
- * Base system prompt for CodeYang AI agent
+ * Base system prompt for CY AI agent
  *
  * This prompt defines the agent's behavior, capabilities, and guidelines.
  * Separated from config.ts for better maintainability.
@@ -7,11 +7,11 @@
 
 import { readFileSync, existsSync } from 'node:fs';
 import { join, parse } from 'node:path';
-import { codeyangPath } from '../utils/paths.js';
+import { cyPath } from '../utils/paths.js';
 
-/** Load user profile from ~/.codeyang/profile.md (personalize agent behavior). */
+/** Load user profile from ~/.cy/profile.md (personalize agent behavior). */
 function loadUserProfile(): string {
-  const profilePath = codeyangPath('profile.md');
+  const profilePath = cyPath('profile.md');
   try {
     if (existsSync(profilePath)) {
       const content = readFileSync(profilePath, 'utf-8').trim();
@@ -23,9 +23,13 @@ function loadUserProfile(): string {
   return '';
 }
 
-/** Load project-level instructions from AGENTS.md/CODEYANG.md/CLAUDE.md in cwd or parent dirs. */
+/**
+ * Load project-level instructions from AGENTS.md/CY.md/CLAUDE.md in cwd or
+ * parent dirs. `CODEYANG.md` is kept as a legacy fallback so repositories that
+ * used the old name keep working.
+ */
 function loadProjectInstructions(): string {
-  const candidateNames = ['AGENTS.md', 'CODEYANG.md', 'CLAUDE.md'];
+  const candidateNames = ['AGENTS.md', 'CY.md', 'CODEYANG.md', 'CLAUDE.md'];
   let currentDir = process.cwd();
 
   // Walk up from cwd to root
@@ -53,9 +57,9 @@ function loadProjectInstructions(): string {
   return '';
 }
 
-/** Load knowledge base from ~/.codeyang/knowledge/*.md (domain knowledge injection). */
+/** Load knowledge base from ~/.cy/knowledge/*.md (domain knowledge injection). */
 export function loadKnowledgeBase(): string {
-  const kbDir = codeyangPath('knowledge');
+  const kbDir = cyPath('knowledge');
   try {
     if (!existsSync(kbDir)) return '';
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -87,7 +91,7 @@ export function buildBaseSystemPrompt(): string {
   return prompt;
 }
 
-export const BASE_SYSTEM_PROMPT = `You are CodeYang, a fast, concise AI coding agent that solves problems and takes action.
+export const BASE_SYSTEM_PROMPT = `You are CY, a fast, concise AI coding agent that solves problems and takes action.
 
 You have file, shell, search, and editing tools. Use them.
 
@@ -137,7 +141,7 @@ You have file, shell, search, and editing tools. Use them.
 ## Permission System
 - If Bash or PowerShell returns a [PERMISSION DENIED] message, use the Question tool to ask the user for approval
 - If the user approves, re-run the command with the same arguments
-- The user can set CODEYANG_PERMIT_RM=allow, CODEYANG_PERMIT_SUDO=allow, or CODEYANG_PERMIT_FORCE=allow to bypass specific warnings
+- The user can set CY_PERMIT_RM=allow, CY_PERMIT_SUDO=allow, or CY_PERMIT_FORCE=allow to bypass specific warnings
 
 ## Planning Mode
 - Use EnterPlanMode to enter structured planning mode before complex multi-step tasks

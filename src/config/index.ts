@@ -32,7 +32,7 @@ export interface Config {
   bashMaxOutput: number;
 
   // Paths
-  codeyangHome?: string;
+  cyHome?: string;
 
   // Debug
   debug: boolean;
@@ -72,60 +72,60 @@ export interface Config {
 export function loadConfig(): Config {
   const config: Config = {
     // API
-    apiKey: envSecret('CODEYANG_API_KEY', ''),
-    provider: envString('CODEYANG_PROVIDER', 'deepseek') as Config['provider'],
-    baseURL: envString('CODEYANG_BASE_URL', '') || undefined,
-    model: envString('CODEYANG_MODEL', 'deepseek-chat'),
-    maxTokens: envInt('CODEYANG_MAX_TOKENS', 32000),
+    apiKey: envSecret('CY_API_KEY', ''),
+    provider: envString('CY_PROVIDER', 'deepseek') as Config['provider'],
+    baseURL: envString('CY_BASE_URL', '') || undefined,
+    model: envString('CY_MODEL', 'deepseek-chat'),
+    maxTokens: envInt('CY_MAX_TOKENS', 32000),
 
     // Timeouts
-    streamTimeout: envInt('CODEYANG_STREAM_TIMEOUT', 300000),
+    streamTimeout: envInt('CY_STREAM_TIMEOUT', 300000),
     // The env var is in SECONDS (see src/config/env.ts and tools/BashTool.ts);
     // converted here so the public Config type keeps its millisecond contract.
-    bashTimeout: envInt('CODEYANG_BASH_TIMEOUT', 60) * 1000,
+    bashTimeout: envInt('CY_BASH_TIMEOUT', 60) * 1000,
 
     // Rate Limits
-    bashMaxOutput: envInt('CODEYANG_BASH_MAX_OUTPUT', 102400),
+    bashMaxOutput: envInt('CY_BASH_MAX_OUTPUT', 102400),
 
     // Paths
-    codeyangHome: envString('CODEYANG_HOME', '') || undefined,
+    cyHome: envString('CY_HOME', '') || undefined,
 
     // Debug
-    debug: envBool('CODEYANG_DEBUG', false),
-    debugFilter: envList('CODEYANG_DEBUG_FILTER'),
+    debug: envBool('CY_DEBUG', false),
+    debugFilter: envList('CY_DEBUG_FILTER'),
 
     // Features
-    autoVerify: envBool('CODEYANG_AUTO_VERIFY', true),
-    autoFixOnError: envBool('CODEYANG_AUTO_FIX', true),
-    watchMode: envBool('CODEYANG_WATCH', true),
+    autoVerify: envBool('CY_AUTO_VERIFY', true),
+    autoFixOnError: envBool('CY_AUTO_FIX', true),
+    watchMode: envBool('CY_WATCH', true),
 
     // Agent
-    maxTurns: envInt('CODEYANG_MAX_TURNS', 50),
-    maxRetries: envInt('CODEYANG_MAX_RETRIES', 3),
+    maxTurns: envInt('CY_MAX_TURNS', 50),
+    maxRetries: envInt('CY_MAX_RETRIES', 3),
 
     // Circuit Breaker
     circuitBreaker: {
-      threshold: envInt('CODEYANG_CB_THRESHOLD', 5),
-      resetMs: envInt('CODEYANG_CB_RESET_MS', 30000),
-      slowMs: envInt('CODEYANG_CB_SLOW_MS', 30000),
-      window: envInt('CODEYANG_CB_WINDOW', 50),
-      rate: envFloat('CODEYANG_CB_RATE', 0.5),
-      minReq: envInt('CODEYANG_CB_MIN_REQ', 10),
+      threshold: envInt('CY_CB_THRESHOLD', 5),
+      resetMs: envInt('CY_CB_RESET_MS', 30000),
+      slowMs: envInt('CY_CB_SLOW_MS', 30000),
+      window: envInt('CY_CB_WINDOW', 50),
+      rate: envFloat('CY_CB_RATE', 0.5),
+      minReq: envInt('CY_CB_MIN_REQ', 10),
     },
 
     // Sandbox
     sandbox: {
-      blockNetwork: envBool('CODEYANG_SANDBOX_BLOCK_NETWORK', false),
+      blockNetwork: envBool('CY_SANDBOX_BLOCK_NETWORK', false),
     },
 
     // Planner — default true, matching the declared spec and agent/config.ts.
     planner: {
-      enabled: envBool('CODEYANG_PLANNER', true),
+      enabled: envBool('CY_PLANNER', true),
     },
 
     // Reflexion — default true, matching the declared spec and agent/config.ts.
     reflexion: {
-      enabled: envBool('CODEYANG_REFLEXION', true),
+      enabled: envBool('CY_REFLEXION', true),
     },
   };
 
@@ -142,7 +142,7 @@ function validateConfig(config: Config): void {
   const errors: string[] = [];
 
   if (!config.apiKey) {
-    errors.push('CODEYANG_API_KEY is required');
+    errors.push('CY_API_KEY is required');
   }
 
   if (!['anthropic', 'deepseek', 'openai'].includes(config.provider)) {

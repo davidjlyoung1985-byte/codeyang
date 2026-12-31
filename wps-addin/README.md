@@ -1,12 +1,12 @@
-# CodeYang WPS 加载项
+# CY WPS 加载项
 
-🤖 在 WPS Office 中使用 CodeYang AI 助手
+🤖 在 WPS Office 中使用 CY AI 助手
 
 ---
 
 ## 📖 功能特点
 
-- ✅ **AI 对话**：在 WPS 中直接与 CodeYang AI 对话
+- ✅ **AI 对话**：在 WPS 中直接与 CY AI 对话
 - ✅ **代码生成**：生成和优化代码片段
 - ✅ **文档写作**：AI 辅助写作、总结、翻译
 - ✅ **智能分析**：分析文档内容，提供建议
@@ -24,8 +24,8 @@
 # 确保已安装 Node.js
 node --version
 
-# 确保 CodeYang 项目已构建
-cd codeyang
+# 确保 CY 项目已构建
+cd cy
 npm run build
 ```
 
@@ -50,7 +50,7 @@ npx http-server -p 3000 --cors
 2. 勾选 **开发工具**
 
 #### 4. 配置 API Key
-1. 点击功能区的 **CodeYang AI** → **打开助手**
+1. 点击功能区的 **CY AI** → **打开助手**
 2. 在侧边栏中点击 **配置**
 3. 输入你的 API Key（从 https://platform.deepseek.com 获取）
 4. 保存配置
@@ -85,7 +85,7 @@ https://your-domain.com/wps-addin/
 ### 基本使用
 
 #### 1. 打开助手
-- 点击功能区的 **CodeYang AI** → **打开助手**
+- 点击功能区的 **CY AI** → **打开助手**
 - 或按快捷键 **Ctrl+Shift+Y**
 
 #### 2. 对话交互
@@ -133,7 +133,7 @@ https://your-domain.com/wps-addin/
 | 配置项 | 说明 | 示例 |
 |-------|------|------|
 | **API Key** | LLM 提供商的 API Key | sk-xxx... |
-| **API 地址** | CodeYang API 服务地址 | http://localhost:3000 |
+| **API 地址** | CY API 服务地址 | http://localhost:3000 |
 | **模型** | 使用的 AI 模型 | deepseek-chat |
 
 ### 支持的模型
@@ -180,12 +180,12 @@ case '你的操作':
 ```
 
 #### 修改 AI 提示词
-编辑 `taskpane.js` 中的 `callCodeYangAPI` 函数：
+编辑 `taskpane.js` 中的 `callCYAPI` 函数：
 
 ```javascript
 {
   role: 'system',
-  content: '你是 CodeYang AI 助手，你的角色是...',
+  content: '你是 CY AI 助手，你的角色是...',
 }
 ```
 
@@ -202,7 +202,7 @@ case '你的操作':
 ### Q: API 调用失败？
 **A**: 检查：
 1. API Key 是否正确
-2. CodeYang 服务是否正在运行
+2. CY 服务是否正在运行
 3. 网络连接是否正常
 4. 查看浏览器控制台（F12）的错误信息
 
@@ -247,4 +247,4 @@ MIT + NO CLAUDE License (MITNC-1.0) - 详见 [LICENSE](../LICENSE)
 
 ---
 
-**🎉 享受使用 CodeYang WPS 加载项！**
+**🎉 享受使用 CY WPS 加载项！**

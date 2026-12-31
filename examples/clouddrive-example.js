@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * CodeYang 网盘工具使用示例
+ * CY 网盘工具使用示例
  *
  * 运行方式：
  * node examples/clouddrive-example.js
@@ -11,7 +11,7 @@ import { Agent, tools } from '../dist/lib.js';
 
 async function main() {
   console.log('='.repeat(60));
-  console.log('CodeYang 网盘工具示例');
+  console.log('CY 网盘工具示例');
   console.log('='.repeat(60));
   console.log();
 

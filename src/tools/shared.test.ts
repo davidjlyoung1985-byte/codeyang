@@ -14,7 +14,7 @@ describe('shared - resolveSafePath', () => {
     originalEnv = { ...process.env };
 
     // Create test directory
-    testDir = path.join(tmpdir(), `codeyang-shared-test-${randomUUID()}`);
+    testDir = path.join(tmpdir(), `cy-shared-test-${randomUUID()}`);
     await fs.mkdir(testDir, { recursive: true });
   });
 
@@ -111,7 +111,7 @@ describe('shared - resolveSafePath', () => {
     // short name (RUNNER~1) versus its long name (runneradmin); a symlinked
     // parent reproduces the same divergence on any platform.
     it('should accept a path inside a non-existent sandbox reached through a symlinked parent', async () => {
-      const outsideDir = path.join(tmpdir(), `codeyang-shared-outside-${randomUUID()}`);
+      const outsideDir = path.join(tmpdir(), `cy-shared-outside-${randomUUID()}`);
       const linkDir = path.join(testDir, 'link-to-outside');
       await fs.mkdir(outsideDir, { recursive: true });
 
@@ -141,7 +141,7 @@ describe('shared - resolveSafePath', () => {
 
     it('should allow whitelisted drive inside sandbox', () => {
       const driveLetter = testDir.charAt(0).toUpperCase();
-      process.env['CODEYANG_ALLOW_DRIVES'] = driveLetter;
+      process.env['CY_ALLOW_DRIVES'] = driveLetter;
 
       const result = resolveSafePath('test.txt', testDir);
 
@@ -150,7 +150,7 @@ describe('shared - resolveSafePath', () => {
 
     it('should block whitelisted drive outside sandbox', () => {
       const driveLetter = testDir.charAt(0).toUpperCase();
-      process.env['CODEYANG_ALLOW_DRIVES'] = driveLetter;
+      process.env['CY_ALLOW_DRIVES'] = driveLetter;
 
       expect(() => {
         resolveSafePath('../outside.txt', testDir);
@@ -158,7 +158,7 @@ describe('shared - resolveSafePath', () => {
     });
 
     it('should handle multiple whitelisted drives', () => {
-      process.env['CODEYANG_ALLOW_DRIVES'] = 'C,D,E';
+      process.env['CY_ALLOW_DRIVES'] = 'C,D,E';
 
       const result = resolveSafePath('test.txt', testDir);
 
@@ -166,7 +166,7 @@ describe('shared - resolveSafePath', () => {
     });
 
     it('should handle drives with colons', () => {
-      process.env['CODEYANG_ALLOW_DRIVES'] = 'C:,D:,E:';
+      process.env['CY_ALLOW_DRIVES'] = 'C:,D:,E:';
 
       const result = resolveSafePath('test.txt', testDir);
 
@@ -174,7 +174,7 @@ describe('shared - resolveSafePath', () => {
     });
 
     it('should handle empty drive whitelist', () => {
-      process.env['CODEYANG_ALLOW_DRIVES'] = ',,';
+      process.env['CY_ALLOW_DRIVES'] = ',,';
 
       const result = resolveSafePath('test.txt', testDir);
 
@@ -182,7 +182,7 @@ describe('shared - resolveSafePath', () => {
     });
 
     it('should trim whitespace in drive list', () => {
-      process.env['CODEYANG_ALLOW_DRIVES'] = ' C , D , E ';
+      process.env['CY_ALLOW_DRIVES'] = ' C , D , E ';
 
       const result = resolveSafePath('test.txt', testDir);
 
@@ -222,7 +222,7 @@ describe('shared - resolveSafePathAsync', () => {
 
   beforeEach(async () => {
     originalEnv = { ...process.env };
-    testDir = path.join(tmpdir(), `codeyang-shared-async-test-${randomUUID()}`);
+    testDir = path.join(tmpdir(), `cy-shared-async-test-${randomUUID()}`);
     await fs.mkdir(testDir, { recursive: true });
   });
 
@@ -282,7 +282,7 @@ describe('shared - resolveSafePathAsync', () => {
     // Regression: same divergence as the synchronous variant above - see the
     // comment there. This is the one that actually failed on Windows CI.
     it('should accept a path inside a non-existent sandbox reached through a symlinked parent', async () => {
-      const outsideDir = path.join(tmpdir(), `codeyang-shared-async-outside-${randomUUID()}`);
+      const outsideDir = path.join(tmpdir(), `cy-shared-async-outside-${randomUUID()}`);
       const linkDir = path.join(testDir, 'link-to-outside');
       await fs.mkdir(outsideDir, { recursive: true });
 
@@ -318,7 +318,7 @@ describe('shared - resolveSafePathAsync', () => {
     });
 
     it('should block a not-yet-created path that escapes through a symlink', async () => {
-      const outsideDir = path.join(tmpdir(), `codeyang-outside-${randomUUID()}`);
+      const outsideDir = path.join(tmpdir(), `cy-outside-${randomUUID()}`);
       const escapeLink = path.join(testDir, 'escape');
       await fs.mkdir(outsideDir, { recursive: true });
 
@@ -371,7 +371,7 @@ describe('shared - resolveSafePathAsync', () => {
 
     it('should allow whitelisted drive inside sandbox', async () => {
       const driveLetter = testDir.charAt(0).toUpperCase();
-      process.env['CODEYANG_ALLOW_DRIVES'] = driveLetter;
+      process.env['CY_ALLOW_DRIVES'] = driveLetter;
 
       const result = await resolveSafePathAsync('test.txt', testDir);
 
@@ -380,7 +380,7 @@ describe('shared - resolveSafePathAsync', () => {
 
     it('should block whitelisted drive outside sandbox', async () => {
       const driveLetter = testDir.charAt(0).toUpperCase();
-      process.env['CODEYANG_ALLOW_DRIVES'] = driveLetter;
+      process.env['CY_ALLOW_DRIVES'] = driveLetter;
 
       await expect(async () => {
         await resolveSafePathAsync('../outside.txt', testDir);

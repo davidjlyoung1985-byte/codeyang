@@ -52,15 +52,15 @@ export interface PromptCacheOptions {
  *
  * Anthropic-compatible endpoints (DeepSeek, some proxies) ignore unknown block
  * fields, and non-Anthropic providers get caching for free, so this is opt-out
- * rather than opt-in — but safe to disable with CODEYANG_PROMPT_CACHE=off.
+ * rather than opt-in — but safe to disable with CY_PROMPT_CACHE=off.
  */
 export function getPromptCacheOptions(): PromptCacheOptions {
-  const enabled = envBoolOr('CODEYANG_PROMPT_CACHE', true);
-  const cacheMessages = enabled && envBoolOr('CODEYANG_PROMPT_CACHE_MESSAGES', true);
+  const enabled = envBoolOr('CY_PROMPT_CACHE', true);
+  const cacheMessages = enabled && envBoolOr('CY_PROMPT_CACHE_MESSAGES', true);
   // Only an explicit '1h' switches TTL: the provider default (5m) is what an
   // unset or '5m' value must resolve to, and `ttl: '5m'` is omitted so
   // non-Anthropic providers never see a field they might reject.
-  const rawTtl = envStringOr('CODEYANG_PROMPT_CACHE_TTL', '5m');
+  const rawTtl = envStringOr('CY_PROMPT_CACHE_TTL', '5m');
   const ttl: '5m' | '1h' | undefined = rawTtl === '1h' ? '1h' : undefined;
 
   return { enabled, cacheMessages, ttl };

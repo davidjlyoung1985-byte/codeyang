@@ -4,7 +4,7 @@
 
 Ponytail is a coding methodology that embodies the "lazy senior developer" philosophy: **the best code is the code never written**. It's not about cutting corners — it's about reaching for the simplest solution that actually works.
 
-This methodology originated from [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) and has been integrated into CodeYang as a reusable skill system.
+This methodology originated from [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) and has been integrated into CY as a reusable skill system.
 
 ## Core Philosophy
 
@@ -193,7 +193,7 @@ No frameworks, no fixtures, no per-function test suites unless asked. Trivial on
 
 ## Related Skills
 
-CodeYang provides three ponytail skills:
+CY provides three ponytail skills:
 
 ### `/ponytail [lite|full|ultra]`
 Main skill. Activates lazy mode for all coding tasks.
@@ -316,7 +316,7 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
 await fetch('/api/data');
 ```
 
-## Integration with CodeYang
+## Integration with CY
 
 Ponytail skills are located in:
 ```
@@ -337,7 +337,7 @@ Invoke them with:
 ## Credits
 
 Original methodology by [@DietrichGebert](https://github.com/DietrichGebert/ponytail).  
-Adapted for CodeYang by the community.  
+Adapted for CY by the community.  
 License: MIT
 
 ## Further Reading

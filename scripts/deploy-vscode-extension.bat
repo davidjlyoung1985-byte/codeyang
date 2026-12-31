@@ -1,13 +1,13 @@
 @echo off
-REM CodeYang VS Code Extension - Quick Deploy Script (Windows)
+REM CY VS Code Extension - Quick Deploy Script (Windows)
 
 echo ================================================================
-echo   CodeYang VS Code Extension - DeepSeek Anthropic API
+echo   CY VS Code Extension - DeepSeek Anthropic API
 echo ================================================================
 echo.
 
 REM Step 1: Build main project
-echo [1/4] Building CodeYang...
+echo [1/4] Building CY...
 call npm run build
 if %errorlevel% neq 0 (
     echo Error: Build failed
@@ -37,7 +37,7 @@ echo.
 REM Step 4: Install to VS Code
 echo [4/4] Installing extension to VS Code...
 
-set "EXT_DIR=%USERPROFILE%\.vscode\extensions\codeyang-vscode-0.3.1"
+set "EXT_DIR=%USERPROFILE%\.vscode\extensions\cy-vscode-0.3.1"
 
 REM Remove old version
 if exist "%EXT_DIR%" (
@@ -59,7 +59,7 @@ echo ================================================================
 echo.
 echo Next steps:
 echo   1. Reload VS Code window (Ctrl+Shift+P → Developer: Reload Window)
-echo   2. Press Ctrl+Shift+Y to open CodeYang
+echo   2. Press Ctrl+Shift+Y to open CY
 echo   3. Enter your DeepSeek API key from https://platform.deepseek.com
 echo.
 echo Configuration:

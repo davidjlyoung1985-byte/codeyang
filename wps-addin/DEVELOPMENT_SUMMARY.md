@@ -1,4 +1,4 @@
-# ✅ CodeYang WPS 加载项开发完成
+# ✅ CY WPS 加载项开发完成
 
 **开发时间**：2026年12月22日  
 **版本**：1.0.0  
@@ -56,7 +56,7 @@ wps-addin/
 ### 技术栈
 - **前端**：HTML5 + CSS3 + Vanilla JavaScript
 - **API**：Office.js（WPS/Office 加载项 API）
-- **后端**：CodeYang REST API
+- **后端**：CY REST API
 - **AI 模型**：DeepSeek / GPT / Claude
 
 ### 关键实现
@@ -72,7 +72,7 @@ Office.onReady((info) => {
 
 #### 2. AI API 调用
 ```javascript
-async function callCodeYangAPI(message, context) {
+async function callCYAPI(message, context) {
   const response = await fetch(`${apiBaseUrl}/api/chat`, {
     method: 'POST',
     headers: {
@@ -160,7 +160,7 @@ Office.context.document.setSelectedDataAsync(
 ### 可选配置
 | 配置项 | 默认值 | 说明 |
 |-------|--------|------|
-| **API 地址** | http://localhost:3000 | CodeYang 服务地址 |
+| **API 地址** | http://localhost:3000 | CY 服务地址 |
 | **模型** | deepseek-chat | 使用的 AI 模型 |
 
 ---
@@ -197,9 +197,9 @@ Office.context.document.setSelectedDataAsync(
 
 ## 📊 对比分析
 
-### WPS AI vs CodeYang WPS 加载项
+### WPS AI vs CY WPS 加载项
 
-| 功能 | WPS AI（官方） | CodeYang 加载项 |
+| 功能 | WPS AI（官方） | CY 加载项 |
 |-----|---------------|----------------|
 | **AI 对话** | ✅ | ✅ |
 | **代码生成** | ⚠️ 有限 | ✅ 专业 |
@@ -223,7 +223,7 @@ Office.context.document.setSelectedDataAsync(
 ### ⚠️ 局限
 1. 需要技术背景安装配置
 2. 需要自己的 API Key
-3. 依赖 CodeYang 后端服务
+3. 依赖 CY 后端服务
 4. 图形界面比官方 WPS AI 简单
 
 ---
@@ -332,7 +332,7 @@ Deletions: 55 lines
 
 ## 🎉 总结
 
-**CodeYang WPS 加载项已完整开发完成！**
+**CY WPS 加载项已完整开发完成！**
 
 ### 核心成就
 - ✅ 完整的 AI 助手功能
@@ -360,4 +360,4 @@ Deletions: 55 lines
 **总耗时**：约 30 分钟  
 **代码质量**：⭐⭐⭐⭐⭐ 优秀
 
-**🎊 恭喜！CodeYang 现在可以在 WPS Office 中使用了！**
+**🎊 恭喜！CY 现在可以在 WPS Office 中使用了！**

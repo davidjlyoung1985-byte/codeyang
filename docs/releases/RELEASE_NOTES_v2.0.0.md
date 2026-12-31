@@ -8,7 +8,7 @@
 
 ## 🎉 What's New in v2.0.0
 
-This major release represents a significant milestone in codeyang's maturity, bringing **architecture improvements**, **modular design**, and **enhanced quality** while maintaining full backward compatibility.
+This major release represents a significant milestone in cy's maturity, bringing **architecture improvements**, **modular design**, and **enhanced quality** while maintaining full backward compatibility.
 
 ---
 
@@ -114,7 +114,7 @@ src/ui/
 ```typescript
 // ✅ Safe: Environment variable transport
 exec(['powershell', '-Command', CONSTANT_SCRIPT], {
-  env: { CODEYANG_LAUNCH_TARGET: userInput }
+  env: { CY_LAUNCH_TARGET: userInput }
 });
 // User input never appears in command string
 ```
@@ -136,7 +136,7 @@ exec(['powershell', '-Command', CONSTANT_SCRIPT], {
 
 ```bash
 # Pull latest code
-cd ~/codeyang
+cd ~/cy
 git pull origin master
 
 # Install dependencies
@@ -149,7 +149,7 @@ npm run build
 npm link
 
 # Verify
-codeyang --version  # Should show 2.0.0
+cy --version  # Should show 2.0.0
 ```
 
 #### No Configuration Changes Required
@@ -170,7 +170,7 @@ This release represents a **major architectural milestone**:
 4. **Documentation** - Complete improvement tracking and technical analysis
 5. **Future-Proof** - Clean architecture for continued development
 
-While maintaining 100% backward compatibility, v2.0.0 establishes codeyang as a **production-grade, enterprise-ready AI coding agent**.
+While maintaining 100% backward compatibility, v2.0.0 establishes cy as a **production-grade, enterprise-ready AI coding agent**.
 
 ---
 
@@ -208,13 +208,13 @@ This is a **quality and architecture milestone** release. Upgrade recommended fo
 
 ### NPM (Coming Soon)
 ```bash
-npm install -g codeyang@2.0.0
+npm install -g cy@2.0.0
 ```
 
 ### From Source
 ```bash
-git clone https://github.com/davidjlyoung1985-byte/codeyang.git
-cd codeyang
+git clone https://github.com/davidjlyoung1985-byte/codeyang.git cy
+cd cy
 git checkout v2.0.0
 npm install
 npm run build
@@ -223,7 +223,7 @@ npm link
 
 ### Verify Installation
 ```bash
-codeyang --version  # Should show 2.0.0
+cy --version  # Should show 2.0.0
 npm test           # All 2,870 tests pass
 ```
 
@@ -286,7 +286,7 @@ This release includes **4 major commits** improving quality across the board:
 
 ## 🎉 Summary
 
-**v2.0.0 marks codeyang's evolution from a good project to an excellent one.**
+**v2.0.0 marks cy's evolution from a good project to an excellent one.**
 
 - 🏗️ Modular architecture for future growth
 - 🛡️ Security verified and validated
@@ -294,7 +294,7 @@ This release includes **4 major commits** improving quality across the board:
 - 📚 Comprehensive documentation
 - 🚀 Production-grade quality (86/100, B+)
 
-**Enjoy CodeYang v2.0.0!** 🎉
+**Enjoy CY v2.0.0!** 🎉
 
 ---
 
