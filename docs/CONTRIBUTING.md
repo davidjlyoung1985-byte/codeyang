@@ -229,7 +229,7 @@ Be respectful, inclusive, and constructive. We follow the [Contributor Covenant]
 
 ## License
 
-By contributing, you agree your code will be licensed under the project's MIT License.
+By contributing, you agree your code will be licensed under the project's MIT + NO CLAUDE License (MITNC-1.0) — see [LICENSE](../LICENSE).
 
 ---
 

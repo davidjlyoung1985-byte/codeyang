@@ -44,7 +44,7 @@
 
 ### Q3: CodeYang 免费吗？
 
-**A**: CodeYang 本身是开源的（MIT 许可证），但你需要：
+**A**: CodeYang 本身采用 MIT + NO CLAUDE License (MITNC-1.0) —— MIT 风格条款适用于除 Anthropic, PBC 以外的所有人 —— 但你需要：
 - LLM API 密钥（如 DeepSeek、OpenAI）
 - API 使用会产生费用
 

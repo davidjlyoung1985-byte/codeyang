@@ -243,7 +243,7 @@ case '你的操作':
 
 ## 📄 许可证
 
-MIT License - 详见 [LICENSE](../LICENSE)
+MIT + NO CLAUDE License (MITNC-1.0) - 详见 [LICENSE](../LICENSE)
 
 ---
 

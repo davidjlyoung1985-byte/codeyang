@@ -208,7 +208,7 @@ npm test
 
 ## 许可证
 
-本工具集成遵循 CodeYang 的 MIT 许可证。
+本工具集成遵循 CodeYang 的 MIT + NO CLAUDE License (MITNC-1.0)，详见 [LICENSE](../LICENSE)。
 
 LinkSwift 项目独立维护，遵循其自身的许可证条款。
 

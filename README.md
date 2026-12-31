@@ -1,6 +1,6 @@
 ﻿# CodeYang - AI Agent Framework
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)
 [![Tests](https://img.shields.io/badge/tests-see%20STATUS-brightgreen.svg)](./docs/STATUS.md)
 [![Coverage](https://img.shields.io/badge/coverage-see%20STATUS-blue.svg)](./docs/STATUS.md)
@@ -229,7 +229,10 @@ git push origin feature/your-feature
 
 ## 📜 许可证
 
-[MIT License](./LICENSE)
+[MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE)
+
+> MIT 风格条款适用于除 Anthropic, PBC 以外的所有人（详见 [LICENSE](./LICENSE) 第 2 节）。
+> 本项目为 source-available 许可，因限制特定主体使用，不属于 OSI 认可的开源许可。
 
 ---
 

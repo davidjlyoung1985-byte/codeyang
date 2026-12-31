@@ -224,7 +224,7 @@ CODEYANG_MODEL=deepseek-v4-pro
 
 ## 许可证
 
-MIT License
+MIT + NO CLAUDE License (MITNC-1.0) - 详见 [LICENSE](../LICENSE)
 
 ## 相关链接
 

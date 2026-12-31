@@ -75,7 +75,7 @@ The README includes these badges:
 - **CI** — Build status
 - **Codecov** — Test coverage percentage
 - **npm version** — Latest published version
-- **License** — MIT
+- **License** — MITNC-1.0 (MIT + NO CLAUDE)
 
 ## Local Checks
 

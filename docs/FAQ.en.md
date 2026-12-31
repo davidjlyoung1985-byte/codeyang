@@ -44,7 +44,7 @@ It uses Large Language Models (LLM) to understand natural language instructions 
 
 ### Q3: Is CodeYang free?
 
-**A**: CodeYang itself is open-source (MIT License), but you need:
+**A**: CodeYang itself is source-available under the MIT + NO CLAUDE License (MITNC-1.0) — MIT-style terms for everyone except Anthropic, PBC — but you need:
 - An LLM API key (e.g., DeepSeek, OpenAI, Claude)
 - API usage incurs costs
 
