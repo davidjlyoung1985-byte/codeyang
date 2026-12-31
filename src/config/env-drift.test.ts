@@ -98,6 +98,21 @@ function findDynamicEnvAccess(): string[] {
 }
 
 /**
+ * Call sites that deliberately fall back to a value *other* than the declared
+ * default, because one consumer wants different tuning than the documented
+ * default. Keyed by `<file>:<NAME>=<fallback>` and pinned to the exact value,
+ * so any *new* divergence — or a change to a pinned one — still fails.
+ *
+ * Never add an entry to paper over a typo: if the fallback should match the
+ * default, fix the call site instead.
+ */
+const FALLBACK_OVERRIDES_ALLOWED: Record<string, string> = {
+  'agent/Agent.ts:CY_CB_THRESHOLD=10': 'tool-execute breaker is deliberately stricter than the llm-api default (5)',
+  'agent/Agent.ts:CY_CB_RESET_MS=15000': 'tool-execute breaker retries faster than the llm-api default (30s)',
+  'agent/Agent.ts:CY_CB_SLOW_MS=60000': 'tool-execute breaker tolerates slower calls than the llm-api default (30s)',
+};
+
+/**
  * Every `envXxxOr('NAME', <literal>)` call site, paired with its literal
  * fallback. The tolerant readers use that fallback when the variable is unset,
  * so it *is* the runtime default — it must equal the declared default or
@@ -244,13 +259,30 @@ describe('env registry / static readability', () => {
       if (!spec || spec.default === undefined) continue; // layered / undeclared default
       const actual = literalToValue(fallback);
       if (actual !== spec.default) {
+        const key = `${rel}:${name}=${String(actual)}`;
+        if (key in FALLBACK_OVERRIDES_ALLOWED) continue; // deliberate per-consumer tuning
         mismatches.push(`  ${name}: ${rel} passes ${fallback}, spec says ${String(spec.default)}`);
       }
     }
     expect(
       mismatches,
-      `These call sites use a fallback that disagrees with src/config/env.ts:\n` + mismatches.join('\n'),
+      `These call sites use a fallback that disagrees with src/config/env.ts:\n` +
+        mismatches.join('\n') +
+        `\nIf the divergence is deliberate, pin it in FALLBACK_OVERRIDES_ALLOWED with a reason.`,
     ).toEqual([]);
+  });
+
+  it('every pinned fallback override still describes a real divergence', () => {
+    // A stale allowlist entry hides the next regression, so prune it.
+    const seen = new Set<string>();
+    for (const { rel, name, fallback } of findTolerantFallbacks()) {
+      const spec = getEnvSpec(name);
+      if (!spec || spec.default === undefined) continue;
+      const actual = literalToValue(fallback);
+      if (actual !== spec.default) seen.add(`${rel}:${name}=${String(actual)}`);
+    }
+    const stale = Object.keys(FALLBACK_OVERRIDES_ALLOWED).filter((k) => !seen.has(k));
+    expect(stale, `These FALLBACK_OVERRIDES_ALLOWED entries no longer apply:\n  ${stale.join('\n  ')}`).toEqual([]);
   });
 
   it('gives every non-secret spec with choices a string kind', () => {

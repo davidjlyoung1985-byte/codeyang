@@ -82,6 +82,9 @@ export class Agent {
     // defaults above (including the CY_CB_* env overrides). A hardcoded
     // partial config here used to silently shadow the env-tunable values.
     circuitBreakerManager.create('llm-api');
+    // Deliberately tuned differently from the `llm-api` defaults above: tools
+    // fail faster to retry and tolerate slower calls. The divergence from the
+    // `--help` defaults is pinned in env-drift.test.ts so it stays intentional.
     circuitBreakerManager.create('tool-execute', {
       failureThreshold: envIntOr('CY_CB_THRESHOLD', 10),
       resetTimeoutMs: envIntOr('CY_CB_RESET_MS', 15_000),
