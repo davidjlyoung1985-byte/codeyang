@@ -1,4 +1,4 @@
-﻿# CY 工程现状
+# CY 工程现状
 
 本文件是项目的**唯一**状态来源。所有数字均为可复现的实测值，不包含主观评分。
 
@@ -23,7 +23,7 @@ npx vitest run --coverage   # 覆盖率（同时生成 coverage/coverage-summary
 
 | 指标 | 值 | 采集方式 |
 |---|---|---|
-| 版本 | 2.1.0 | `package.json` |
+| 版本 | 2.1.1 | `package.json` |
 | 源文件（非测试） | 248 个 `.ts` | `src/` 递归统计 |
 | 源码行数（非测试） | 46,884 行（含空行）/ 41,782 行（非空） | `npm run status` |
 | 测试文件 | 177 个 | `npm run status` |

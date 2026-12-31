@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-31
+
 ### Changed
 
 - **BREAKING: project renamed from `codeyang` to `CY`.** The npm package is now
@@ -89,8 +91,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   resolution moved from module load into `start()`, after `loadLocalConfig()`,
   because the API key is not known until then. A second server test suite
   covers the API-key-as-token path (accepts the key, rejects others).
+- **License switched to MIT + NO CLAUDE (MITNC-1.0)** — see [LICENSE](../LICENSE).
+  MIT-style terms for everyone except Anthropic, PBC. `package.json` uses
+  `SEE LICENSE IN LICENSE` because MITNC-1.0 is not a valid SPDX expression.
+- **Repository folder renamed** — the local checkout moved from
+  `C:\Users\Ehua\codeyang` to `C:\Users\Ehua\CY`; hardcoded absolute paths in
+  the start scripts, coverage helper, VS Code settings and WPS install docs
+  were updated to match. The GitHub repository URL is unchanged.
 
+### Fixed
 
+- **Circuit-breaker fallback divergence is now pinned instead of failing the
+  drift guard** — `tool-execute` has always used stricter thresholds than the
+  `llm-api` breaker (10 / 15s / 60s vs 5 / 30s / 30s) while both read the same
+  `CY_CB_*` variables. The guard in `src/config/env-drift.test.ts` now lists
+  that deliberate divergence in `FALLBACK_OVERRIDES_ALLOWED`, so an accidental
+  new mismatch still fails, and a second test prunes allowlist entries that
+  stop applying.
 
 ## [2.1.0] - 2026-12-26
 
@@ -513,6 +530,7 @@ All 6 quick-win improvement projects completed (100%):
 
 ---
 
+[2.1.1]: https://github.com/davidjlyoung1985-byte/codeyang/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/davidjlyoung1985-byte/codeyang/compare/v2.0.2...v2.1.0
 [1.1.0]: https://github.com/davidjlyoung1985-byte/codeyang/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/davidjlyoung1985-byte/codeyang/releases/tag/v1.0.0

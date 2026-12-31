@@ -1,6 +1,6 @@
 {
     "name": "cy",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "description": "Terminal-based AI coding agent with 80+ core tools, MCP integration, multi-provider LLM support, and session persistence",
     "type": "module",
     "main": "./dist/lib.js",
