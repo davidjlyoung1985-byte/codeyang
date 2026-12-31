@@ -28,7 +28,7 @@
 ### 步骤 3：添加 dtm 文件
 
 1. 在加载项管理器窗口，点击 **添加** 或 **浏览**
-2. 导航到：`C:\Users\Ehua\codeyang\wps-addin\`
+2. 导航到：`C:\Users\Ehua\CY\wps-addin\`
 3. 选择文件：**CYAI.dtm**
 4. 点击 **打开**
 
@@ -56,7 +56,7 @@
 ### 步骤 2：导入 JS 宏
 
 1. 点击 **导入** 或 **添加**
-2. 选择：`C:\Users\Ehua\codeyang\wps-addin\CYAI.dtm`
+2. 选择：`C:\Users\Ehua\CY\wps-addin\CYAI.dtm`
    - 或者选择 `CYAI.js`（效果一样）
 3. 点击 **打开**
 
@@ -87,7 +87,7 @@ C:\Users\Ehua\AppData\Roaming\Kingsoft\WPS Office\11.1.0.xxx\office6\addons\
 
 ```bash
 # 在命令行执行
-copy C:\Users\Ehua\codeyang\wps-addin\CYAI.dtm "%APPDATA%\Kingsoft\WPS Office\AddOns\"
+copy C:\Users\Ehua\CY\wps-addin\CYAI.dtm "%APPDATA%\Kingsoft\WPS Office\AddOns\"
 ```
 
 ### 重启 WPS
@@ -266,4 +266,4 @@ C:\Users\Ehua\AppData\Local\Kingsoft\WPS Office\logs\
 
 **现在就试试吧！** 🚀
 
-**文件路径**：`C:\Users\Ehua\codeyang\wps-addin\CYAI.dtm`
+**文件路径**：`C:\Users\Ehua\CY\wps-addin\CYAI.dtm`

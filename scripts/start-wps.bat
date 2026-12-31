@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 REM CY for WPS — 一键启动
-cd /d "C:\Users\Ehua\codeyang"
+cd /d "C:\Users\Ehua\CY"
 
 REM 检查 Web 服务器
 netstat -an | findstr "3456" >nul

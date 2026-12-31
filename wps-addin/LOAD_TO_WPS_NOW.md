@@ -2,7 +2,7 @@
 
 ## 🎯 当前状态
 - ✅ 服务器运行中：http://localhost:3000
-- ✅ manifest.xml 文件路径：C:\Users\Ehua\codeyang\wps-addin\manifest.xml
+- ✅ manifest.xml 文件路径：C:\Users\Ehua\CY\wps-addin\manifest.xml
 
 ---
 
@@ -36,7 +36,7 @@
 3. 在弹出的对话框中，点击 **添加加载项** 或 **浏览** 按钮
 4. 在文件选择器中，粘贴或导航到这个路径：
    ```
-   C:\Users\Ehua\codeyang\wps-addin
+   C:\Users\Ehua\CY\wps-addin
    ```
 5. 选择文件：**manifest.xml**
 6. 点击 **打开** 或 **确定**
@@ -163,6 +163,6 @@
 **现在就打开 WPS，按照上面的步骤操作吧！** 🚀
 
 **服务器地址**：http://localhost:3000  
-**manifest.xml 路径**：C:\Users\Ehua\codeyang\wps-addin\manifest.xml
+**manifest.xml 路径**：C:\Users\Ehua\CY\wps-addin\manifest.xml
 
 有任何问题随时告诉我！😊

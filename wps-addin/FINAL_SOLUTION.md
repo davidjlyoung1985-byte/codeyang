@@ -48,7 +48,7 @@ TDMDocument(277): ERROR(86): This xml file is not in usi file format
 1. 打开 WPS 文字
 2. 按 Alt+F11（打开 VBA 编辑器）
 3. 文件 → 导入文件
-4. 选择：C:\Users\Ehua\codeyang\wps-addin\CYAI.bas
+4. 选择：C:\Users\Ehua\CY\wps-addin\CYAI.bas
 5. 按 Alt+F8 运行 CY_OpenPanel
 ```
 

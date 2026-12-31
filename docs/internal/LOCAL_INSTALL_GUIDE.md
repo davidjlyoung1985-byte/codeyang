@@ -8,7 +8,7 @@
 node --version
 
 # 确认在项目根目录
-pwd  # 应该显示 /c/Users/Ehua\codeyang
+pwd  # 应该显示 /c/Users/Ehua\CY
 ```
 
 ### 2. 安装依赖

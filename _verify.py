@@ -24,5 +24,5 @@ out.append("font resources used in content: %s" % {k: sorted(v) for k, v in font
 raw_ok = b"<b>" not in data
 out.append("raw '<b>' markup leaked: %s" % (not raw_ok))
 
-io.open(r"C:\Users\Ehua\codeyang\_verify.txt", "w", encoding="utf-8").write("\n".join(out))
+io.open(r"C:\Users\Ehua\CY\_verify.txt", "w", encoding="utf-8").write("\n".join(out))
 print("written _verify.txt")

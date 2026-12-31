@@ -21,7 +21,7 @@
 ```bash
 # 1. 启动代理软件（确保运行在 127.0.0.1:7897）
 # 2. 然后执行：
-cd C:\Users\Ehua\codeyang
+cd C:\Users\Ehua\CY
 git push origin master
 ```
 
@@ -30,7 +30,7 @@ git push origin master
 如果不需要代理或代理有问题：
 
 ```bash
-cd C:\Users\Ehua\codeyang
+cd C:\Users\Ehua\CY
 
 # 临时禁用代理
 git config --global --unset http.proxy
@@ -49,7 +49,7 @@ git config --global https.proxy http://127.0.0.1:7897
 如果配置了 SSH 密钥：
 
 ```bash
-cd C:\Users\Ehua\codeyang
+cd C:\Users\Ehua\CY
 
 # 切换到 SSH URL（只需一次）
 git remote set-url origin git@github.com:davidjlyoung1985-byte/codeyang.git

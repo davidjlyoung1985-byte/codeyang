@@ -8,7 +8,7 @@ F = r"C:\Windows\Fonts"
 pdfmetrics.registerFont(TTFont("Song", os.path.join(F, "simsun.ttc"), subfontIndex=0))
 pdfmetrics.registerFont(TTFont("Hei", os.path.join(F, "simhei.ttf")))
 
-src = io.open(r"C:\Users\Ehua\codeyang\make_sr_pdf.py", encoding="utf-8").read()
+src = io.open(r"C:\Users\Ehua\CY\make_sr_pdf.py", encoding="utf-8").read()
 avail = (210 - 44) * 2.8346
 print("avail width pt", round(avail, 1))
 

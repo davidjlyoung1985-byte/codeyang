@@ -3,7 +3,7 @@
 import io, os, re, zlib
 
 pdf = os.path.join(os.environ["USERPROFILE"], "Desktop", "狭义相对论推导过程.pdf")
-out = r"C:\Users\Ehua\codeyang\_page1.txt"
+out = r"C:\Users\Ehua\CY\_page1.txt"
 data = open(pdf, "rb").read()
 streams = re.findall(rb"stream\r?\n(.*?)endstream", data, re.S)
 

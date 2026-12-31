@@ -28,7 +28,7 @@
 
 ```bash
 # 1. 进入 wps-addin 目录
-cd C:\Users\Ehua\codeyang\wps-addin
+cd C:\Users\Ehua\CY\wps-addin
 
 # 2. 启动服务器
 npm start
@@ -61,7 +61,7 @@ Hit CTRL-C to stop the server
 
 #### D. 选择 manifest 文件
 1. 在弹出的对话框中，点击 **添加加载项** 或 **浏览**
-2. 导航到：`C:\Users\Ehua\codeyang\wps-addin\`
+2. 导航到：`C:\Users\Ehua\CY\wps-addin\`
 3. 选择 **manifest.xml** 文件
 4. 点击 **确定** / **打开**
 
@@ -155,7 +155,7 @@ Windows Registry Editor Version 5.00
 <SourceLocation DefaultValue="https://localhost:3000/wps-addin/taskpane.html" />
 
 <!-- 改为 -->
-<SourceLocation DefaultValue="file:///C:/Users/Ehua\codeyang/wps-addin/taskpane.html" />
+<SourceLocation DefaultValue="file:///C:/Users/Ehua\CY/wps-addin/taskpane.html" />
 ```
 
 ### 2. 重新加载
@@ -210,7 +210,7 @@ Windows Registry Editor Version 5.00
 
 ```
 1. 打开命令行
-   CMD> cd C:\Users\Ehua\codeyang\wps-addin
+   CMD> cd C:\Users\Ehua\CY\wps-addin
    CMD> npm start
    ✅ 服务器启动在 http://localhost:3000
 
@@ -224,7 +224,7 @@ Windows Registry Editor Version 5.00
    ➕ 添加加载项
 
 5. 浏览到 manifest.xml
-   📁 C:\Users\Ehua\codeyang\wps-addin\manifest.xml
+   📁 C:\Users\Ehua\CY\wps-addin\manifest.xml
 
 6. 点击"确定"
    ⏳ 加载中...

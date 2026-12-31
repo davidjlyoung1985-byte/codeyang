@@ -32,7 +32,7 @@ Invalid XML file or error in the model section!
 1. 打开 WPS 文字
 2. 按 **Alt+F11** 打开 VBA 编辑器
 3. 点击 **文件** → **导入文件**
-4. 选择：`C:\Users\Ehua\codeyang\wps-addin\CYAI.bas`
+4. 选择：`C:\Users\Ehua\CY\wps-addin\CYAI.bas`
 5. 返回 WPS，按 **Alt+F8**
 6. 选择 `CY_OpenPanel` 并运行
 
@@ -50,7 +50,7 @@ Invalid XML file or error in the model section!
 1. 打开 WPS 文字
 2. 点击 **开发工具** → **JS 宏**
 3. 点击 **导入**
-4. 选择：`C:\Users\Ehua\codeyang\wps-addin\CYAI.js`（不是 .tdm）
+4. 选择：`C:\Users\Ehua\CY\wps-addin\CYAI.js`（不是 .tdm）
 5. 在列表中选择 `CYAI` 并运行
 
 **优点**：

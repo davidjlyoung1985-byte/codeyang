@@ -30,7 +30,7 @@ CY 项目中已经有 WPS 兼容的文件：
 ### 步骤 2：导入宏文件
 
 1. 在 VBA 编辑器中，点击 **文件** → **导入文件**
-2. 选择：`C:\Users\Ehua\codeyang\wps-addin\CYAI.bas`
+2. 选择：`C:\Users\Ehua\CY\wps-addin\CYAI.bas`
 3. 点击 **打开**
 
 ### 步骤 3：运行宏
@@ -51,7 +51,7 @@ CY 项目中已经有 WPS 兼容的文件：
 
 ### 步骤 2：导入 JS 文件
 
-1. 选择：`C:\Users\Ehua\codeyang\wps-addin\CYAI.js`
+1. 选择：`C:\Users\Ehua\CY\wps-addin\CYAI.js`
 2. 点击 **打开**
 
 ### 步骤 3：运行 JS 宏
